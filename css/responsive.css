@@ -76,7 +76,7 @@
             #outputContent { min-height: 180px; }
         }
         @media (max-width: 767px) {
-            .compact-logo-word { display: none; }
+            .compact-logo-word { display: inline; font-size: .78rem; }
             #app > main > header { gap: .4rem; }
             #app > main > header > div:first-child { gap: .45rem; }
             #sidebar { width: min(18rem, 88vw); }
