@@ -141,10 +141,19 @@ function renderResearchPanel() {
     const research = state.currentResearch;
     panel.hidden = !research;
     const list = document.getElementById('researchSources');
+    const queryList = document.getElementById('researchQueries');
     const frame = document.getElementById('searchSuggestions');
     list.replaceChildren();
+    queryList.replaceChildren();
     if (!research) { frame.removeAttribute('srcdoc'); frame.hidden = true; return; }
     document.getElementById('researchSummary').textContent = 'Fuentes de búsqueda (' + research.sources.length + ')';
+    (research.queries || []).forEach(query => {
+        const row = document.createElement('li'), link = document.createElement('a');
+        link.textContent = query;
+        link.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+        link.target = '_blank'; link.rel = 'noopener noreferrer';
+        row.append(link); queryList.append(row);
+    });
     research.sources.forEach(source => {
         const row = document.createElement('li'), link = document.createElement('a');
         link.textContent = source.title; link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
