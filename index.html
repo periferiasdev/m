@@ -116,7 +116,7 @@
                                 </select>
                             </div>
                             <label class="research-toggle">
-                                <input id="researchEnabled" type="checkbox"> Investigar con Google Search
+                                <input id="researchEnabled" type="checkbox"> Investigar en la web
                             </label>
                             <p class="research-note">Consulta fuentes web actuales. Las búsquedas pueden generar cargos según tu plan.</p>
                         </div>
@@ -148,7 +148,7 @@
                             <p id="researchDate" class="research-note"></p>
                             <p id="researchNotes" class="research-note"></p>
                         </details>
-                        <iframe id="searchSuggestions" title="Sugerencias de Google Search" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+                        <iframe id="searchSuggestions" title="Sugerencias de búsqueda web" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
                     </section>
                     <div class="flex-1 p-8 overflow-y-auto custom-scrollbar relative">
                         <div id="loader" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur flex flex-col items-center justify-center z-10">
@@ -213,7 +213,7 @@
                     <div class="space-y-4">
                         <details class="help-item" name="help-accordion" open>
                             <summary>¿Cómo inicio un proyecto?</summary>
-                            <p>Pulsa Nuevo Proyecto. Pega el material y selecciona Generar. Con investigación desactivada necesitas 50 caracteres. Con Google Search activado puedes escribir un tema de al menos 5 caracteres.</p>
+                            <p>Pulsa Nuevo Proyecto. Pega el material y selecciona Generar. Con investigación desactivada necesitas 50 caracteres. Con la investigación web activada puedes escribir un tema de al menos 5 caracteres.</p>
                         </details>
                         <details class="help-item" name="help-accordion">
                             <summary>¿Qué es el Contenido Madre?</summary>
@@ -236,8 +236,8 @@
                             <p>Abre Configurar API en la barra lateral y selecciona el modelo de Gemini en el cuadro de configuración.</p>
                         </details>
                         <details class="help-item" name="help-accordion">
-                            <summary>¿Cómo uso el tono y Google Search?</summary>
-                            <p>Elige uno de los cuatro tonos antes de generar. Activa Investigar con Google Search para incorporar información web reciente. Revisa las fuentes mostradas junto al resultado. Las consultas pueden tener coste según tu plan.</p>
+                            <summary>¿Cómo uso el tono y la investigación web?</summary>
+                            <p>Elige uno de los cuatro tonos antes de generar. Activa la investigación web para incorporar información reciente. Revisa las fuentes mostradas junto al resultado. Gemini usa Google Search y OpenAI usa su búsqueda web; las consultas pueden tener coste según tu plan.</p>
                         </details>
                     </div>
                 </div>
@@ -253,8 +253,8 @@
             <div class="w-12 h-12 bg-rose-500/10 text-rose-500 rounded-2xl flex items-center justify-center mb-6">
                 <i data-lucide="key"></i>
             </div>
-            <h3 class="text-xl font-bold mb-2">Gemini API Key</h3>
-            <p class="text-slate-400 text-sm mb-6">Tus datos se guardan localmente. Necesitas una clave de <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-rose-400 underline">Google AI Studio</a>.</p>
+            <h3 class="text-xl font-bold mb-2">Proveedores de IA</h3>
+            <p class="text-slate-400 text-sm mb-5">Gemini será el proveedor principal. Si agota la cuota o no responde, Madre usará OpenAI automáticamente. Las claves se guardan en este navegador.</p>
 
             <label for="modelSelect" class="field-label">Modelo de Gemini</label>
             <div class="model-picker flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/5">
@@ -285,14 +285,21 @@
                         </select>
                         <input id="customModel" class="hidden bg-slate-900 text-xs rounded px-2 py-1" aria-label="Identificador del modelo personalizado" placeholder="ID del modelo">
                     </div>
-            <label for="apiKeyInput" class="field-label">Clave de Gemini</label>
+            <label for="apiKeyInput" class="field-label">Gemini API Key · principal</label>
             <input type="password" id="apiKeyInput"
-                class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-sm focus:border-rose-500 outline-none transition-all mb-6"
-                placeholder="AQ...">
+                autocomplete="off" spellcheck="false"
+                class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-sm focus:border-rose-500 outline-none transition-all"
+                placeholder="AIza...">
+
+            <label for="openAIKeyInput" class="field-label">OpenAI API Key · respaldo automático</label>
+            <input type="password" id="openAIKeyInput" autocomplete="off" spellcheck="false"
+                class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-sm focus:border-rose-500 outline-none transition-all"
+                placeholder="sk-...">
+            <p class="text-slate-500 text-xs mt-2 mb-5">OpenAI se usará cuando Gemini responda con error de cuota o conexión. Si activas investigación web, el respaldo también buscará fuentes.</p>
 
             <div class="flex gap-3">
                 <button onclick="closeModal('apiModal')" class="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-sm font-medium transition-all">Cancelar</button>
-                <button onclick="saveApiKey()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-bold transition-all">Vincular API</button>
+                <button onclick="saveApiSettings()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-bold transition-all">Guardar claves</button>
             </div>
         </div>
     </div>

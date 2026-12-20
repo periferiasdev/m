@@ -1,5 +1,7 @@
 let state = {
             apiKey: localStorage.getItem('madre_api_key') || '',
+            openAIKey: localStorage.getItem('madre_openai_api_key') || '',
+            openAIModel: 'gpt-4.1-mini',
             activeTab: 'madre',
             currentContent: null,
             currentResearch: null,
@@ -32,6 +34,8 @@ El material entre las marcas es la fuente editorial.
         // Initialize
         window.onload = () => {
             lucide.createIcons();
+            document.getElementById('apiKeyInput').value = state.apiKey;
+            document.getElementById('openAIKeyInput').value = state.openAIKey;
             updateModelInput();
             updateEditorToolbar();
             document.addEventListener('click', event => {
@@ -45,7 +49,7 @@ El material entre las marcas es la fuente editorial.
                     menu.querySelector('summary').focus();
                 }
             });
-            if (state.apiKey) updateApiUI(true);
+            updateApiUI();
             renderHistory();
         };
 
@@ -83,8 +87,8 @@ El material entre las marcas es la fuente editorial.
         function startGenerationProgress() {
             const status = document.getElementById('progressMsg');
             const messages = () => generationPhase === 'research'
-                ? ['Investigando con Google Search…','Esperando fuentes de la búsqueda…','La investigación puede tardar unos momentos…']
-                : ['Esperando la respuesta de Gemini…','La IA está preparando la respuesta…','La generación puede tardar unos momentos…'];
+                ? ['Investigando en la web…','Esperando fuentes de la búsqueda…','La investigación puede tardar unos momentos…']
+                : ['Esperando respuesta del proveedor…','La IA está preparando la respuesta…','La generación puede tardar unos momentos…'];
             let index = 0;
             status.innerText = messages()[index];
             return setInterval(() => {
