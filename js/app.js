@@ -10,22 +10,41 @@ let state = {
         };
 
         const PROMPT_TEMPLATE = `
-Eres un editor periodístico. Genera JSON válido con exactamente las siete claves indicadas.
-Usa hechos del material de origen y, cuando exista, de la investigación web proporcionada. No inventes fuentes, citas ni estadísticas.
-Si falta información, usa [Dato Pendiente]. Escribe en español.
-Los textos pueden contener Markdown para negritas, listas y citas.
-Devuelve objetos con esta estructura:
-"madre": {"titulo":"","bajada":"","introduccion":"","secciones":[{"titulo":"","texto":""}],"fuentes":[],"datos_pendientes":[]}
-"seo": {"titulo_seo":"","meta_descripcion":"","slug":"","palabras_clave":[],"articulo":{"titulo":"","bajada":"","introduccion":"","secciones":[{"titulo":"","texto":""}],"fuentes":[]}}
-"video": {"titulo":"","segmentos":[{"tiempo":"","locucion":"","visual":"","texto_pantalla":""}]}
-"podcast": {"titulo":"","bloques":[{"nombre":"","texto":""}]}
-"social": {"titulo":"","diapositivas":[{"titulo":"","texto":"","visual":""}]}
-"news": {"asunto":"","preencabezado":"","titulo":"","cuerpo":"","llamada_accion":""}
-"wa": {"mensaje":""}
-Video debe durar 60 segundos con segmentos de 0-5, 5-15, 15-35, 35-50 y 50-60.
-Instagram debe tener exactamente 8 diapositivas. Podcast incluye apertura, introducción, desarrollo y cierre.
-La newsletter y WhatsApp deben incluir llamadas a la acción solo cuando correspondan.
-El material entre las marcas es la fuente editorial.
+ontrario, usa un cierre informativo.
+- Podcast: guion oral con presentación, introducción, desarrollo, contexto/datos y cierre. Atribuye declaraciones. Un guion no es audio y una voz sintética no es un testimonio real.
+- Carrusel: exactamente ocho diapositivas, numeradas 1 a 8, con esta progresión: portada, hecho central, actores, dato, contexto, explicación, consecuencias, cierre/pregunta. Cada una lleva título, texto breve, visual y fuentes cuando correspondan. Si una placa no puede sostenerse, conserva el número, deja vacíos los campos no sustentados y explica la limitación en advertencias.
+- Newsletter: asunto, preencabezado, título, introducción, síntesis, datos relevantes y cierre institucional. Incluye enlace únicamente si existe en las entradas.
+- WhatsApp: apertura clara, información central y contexto mínimo en lenguaje directo. Incluye enlace únicamente si existe en las entradas; evita urgencia artificial.
+
+ESTADOS Y DATOS AUSENTES
+Cada formato debe tener estado «completo», «parcial» o «no_generado». Usa «completo» solo si puede redactarse responsablemente con la información disponible. Si falta evidencia, reduce el alcance y marca «parcial» o «no_generado», con el motivo en advertencias. Si se omite una incertidumbre de una pieza breve, regístrala en advertencias. Usa cadena vacía, lista vacía o null según el tipo de campo; no uses texto de relleno.
+
+SALIDA
+Devuelve únicamente JSON válido, sin Markdown, comentarios ni texto adicional. Respeta exactamente las claves, tipos y estructura siguientes. Mantén arrays vacíos cuando no haya elementos; no omitas claves. En «afirmaciones_referenciadas» usa los id de las fuentes declaradas en «unidad_editorial.fuentes»; si no existe fuente aplicable, usa []. El campo «fuentes» de cada formato contiene id de fuentes, no nuevas fuentes.
+{
+  "unidad_editorial": {
+    "tema": "",
+    "genero_posible": "noticia|entrevista|cronica|analisis|investigacion|explicador|comunicado|pendiente",
+    "enfoque_propuesto": "",
+    "material_suficiente": false,
+    "hecho_central": "",
+    "hechos_verificados": [{"afirmacion":"","fuentes":[],"evidencia":"","limites":""}],
+    "afirmaciones_atribuidas": [{"afirmacion":"","autor":"","fuente":"","fecha":"","estado":"atribuido"}],
+    "datos_y_contexto": [],
+    "fuentes": [{"id":"F1","titulo":"","url":"","autor_o_institucion":"","fecha_publicacion":"","fecha_consulta":"","tipo":"","que_sostiene":"","limites":""}],
+    "contradicciones": [],
+    "pendientes": [],
+    "advertencias": []
+  },
+  "formatos": {
+    "articulo_web": {"estado":"completo","titulo":"","bajada":"","introduccion":"","secciones":[{"titulo":"","texto":"","afirmaciones_referenciadas":[]}],"cierre":"","fuentes":[],"seo":{"slug":"","meta_descripcion":"","palabras_clave":[],"etiquetas":[],"categoria":"","schema_org":null},"advertencias":[]},
+    "reel_60s": {"estado":"completo","titulo":"","segmentos":[{"tiempo":"0-5","locucion":"","texto_pantalla":"","visual":""},{"tiempo":"5-15","locucion":"","texto_pantalla":"","visual":""},{"tiempo":"15-35","locucion":"","texto_pantalla":"","visual":""},{"tiempo":"35-50","locucion":"","texto_pantalla":"","visual":""},{"tiempo":"50-60","locucion":"","texto_pantalla":"","visual":""}],"advertencias":[]},
+    "podcast_primera_hora": {"estado":"completo","titulo":"","bloques":[{"nombre":"","texto":""}],"advertencias":[]},
+    "carrusel_instagram": {"estado":"completo","titulo":"","diapositivas":[{"numero":1,"titulo":"","texto":"","visual":"","fuentes":[]}],"advertencias":[]},
+    "newsletter": {"estado":"completo","asunto":"","preencabezado":"","titulo":"","introduccion":"","sintesis":"","datos_relevantes":[],"enlace_articulo":null,"cierre":"","advertencias":[]},
+    "whatsapp": {"estado":"completo","mensaje":"","enlace":null,"advertencias":[]}
+  }
+}
 <material>
 {{MATERIAL}}
 </material>
