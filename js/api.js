@@ -181,7 +181,7 @@ async function generateContentWithGemini(model, prompt) {
 }
 
 async function generateContentWithOpenAI(prompt) {
-    const data = await openAIRequest(prompt + '\n\nDevuelve solo un objeto JSON válido con las siete claves solicitadas.', {json: true});
+    const data = await openAIRequest(prompt + '\n\nDevuelve solo el objeto JSON solicitado con unidad_editorial y exactamente seis formatos.', {json: true});
     const rawJson = openAIOutputText(data);
     if (!rawJson) throw new Error('OpenAI no devolvió contenido. Intenta generar de nuevo.');
     try { return JSON.parse(rawJson); }
@@ -231,11 +231,18 @@ async function processMaterial() {
         }
         progressMsg.innerText = 'Procesando los formatos editoriales…';
         if (!parsed || typeof parsed !== 'object') throw new Error('La respuesta está incompleta.');
-        const formats = ['madre', 'seo', 'video', 'podcast', 'social', 'news', 'wa'];
-        if (!formats.every(key => parsed[key] != null && String(parsed[key]).trim())) {
-            throw new Error('Faltan formatos en la respuesta. Intenta generar de nuevo.');
+        const formats = ['articulo_web', 'reel_60s', 'podcast_primera_hora', 'carrusel_instagram', 'newsletter', 'whatsapp'];
+        if (!parsed.unidad_editorial || typeof parsed.unidad_editorial !== 'object' || !parsed.formatos ||
+            !formats.every(key => parsed.formatos[key] && typeof parsed.formatos[key] === 'object')) {
+            throw new Error('La respuesta debe incluir la base editorial y los seis formatos. Intenta generar de nuevo.');
         }
-        state.currentContent = Object.fromEntries(formats.map(key => [key, parsed[key]]));
+        if (!Array.isArray(parsed.formatos.carrusel_instagram.diapositivas) || parsed.formatos.carrusel_instagram.diapositivas.length !== 8) {
+            throw new Error('El carrusel debe incluir exactamente ocho diapositivas. Intenta generar de nuevo.');
+        }
+        if (!Array.isArray(parsed.formatos.reel_60s.segmentos) || parsed.formatos.reel_60s.segmentos.length !== 5) {
+            throw new Error('El Reel debe incluir sus cinco bloques temporales. Intenta generar de nuevo.');
+        }
+        state.currentContent = parsed;
         state.currentResearch = research;
         state.currentTone = toneInstructions[tone] ? tone : 'periodistico';
         renderResearchPanel();
@@ -251,3 +258,4 @@ async function processMaterial() {
         document.getElementById('generateBtn').disabled = false;
     }
 }
+

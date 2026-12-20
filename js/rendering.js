@@ -10,6 +10,17 @@ function setTab(tab) {
             renderCurrentTab();
         }
 
+const legacyFormatKeys = {articulo_web:'seo',reel_60s:'video',podcast_primera_hora:'podcast',carrusel_instagram:'social',newsletter:'news',whatsapp:'wa'};
+function getFormatValue(tab) {
+    if (state.currentContent?.formatos) return state.currentContent.formatos[tab];
+    const legacyKey = legacyFormatKeys[tab];
+    return state.currentContent?.[legacyKey] ?? (tab === 'articulo_web' ? state.currentContent?.madre : undefined);
+}
+function setFormatValue(tab, value) {
+    if (state.currentContent?.formatos) state.currentContent.formatos[tab] = value;
+    else state.currentContent[legacyFormatKeys[tab] || tab] = value;
+}
+
         function formatContent(value) {
             if (typeof value === 'string') return value;
             if (Array.isArray(value)) return value.map(formatContent).join('\n\n');
@@ -23,7 +34,7 @@ function setTab(tab) {
             if (!requireAppliedEdits()) return;
             if (!state.currentContent) return showToast('Primero genera contenido.', 'error');
             try {
-                await navigator.clipboard.writeText(editorialMarkdown(state.activeTab,state.currentContent[state.activeTab]));
+                await navigator.clipboard.writeText(editorialMarkdown(state.activeTab,getFormatValue(state.activeTab)));
                 showToast('Copiado al portapapeles');
             } catch {
                 showToast('No se pudo copiar. Selecciona el texto y cópialo manualmente.', 'error');
@@ -36,7 +47,7 @@ function setTab(tab) {
             const entry = {
                 id: Date.now(),
                 date: new Date().toLocaleString(),
-                title: (state.currentContent.madre?.titulo || formatContent(state.currentContent.madre)).substring(0, 60) + '...',
+                title: (getFormatValue('articulo_web')?.titulo || state.currentContent.unidad_editorial?.tema || formatContent(getFormatValue('articulo_web'))).substring(0, 60) + '...',
                 data: state.currentContent,
                 research: state.currentResearch,
                 tone: state.currentTone
@@ -115,9 +126,9 @@ function setTab(tab) {
         }
 
     
-        const exportLabels = { madre: 'Contenido', seo: 'Artículo SEO', video: 'Script Video', podcast: 'Podcast', social: 'Instagram', news: 'Newsletter', wa: 'WhatsApp', research: 'Investigación y fuentes' };
+        const exportLabels = { articulo_web: 'Artículo web / SEO', reel_60s: 'Reel 60s', podcast_primera_hora: 'Podcast Primera Hora', carrusel_instagram: 'Carrusel Instagram', newsletter: 'Newsletter', whatsapp: 'WhatsApp', unidad_editorial: 'Base editorial', research: 'Investigación y fuentes' };
         function exportValue(key) {
-            if (key !== 'research') return state.currentContent[key] ?? '';
+            if (key !== 'research') return key === 'unidad_editorial' ? state.currentContent.unidad_editorial : getFormatValue(key) ?? '';
             const r = state.currentResearch;
             return r ? {notes:r.notes, sources:r.sources, queries:r.queries, searchedAt:r.searchedAt} : '';
         }
@@ -194,7 +205,40 @@ function setTab(tab) {
                 if (v.fuentes?.length) heading('Fuentes', list(v.fuentes));
                 if (v.datos_pendientes?.length) heading('Datos pendientes', list(v.datos_pendientes));
             };
-            if (key === 'madre') article(value);
+            if (key === 'articulo_web' || key === 'madre') {
+                if (value.articulo) {
+                    article(value.articulo);
+                    heading('Título SEO', value.titulo_seo); heading('Slug', value.slug); heading('Meta descripción', value.meta_descripcion);
+                    if (value.palabras_clave?.length) heading('Palabras clave', list(value.palabras_clave));
+                } else if (value.seo) {
+                    article(value);
+                    heading('Slug', value.seo.slug); heading('Meta descripción', value.seo.meta_descripcion);
+                    if (value.seo.palabras_clave?.length) heading('Palabras clave', list(value.seo.palabras_clave));
+                    if (value.seo.etiquetas?.length) heading('Etiquetas', list(value.seo.etiquetas));
+                    heading('Categoría', value.seo.categoria);
+                } else article(value);
+            } else if (key === 'reel_60s' || key === 'video') {
+                key = 'video';
+                if (!Array.isArray(value.segmentos)) return formatContent(value);
+                if (value.titulo) lines.push('# ' + text(value.titulo));
+                const cell = v => text(v).replace(/\|/g,'\\|').replace(/\n/g,' ');
+                lines.push('| Tiempo | Locución | Visual | Texto en pantalla |\n| --- | --- | --- | --- |\n' + value.segmentos.map(s => '| ' + ['tiempo','locucion','visual','texto_pantalla'].map(k=>cell(s[k] ?? '')).join(' | ') + ' |').join('\n'));
+            } else if (key === 'podcast_primera_hora' || key === 'podcast') {
+                key = 'podcast';
+                if (value.titulo) lines.push('# ' + text(value.titulo));
+                (value.bloques || []).forEach((s,i) => { lines.push('## ' + (s.nombre || 'Bloque ' + (i+1))); add(s.texto); });
+            } else if (key === 'carrusel_instagram' || key === 'social') {
+                key = 'social';
+                if (value.titulo) lines.push('# ' + text(value.titulo));
+                (value.diapositivas || []).forEach((s,i) => { lines.push('## ' + (s.numero || i+1) + '. ' + (s.titulo || 'Diapositiva')); add(s.texto); add(s.visual && 'Visual: ' + text(s.visual)); if (s.fuentes?.length) add('Fuentes: ' + list(s.fuentes)); });
+            } else if (key === 'newsletter' || key === 'news') {
+                key = 'news';
+                heading('Asunto', value.asunto); heading('Preencabezado', value.preencabezado);
+                if (value.titulo) lines.push('# ' + text(value.titulo));
+                add(value.introduccion); add(value.sintesis || value.cuerpo); if (value.datos_relevantes?.length) heading('Datos relevantes', list(value.datos_relevantes));
+                if (value.enlace_articulo) add(value.enlace_articulo); heading('Cierre', value.cierre || value.llamada_accion);
+            } else if (key === 'whatsapp' || key === 'wa') { key = 'wa'; add(value.mensaje); add(value.enlace); }
+            /* legacy field renderer retained below */
             else if (key === 'seo') {
                 heading('Título SEO', value.titulo_seo);
                 heading('Meta descripción', value.meta_descripcion);
@@ -298,10 +342,21 @@ function setTab(tab) {
         }
         function renderEditorial(key, value, container) {
             const md = editorialMarkdown(key,value);
-            if (key === 'seo' && value && typeof value === 'object' && value.articulo) {
+            if (value && typeof value === 'object') {
+                const notices = [...(value.advertencias || [])];
+                if (value.estado && value.estado !== 'completo') notices.unshift('Estado: ' + value.estado);
+                if (notices.length) {
+                    const notice = document.createElement('aside'); notice.className = 'editor-block';
+                    const heading = document.createElement('strong'); heading.textContent = 'Revisión editorial'; notice.append(heading);
+                    const list = document.createElement('ul'); notices.forEach(item => { const li = document.createElement('li'); li.textContent = typeof item === 'string' ? item : formatContent(item); list.append(li); });
+                    notice.append(list); container.append(notice);
+                }
+            }
+            if (key === 'articulo_web' && value && typeof value === 'object' && (value.seo || value.articulo)) {
                 const meta = document.createElement('dl'); meta.className = 'editor-meta';
-                [['Título SEO',value.titulo_seo],['Meta descripción',value.meta_descripcion],
-                    ['Slug',value.slug],['Palabras clave',value.palabras_clave]].forEach(([label,text]) => {
+                const seo = value.seo || value;
+                [['Título SEO',value.titulo_seo],['Slug',seo.slug],['Meta descripción',seo.meta_descripcion],
+                    ['Palabras clave',seo.palabras_clave],['Etiquetas',seo.etiquetas],['Categoría',seo.categoria]].forEach(([label,text]) => {
                     if (!text?.length) return;
                     const item = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
                     dt.textContent = label; dd.textContent = Array.isArray(text) ? text.join(', ') : String(text);
@@ -309,10 +364,10 @@ function setTab(tab) {
                 });
                 container.append(meta);
                 const article = document.createElement('section'); article.className = 'editor-block';
-                const articleMd = editorialMarkdown('madre',value.articulo);
+                const articleMd = editorialMarkdown('articulo_web',value);
                 article.append(markdownFragment(articleMd),blockCopy(articleMd)); container.append(article); return;
             }
-            if (key === 'video' && Array.isArray(value?.segmentos)) {
+            if ((key === 'reel_60s' || key === 'video') && Array.isArray(value?.segmentos)) {
                 const title = document.createElement('h1'); title.textContent = value.titulo || 'Script Video'; container.append(title);
                 const wrap = document.createElement('div'); wrap.className = 'editor-table-wrap';
                 const table = document.createElement('table'), header = document.createElement('tr');
@@ -325,18 +380,18 @@ function setTab(tab) {
                     ['tiempo','locucion','visual','texto_pantalla'].forEach(k => {
                         const cell = document.createElement('td'); inlineMarkdown(cell,String(s[k] || '')); row.append(cell);
                     });
-                    const action = document.createElement('td'); action.append(blockCopy(editorialMarkdown('video',{segmentos:[s]}))); row.append(action); table.append(row);
+                    const action = document.createElement('td'); action.append(blockCopy(editorialMarkdown(key,{segmentos:[s]}))); row.append(action); table.append(row);
                 });
                 wrap.append(table); container.append(wrap); return;
             }
-            if (key === 'social' && Array.isArray(value?.diapositivas)) {
+            if ((key === 'carrusel_instagram' || key === 'social') && Array.isArray(value?.diapositivas)) {
                 const title = document.createElement('h1'); title.textContent = value.titulo || 'Instagram'; container.append(title);
                 const cards = document.createElement('div'); cards.className = 'editor-cards';
                 value.diapositivas.forEach((s,i) => {
                     const card = document.createElement('section'); card.className = 'editor-block';
                     const label = document.createElement('div'); label.className = 'editor-label'; label.textContent = 'Diapositiva ' + (i+1);
                     card.append(label,markdownFragment('### ' + (s.titulo || '') + '\n\n' + (s.texto || '') + '\n\nVisual: ' + (s.visual || '')));
-                    card.append(blockCopy(editorialMarkdown('social',{diapositivas:[s]}))); cards.append(card);
+                    card.append(blockCopy(editorialMarkdown(key,{diapositivas:[s]}))); cards.append(card);
                 });
                 container.append(cards); return;
             }
@@ -379,7 +434,7 @@ function setTab(tab) {
         function applyEditor() {
             const area = document.getElementById('editorText');
             if (!area || !area.value.trim()) return showToast('El contenido no puede quedar vacío.', 'error');
-            state.currentContent[state.activeTab] = area.value;
+            setFormatValue(state.activeTab, area.value);
             delete editorDrafts[state.activeTab]; editorMode = 'preview'; renderCurrentTab(); showToast('Cambios aplicados');
         }
         function discardEditor() {
@@ -388,7 +443,7 @@ function setTab(tab) {
         function renderCurrentTab() {
             updateEditorToolbar();
             if (!state.currentContent) return;
-            const value = state.currentContent[state.activeTab];
+            const value = getFormatValue(state.activeTab);
             const md = editorialMarkdown(state.activeTab,value);
             const container = document.getElementById('outputContent');
             container.replaceChildren();
@@ -445,3 +500,4 @@ function setTab(tab) {
             setTimeout(() => URL.revokeObjectURL(url),1000);
             document.getElementById('exportDialog').close(); showToast('Documento preparado');
         }
+
