@@ -51,7 +51,7 @@
                     <button data-view="history" onclick="navTo('history')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 transition-all">
                         <i data-lucide="archive" class="w-5 h-5"></i> <span>Historial</span>
                     </button>
-                    <button onclick="openModal('apiModal')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 transition-all">
+                    <button onclick="window.parent.postMessage({source:'madre-app',type:'open-global-api'},location.origin)" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 transition-all">
                         <i data-lucide="key" class="w-5 h-5"></i> <span>Configurar API</span>
                     </button>
                     <button data-view="faq" onclick="navTo('faq')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 transition-all">
