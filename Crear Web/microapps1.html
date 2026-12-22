@@ -43,6 +43,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Marked.js para Markdown -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="../plantilla/js/data-manager.js"></script>
 
     <style>
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -434,32 +435,26 @@
             }, 3000);
         }
 
+        const madreMigration = window.MADRE_DATA?.migrate('appstudio', { tasks:'nexus_tasks', notes:'nexus_notes', installedApps:'nexus_installed_apps', focusMins:'nexus_focus' }) || {};
         const AppState = {
-            tasks: JSON.parse(localStorage.getItem('nexus_tasks')) || [
-                { id: '1', title: 'Diseñar interfaz App Store', status: 'done' },
-                { id: '2', title: 'Integrar generador Gemini de micro-apps', status: 'done' }
-            ],
-            notes: JSON.parse(localStorage.getItem('nexus_notes')) || [
-                { id: '1', title: 'Bienvenida', body: '# AppStudio Nexus Ultimate\nEcosistema con App Store de Micro-Apps.' }
-            ],
-            installedApps: JSON.parse(localStorage.getItem('nexus_installed_apps')) || [
-                {
-                    id: 'calc-1',
-                    name: 'Calculadora Científica SPA',
-                    category: 'Utilidad',
-                    description: 'Calculadora avanzada con funciones científicas y diseño moderno.',
-                    code: `<!DOCTYPE html><html><head><script src="https://cdn.tailwindcss.com"><\/script></head><body class="bg-slate-950 text-white p-6 flex flex-col items-center justify-center h-screen font-sans"><div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 w-72 space-y-4"><h2 class="text-sm font-bold text-emerald-400">Calculadora SPA</h2><div id="display" class="bg-slate-950 p-3 rounded-xl text-right font-mono text-lg text-emerald-300 border border-slate-800">0</div><div class="grid grid-cols-4 gap-2 text-xs"><button onclick="press('7')" class="p-3 bg-slate-800 rounded-xl">7</button><button onclick="press('8')" class="p-3 bg-slate-800 rounded-xl">8</button><button onclick="press('9')" class="p-3 bg-slate-800 rounded-xl">9</button><button onclick="press('+')" class="p-3 bg-emerald-600 rounded-xl">+</button><button onclick="press('4')" class="p-3 bg-slate-800 rounded-xl">4</button><button onclick="press('5')" class="p-3 bg-slate-800 rounded-xl">5</button><button onclick="press('6')" class="p-3 bg-slate-800 rounded-xl">6</button><button onclick="press('-')" class="p-3 bg-emerald-600 rounded-xl">-</button><button onclick="press('1')" class="p-3 bg-slate-800 rounded-xl">1</button><button onclick="press('2')" class="p-3 bg-slate-800 rounded-xl">2</button><button onclick="press('3')" class="p-3 bg-slate-800 rounded-xl">3</button><button onclick="calc()" class="p-3 bg-purple-600 row-span-2 rounded-xl">=</button><button onclick="press('0')" class="col-span-2 p-3 bg-slate-800 rounded-xl">0</button><button onclick="press('.')" class="p-3 bg-slate-800 rounded-xl">.</button></div></div><script>let expr='';function press(v){expr+=v;document.getElementById('display').innerText=expr;}function calc(){try{expr=eval(expr).toString();document.getElementById('display').innerText=expr;}catch(e){document.getElementById('display').innerText='Error';expr='';}}<\/script></body></html>`
-                }
-            ],
+            tasks: window.MADRE_DATA?.get('appstudio','tasks',null) ?? JSON.parse(localStorage.getItem('nexus_tasks') || 'null') ?? [{id:'1',title:'Diseñar interfaz App Store',status:'done'},{id:'2',title:'Integrar generador Gemini de micro-apps',status:'done'}],
+            notes: window.MADRE_DATA?.get('appstudio','notes',null) ?? JSON.parse(localStorage.getItem('nexus_notes') || 'null') ?? [{id:'1',title:'Bienvenida',body:'# AppStudio Nexus Ultimate\\nEcosistema con App Store de Micro-Apps.'}],
+            installedApps: window.MADRE_DATA?.get('appstudio','installedApps',null) ?? JSON.parse(localStorage.getItem('nexus_installed_apps') || 'null') ?? [],
             activeNoteId: null,
-            focusMins: parseInt(localStorage.getItem('nexus_focus')) || 0
+            focusMins: Number(window.MADRE_DATA?.get('appstudio','focusMins',null) ?? localStorage.getItem('nexus_focus')) || 0
         };
-
         function saveState() {
-            localStorage.setItem('nexus_tasks', JSON.stringify(AppState.tasks));
-            localStorage.setItem('nexus_notes', JSON.stringify(AppState.notes));
-            localStorage.setItem('nexus_installed_apps', JSON.stringify(AppState.installedApps));
-            localStorage.setItem('nexus_focus', AppState.focusMins);
+            const values = { tasks:AppState.tasks, notes:AppState.notes, installedApps:AppState.installedApps, focusMins:AppState.focusMins };
+            if (window.MADRE_DATA) {
+                Object.entries(values).forEach(([key,value]) => {
+                    if (!window.MADRE_DATA.set('appstudio',key,value)) showToast('No se pudo guardar ' + key + '. Revisá el espacio disponible.', true);
+                });
+            } else {
+                localStorage.setItem('nexus_tasks',JSON.stringify(AppState.tasks));
+                localStorage.setItem('nexus_notes',JSON.stringify(AppState.notes));
+                localStorage.setItem('nexus_installed_apps',JSON.stringify(AppState.installedApps));
+                localStorage.setItem('nexus_focus',AppState.focusMins);
+            }
             updateDashboard();
         }
 
@@ -546,53 +541,35 @@
         }
 
         async function generateCustomMicroApp() {
-            const name = document.getElementById('genAppName').value;
-            const category = document.getElementById('genAppCategory').value;
-            const prompt = document.getElementById('genAppPrompt').value;
-            const btn = document.getElementById('genAppBtn');
-
-            if (!name.trim() || !prompt.trim()) {
-                showToast("Por favor completa el nombre y la descripción de la micro-app.", true);
-                return;
-            }
-
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Generando micro-app con Gemini...</span>`;
-            lucide.createIcons();
-
-            setTimeout(() => {
-                const generatedCode = `<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <script src="https://cdn.tailwindcss.com"><\/script>
-</head>
-<body class="bg-slate-950 text-white p-6 font-sans min-h-screen flex flex-col items-center justify-center">
-    <div class="max-w-md w-full bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4 shadow-xl">
-        <h2 class="text-base font-bold text-purple-400">${name}</h2>
-        <p class="text-xs text-slate-400">${prompt}</p>
-        <div id="appContainer" class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-3">
-            <input id="inputData" type="text" placeholder="Escribe un valor..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none">
-            <button onclick="runAction()" class="w-full py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all">Ejecutar Acción</button>
-            <div id="outputResult" class="text-xs text-slate-300 font-mono">Resultado listo.</div>
-        </div>
-    </div>
-    <script>
-        function runAction() {
-            const val = document.getElementById('inputData').value;
-            document.getElementById('outputResult').innerText = "Procesado: " + (val || 'Sin datos');
-        }
-    <\/script>
-</body>
-</html>`;
-
-                document.getElementById('genOutputCode').value = generatedCode;
+            const name=document.getElementById('genAppName').value.trim();
+            const category=document.getElementById('genAppCategory').value;
+            const prompt=document.getElementById('genAppPrompt').value.trim();
+            const btn=document.getElementById('genAppBtn');
+            if(!name||!prompt){showToast("Por favor completa el nombre y la descripción de la micro-app.",true);return;}
+            const original=btn.innerHTML; btn.disabled=true;
+            btn.innerHTML='<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Generando código con IA...</span>'; lucide.createIcons();
+            try {
+                const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent',{
+                    method:'POST',headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({
+                        systemInstruction:{parts:[{text:'Sos un ingeniero frontend senior. Devolvé únicamente un documento HTML completo y ejecutable, sin Markdown ni explicaciones. Usá JavaScript seguro, accesible y responsive. No incluyas llamadas de red ni secretos.'}]},
+                        contents:[{role:'user',parts:[{text:'Nombre: '+name+'\nCategoría: '+category+'\nRequisitos: '+prompt+'\nGenerá una micro-aplicación SPA completa.'}]}],
+                        generationConfig:{temperature:0.35,maxOutputTokens:12000}
+                    })
+                });
+                const payload=await response.json().catch(()=>({}));
+                if(!response.ok) throw new Error(payload?.error?.message||'Error HTTP '+response.status);
+                const generated=(payload?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+                const clean=generated.replace(/^\`\`\`(?:html)?\s*/i,'').replace(/\s*\`\`\`$/,'');
+                if(!clean||!/^<!doctype html|^<html/i.test(clean)) throw new Error('El modelo no devolvió un documento HTML completo.');
+                document.getElementById('genOutputCode').value=clean;
                 document.getElementById('genResultContainer').classList.remove('hidden');
-
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i><span>Generar Micro-App con IA</span>`;
-                lucide.createIcons();
-            }, 1000);
+                lastGeneratedApp={name,category,description:prompt,code:clean};
+                showToast('Micro-app generada con el modelo configurado en MADRE.');
+            } catch(error) {
+                console.error('[AppStudio generator]',error);
+                showToast('No se pudo generar: '+error.message,true);
+            } finally {btn.disabled=false;btn.innerHTML=original;lucide.createIcons();}
         }
 
         let lastGeneratedApp = null;
