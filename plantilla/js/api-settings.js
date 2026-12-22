@@ -17,15 +17,21 @@
     localStorage.setItem("madre_api_key", config.geminiKey);
     localStorage.setItem("madre_openai_api_key", config.openAIKey);
     localStorage.setItem("nexus_gemini_key", config.geminiKey);
+    // Alias de compatibilidad escritos exclusivamente desde esta configuración central.
+    localStorage.setItem("gemini_api_key", config.geminiKey);
+    localStorage.setItem("pro_studio_gemini_key", config.geminiKey);
+    localStorage.setItem("gemini_tts_key", config.geminiKey);
+    const chosenModel = config.geminiModel === "custom" ? config.customGeminiModel : config.geminiModel;
+    if (chosenModel) localStorage.setItem("nexus_gemini_model", chosenModel);
     window.dispatchEvent(new CustomEvent("madre:api-config-change", {detail: config}));
     document.querySelectorAll("#appFrame,#folderFrame").forEach(frame => { try { frame.contentWindow.postMessage({source:"madre-portal",type:"api-config-change"}, location.origin); } catch (_) {} });
     close();
   };
   const open = () => {
     const c = rawRead();
-    $("globalGeminiKey").value = c.geminiKey || localStorage.getItem("madre_api_key") || "";
+    $("globalGeminiKey").value = c.geminiKey || localStorage.getItem("madre_api_key") || localStorage.getItem("nexus_gemini_key") || localStorage.getItem("gemini_api_key") || localStorage.getItem("pro_studio_gemini_key") || localStorage.getItem("gemini_tts_key") || "";
     $("globalOpenAIKey").value = c.openAIKey || localStorage.getItem("madre_openai_api_key") || "";
-    $("globalGeminiModel").value = c.geminiModel || "gemini-3.8-flash";
+    $("globalGeminiModel").value = c.geminiModel || localStorage.getItem("nexus_gemini_model") || "gemini-3.8-flash";
     $("globalCustomGeminiModel").value = c.customGeminiModel || "";
     $("globalCustomGeminiModel").hidden = $("globalGeminiModel").value !== "custom";
     $("globalOpenAIModel").value = c.openAIModel || "gpt-4.1-mini";
