@@ -1,74 +1,22 @@
 (() => {
-  const apps = {
-    inicio:{title:"Inicio",home:true,group:"Inicio"},
-    studio:{title:"MADRE Studio",url:"../index.html",group:"MADRE · Editorial",icon:"✦",description:"Editor principal y entorno de producción editorial."},
-    motor:{title:"Motor editorial",url:"../motor/index.html",group:"MADRE · Editorial",icon:"◈",description:"Transformación y generación de contenidos con IA."},
-    studioV2:{title:"MADRE Studio V2",url:"../motor/index3-v4.html",group:"MADRE · Editorial",icon:"▤",description:"Entorno editorial avanzado con recursos propios."},
-    version:{title:"MADRE V1",url:"../v1/index.html",group:"MADRE · Editorial",icon:"▣",description:"Versión alternativa del espacio de trabajo."},
-    monitor:{title:"Monitor",url:"../monitor/index.html",group:"MADRE · Editorial",icon:"◉",description:"Monitor de noticias, fuentes y seguimiento."},
-    escuchame:{title:"Escúchame",url:"../Escuchame/index.html",group:"MADRE · Editorial",icon:"◎",description:"Plataforma editorial Escúchame."},
-    audio:{title:"Audio TTS",url:"../audioTTS/index.html",group:"Audio",icon:"♫",description:"Herramientas de texto a voz y producción sonora."},
-    crearweb:{title:"Nexus Studio",url:"../Crear%20Web/index.html",group:"Crear Web",icon:"✧",description:"Hub creativo y workspace para crear aplicaciones web."},
-    promptmaster:{title:"Prompt Master",url:"../Crear%20Web/PromptMaster.html",group:"Crear Web",icon:"⌘",description:"Diseño de prompts y generación de código con IA."},
-    cursos:{title:"Cursos",url:"../Crear%20Web/cursos.html",group:"Crear Web",icon:"▥",description:"Programas de formación y recursos de aprendizaje."},
-    microapps:{title:"AppStudio Nexus",url:"../Crear%20Web/microapps1.html",group:"Crear Web",icon:"▦",description:"Workspace unificado y estudio de microaplicaciones."},
-    nexusServicios:{title:"Nexus Servicios",url:"../Crear%20Web/nexus.html",group:"Crear Web",icon:"◇",description:"Servicios digitales para jóvenes comerciantes."},
-    nexus:{title:"Hub principal",url:"../spawebnexus/index.html",group:"Nexus AI · Suite",icon:"⌂",description:"Centro de operaciones de Nexus AI Studio."},
-    hubDev:{title:"Nexus Hub · Desarrollo",url:"../hub/index.html",group:"Nexus AI · Suite",icon:"▣",description:"Suite unificada de desarrollo, producción, auditoría e inventario."},
-    contenidoAI:{title:"Contenido AI",url:"../spawebnexus/02-contenido-ai/index.html",group:"Nexus AI · Suite",icon:"✎",description:"Creación y edición de contenidos con IA."},
-    codigoPrompts:{title:"Código y prompts",url:"../spawebnexus/03-codigo-prompts/index.html",group:"Nexus AI · Suite",icon:"⌘",description:"Entorno de código y prompts profesionales."},
-    kanban:{title:"Tareas Kanban",url:"../spawebnexus/04-tareas-kanban/index.html",group:"Nexus AI · Suite",icon:"▤",description:"Gestión de tareas y tableros Kanban."},
-    microappsStudio:{title:"MicroApps Studio",url:"../spawebnexus/05-microapps-studio/index.html",group:"Nexus AI · Suite",icon:"▦",description:"Diseño y producción de microaplicaciones."},
-    arteVisual:{title:"Arte visual AI",url:"../spawebnexus/06-arte-visual-ai/index.html",group:"Nexus AI · Suite",icon:"✺",description:"Creación visual asistida por inteligencia artificial."},
-    chispa:{title:"Chispa Web Builder",url:"../spawebnexus/07-chispa-web-builder/index.html",group:"Nexus AI · Suite",icon:"⚡",description:"Constructor visual de sitios y aplicaciones web."}
-  };
-  const nav=document.getElementById("appNav"),frame=document.getElementById("appFrame");
-  const stage=document.getElementById("appStage"),welcome=document.getElementById("welcomeView");
-  const loading=document.getElementById("loadingState"),title=document.getElementById("pageTitle");
-  const sidebar=document.getElementById("sidebar"),backdrop=document.getElementById("backdrop");
-  const themeUrl=new URL("css/app-theme.css",location.href).href;
-  const adaptersUrl=new URL("css/app-adapters.css",location.href).href;
-  const runtimeUrl=new URL("js/shared-runtime.js",location.href).href;
-  const configKey="madre:last-app";let active="";
-  const grid=document.getElementById("appGrid");
-  grid.innerHTML=Object.entries(apps).filter(([key,app])=>!app.home).map(([key,app],i)=>
-    '<button class="app-card '+(i===0?'featured':'')+'" data-open="'+key+'"><span class="card-symbol">'+app.icon+'</span><span class="card-kicker">'+app.group.toUpperCase()+'</span><strong>'+app.title+'</strong><small>'+app.description+'</small><b>Abrir aplicación ↗</b></button>'
-  ).join("");
-  function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("show");document.getElementById("menuToggle").setAttribute("aria-expanded","false");}
-  function syncNav(key){document.querySelectorAll(".nav-link").forEach(button=>button.classList.toggle("active",button.dataset.app===key));title.textContent=apps[key].title;}
-  function openApp(key,mode="push"){
-    const app=apps[key];if(!app)return;active=key;syncNav(key);closeMenu();
-    try{localStorage.setItem(configKey,key);}catch(_){}
-    if(app.home){frame.removeAttribute("src");stage.hidden=true;welcome.hidden=false;}
-    else{welcome.hidden=true;stage.hidden=false;loading.classList.remove("done");const target=new URL(app.url,location.href).href;
-      if(frame.dataset.appKey!==key||frame.src!==target){frame.dataset.appKey=key;frame.src=target;}else loading.classList.add("done");}
-    if(mode==="push"&&location.hash!=="#"+key)history.pushState({madreApp:key},"","#"+key);
-    if(mode==="init")history.replaceState({madreApp:key},"","#"+key);
-    if(window.MADRE)window.MADRE.emit("app-change",{app:key,title:app.title,url:app.url||null});
-  }
-  function installBridge(doc,key){
-    if(!doc||!doc.body||!doc.head)return;
-    doc.body.dataset.madreApp=key;
-    const addLink=(id,href)=>{if(doc.getElementById(id))return;const link=doc.createElement("link");link.id=id;link.rel="stylesheet";link.href=href;doc.head.appendChild(link);};
-    addLink("madre-shared-theme",themeUrl);addLink("madre-app-adapters",adaptersUrl);
-    if(!doc.getElementById("madre-shared-runtime")){const script=doc.createElement("script");script.id="madre-shared-runtime";script.src=runtimeUrl;doc.head.appendChild(script);}
-  }
-  frame.addEventListener("load",()=>{try{installBridge(frame.contentDocument,frame.dataset.appKey||active);}catch(error){console.warn("No se pudo conectar el entorno MADRE:",error);}loading.classList.add("done");});
-  nav.addEventListener("click",event=>{const button=event.target.closest("[data-app]");if(button)openApp(button.dataset.app);});
-  grid.addEventListener("click",event=>{const button=event.target.closest("[data-open]");if(button)openApp(button.dataset.open);});
-  document.getElementById("menuToggle").addEventListener("click",()=>{const isOpen=sidebar.classList.toggle("open");backdrop.classList.toggle("show",isOpen);document.getElementById("menuToggle").setAttribute("aria-expanded",String(isOpen));});
-  backdrop.addEventListener("click",closeMenu);
-  document.getElementById("historyBack").addEventListener("click",()=>history.back());
-  document.getElementById("historyForward").addEventListener("click",()=>history.forward());
-  function restoreFromHistory(){const key=location.hash.slice(1);if(apps[key])openApp(key,"none");}
-  window.addEventListener("popstate",restoreFromHistory);window.addEventListener("hashchange",restoreFromHistory);
-  window.addEventListener("message",event=>{
-    if(event.origin!==location.origin||event.data?.source!=="madre-app")return;
-    if(event.data.type==="navigate"&&apps[event.data.app])openApp(event.data.app);
-    if(event.data.type==="config-change")window.dispatchEvent(new CustomEvent("madre:config-change",{detail:event.data.config}));
-    else if(event.data.type!=="navigate")window.dispatchEvent(new CustomEvent("madre:"+event.data.type,{detail:event.data.detail}));
-  });
-  const requested=location.hash.slice(1);let remembered="";
-  try{remembered=localStorage.getItem(configKey)||"";}catch(_){}
-  openApp(apps[requested]?requested:(apps[remembered]?remembered:"inicio"),"init");
+const folders=[{"id":"folder-crear-web","name":"Crear Web","url":"../Crear%20Web/index.html","icon":"✧","description":"Herramientas de creación y desarrollo web."},{"id":"folder-escuchame","name":"Escuchame","url":"../Escuchame/index.html","icon":"◎","description":"Plataforma editorial y de comunicación."},{"id":"folder-audiotts","name":"audioTTS","url":"../audioTTS/index.html","icon":"♫","description":"Herramientas de audio y texto a voz."},{"id":"folder-hub","name":"hub","url":"../hub/index.html","icon":"⌘","description":"Suite de desarrollo, producción, auditoría e inventario."},{"id":"folder-monitor","name":"monitor","url":"../monitor/index.html","icon":"◉","description":"Monitor y herramientas de seguimiento."},{"id":"folder-motor","name":"motor","url":"../motor/index.html","icon":"◈","description":"Motor y herramientas editoriales."},{"id":"folder-spawebnexus","name":"spawebnexus","url":"../spawebnexus/index.html","icon":"▦","description":"Suite Nexus AI y aplicaciones web."},{"id":"folder-v1","name":"v1","url":"../v1/index.html","icon":"▣","description":"Versión anterior del entorno MADRE."}];
+const apps=Object.fromEntries(folders.map(x=>[x.id,{title:x.name,url:x.url,icon:x.icon,description:x.description,group:"CARPETA DEL REPOSITORIO"}]));
+apps.inicio={title:"Inicio",home:true};
+const nav=document.getElementById("appNav"),frame=document.getElementById("appFrame"),stage=document.getElementById("appStage"),welcome=document.getElementById("welcomeView"),loading=document.getElementById("loadingState"),title=document.getElementById("pageTitle"),sidebar=document.getElementById("sidebar"),backdrop=document.getElementById("backdrop"),grid=document.getElementById("appGrid");
+const themeUrl=new URL("css/app-theme.css",location.href).href,adaptersUrl=new URL("css/app-adapters.css",location.href).href,runtimeUrl=new URL("js/shared-runtime.js",location.href).href,configKey="madre:last-folder";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+nav.innerHTML='<button class="nav-link active" data-app="inicio"><span class="nav-icon">⌂</span><span>Inicio</span></button><div class="nav-group-label">CARPETAS DEL REPOSITORIO</div>'+folders.map(x=>'<button class="nav-link" data-app="'+esc(x.id)+'"><span class="nav-icon">'+esc(x.icon)+'</span><span>'+esc(x.name)+'</span></button>').join("");
+grid.innerHTML=folders.map((x,i)=>'<button class="app-card '+(i===0?'featured':'')+'" data-open="'+esc(x.id)+'"><span class="card-symbol">'+esc(x.icon)+'</span><span class="card-kicker">CARPETA DEL REPOSITORIO</span><strong>'+esc(x.name)+'</strong><small>'+esc(x.description)+'</small><b>Abrir index.html ↗</b></button>').join("");
+let active="";
+function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("show");document.getElementById("menuToggle").setAttribute("aria-expanded","false")}
+function sync(key){document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.app===key));title.textContent=apps[key].title}
+function openApp(key,mode="push"){const app=apps[key];if(!app)return;active=key;sync(key);closeMenu();try{localStorage.setItem(configKey,key)}catch(_){}if(app.home){frame.removeAttribute("src");stage.hidden=true;welcome.hidden=false}else{welcome.hidden=true;stage.hidden=false;loading.classList.remove("done");const target=new URL(app.url,location.href).href;if(frame.dataset.appKey!==key||frame.src!==target){frame.dataset.appKey=key;frame.src=target}else loading.classList.add("done")}if(mode==="push"&&location.hash!=="#"+key)history.pushState({madreFolder:key},"","#"+key);if(mode==="init")history.replaceState({madreFolder:key},"","#"+key);if(window.MADRE)window.MADRE.emit("folder-change",{folder:key,title:app.title,url:app.url||null})}
+function bridge(doc,key){if(!doc?.head||!doc?.body)return;doc.body.dataset.madreApp=key;const link=(id,href)=>{if(doc.getElementById(id))return;const el=doc.createElement("link");el.id=id;el.rel="stylesheet";el.href=href;doc.head.appendChild(el)};link("madre-shared-theme",themeUrl);link("madre-app-adapters",adaptersUrl);if(!doc.getElementById("madre-shared-runtime")){const s=doc.createElement("script");s.id="madre-shared-runtime";s.src=runtimeUrl;doc.head.appendChild(s)}try{doc.defaultView.MADRE_FOLDER=Object.freeze({id:key,title:apps[key]?.title||"",root:true})}catch(_){}}
+frame.addEventListener("load",()=>{try{bridge(frame.contentDocument,frame.dataset.appKey||active)}catch(e){console.warn("MADRE: no se pudo adaptar la aplicación",e)}loading.classList.add("done")});
+nav.addEventListener("click",e=>{const b=e.target.closest("[data-app]");if(b)openApp(b.dataset.app)});grid.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openApp(b.dataset.open)});
+document.getElementById("menuToggle").addEventListener("click",()=>{const on=sidebar.classList.toggle("open");backdrop.classList.toggle("show",on);document.getElementById("menuToggle").setAttribute("aria-expanded",String(on))});backdrop.addEventListener("click",closeMenu);
+document.getElementById("historyBack").addEventListener("click",()=>history.back());document.getElementById("historyForward").addEventListener("click",()=>history.forward());
+function restore(){const key=location.hash.slice(1);if(apps[key])openApp(key,"none")}window.addEventListener("popstate",restore);window.addEventListener("hashchange",restore);
+window.addEventListener("message",e=>{if(e.origin!==location.origin||e.data?.source!=="madre-app")return;if(e.data.type==="navigate"&&apps[e.data.app])openApp(e.data.app);if(e.data.type==="config-change")window.dispatchEvent(new CustomEvent("madre:config-change",{detail:e.data.config}));else if(e.data.type!=="navigate")window.dispatchEvent(new CustomEvent("madre:"+e.data.type,{detail:e.data.detail}))});
+let requested=location.hash.slice(1),remembered="";try{remembered=localStorage.getItem(configKey)||""}catch(_){}openApp(apps[requested]?requested:(apps[remembered]?remembered:"inicio"),"init");
 })();
