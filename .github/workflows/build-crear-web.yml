@@ -62,9 +62,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Reconciliar commits que hayan llegado mientras se ejecutaba la compilación.
+          # Guardar los archivos generados antes de integrar commits remotos.
+          git stash push --include-untracked -m "suite-creativa-build-${GITHUB_RUN_ID}"
           git fetch origin "$GITHUB_REF_NAME"
-          git rebase "origin/$GITHUB_REF_NAME"
-          # Recompilar sobre el último árbol de la rama para no publicar artefactos obsoletos.
+          git -c rebase.autoStash=true rebase "origin/$GITHUB_REF_NAME"
+          # Restaurar y regenerar los archivos sobre el último árbol de la rama.
+          git stash pop || true
           npm run build:crear-web
           git add package-lock.json "Crear Web/build/suite-creativa"
           if git diff --cached --quiet; then
