@@ -1032,7 +1032,7 @@
               <div class="ide-bar">
                 <span><i data-lucide="eye" style="width:14px; height:14px; vertical-align:middle; margin-right:4px;"></i> Vista Previa En Vivo</span>
               </div>
-              <iframe id="ide_preview_iframe"></iframe>
+              <iframe id="ide_preview_iframe" title="Vista previa aislada" sandbox="allow-scripts"></iframe>
             </div>
           </div>
         </section>
@@ -1195,12 +1195,14 @@
     </div>
   </div>
 
+  <!-- Servicios compartidos MADRE -->
+  <script src="../plantilla/js/data-manager.js"></script>
   <!-- ================= SCRIPT & ENGINE LOGIC ================= -->
   <script>
     const state = {
       activeModule: 'hub',
       apiKey: '',
-      model: 'gemini-3.6-flash',
+      model: 'gemini-3.8-flash',
       selectedChispaType: 'Landing Page de Producto'
     };
 
@@ -1218,7 +1220,54 @@
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       loadApiKey();
+      restoreWorkspace();
       runIDERender();
+    });
+
+    const WORKSPACE_NS = 'nexus-studio';
+    function persistWorkspace() {
+      if (!window.MADRE_DATA) return;
+      const outputs = {};
+      ['content_output','code_output','chispa_output','art_output','master_output','ide_code_input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) outputs[id] = el.value ?? el.innerText ?? '';
+      });
+      const tasks = [...document.querySelectorAll('#tasks_container .task-item')].map(item => ({
+        text: item.querySelector('span')?.textContent || '',
+        completed: !!item.querySelector('input[type="checkbox"]')?.checked
+      }));
+      window.MADRE_DATA.set(WORKSPACE_NS, 'workspace', { version: 1, outputs, tasks, updatedAt: new Date().toISOString() });
+    }
+    function restoreWorkspace() {
+      const saved = window.MADRE_DATA?.get?.(WORKSPACE_NS, 'workspace', null);
+      if (!saved || saved.version !== 1) return;
+      Object.entries(saved.outputs || {}).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el && typeof value === 'string') {
+          if ('value' in el) el.value = value;
+          else el.innerText = value;
+        }
+      });
+      const container = document.getElementById('tasks_container');
+      if (container && Array.isArray(saved.tasks)) {
+        container.innerHTML = '';
+        saved.tasks.forEach(task => {
+          const item = document.createElement('div'); item.className = 'task-item';
+          const group = document.createElement('div'); group.style.cssText = 'display:flex;align-items:center;gap:0.75rem;';
+          const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = !!task.completed;
+          checkbox.style.accentColor = 'var(--accent-emerald)';
+          const label = document.createElement('span'); label.style.fontSize = '0.85rem'; label.textContent = task.text || '';
+          checkbox.addEventListener('change', () => { item.classList.toggle('completed', checkbox.checked); persistWorkspace(); });
+          group.append(checkbox, label);
+          const remove = document.createElement('button'); remove.className = 'btn btn-secondary btn-sm'; remove.type = 'button'; remove.textContent = 'Eliminar';
+          remove.addEventListener('click', () => { item.remove(); updateTaskCount(); persistWorkspace(); });
+          item.append(group, remove); if (checkbox.checked) item.classList.add('completed'); container.appendChild(item);
+        });
+        updateTaskCount();
+      }
+    }
+    document.addEventListener('input', event => {
+      if (event.target.matches('#ide_code_input')) persistWorkspace();
     });
 
     function showToast(message) {
@@ -1267,11 +1316,13 @@
     }
 
     function loadApiKey() {
-      const shared = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
-      const savedKey = shared.geminiKey || localStorage.getItem('nexus_gemini_key') || '';
+      const shared = window.MADRE_API?.getConfig?.() || JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
+      const savedKey = shared.geminiKey || '';
       if (savedKey) {
         state.apiKey = savedKey;
-        document.getElementById('gemini_api_key_input').value = savedKey;
+        const input = document.getElementById('gemini_api_key_input');
+        if (input) input.value = '';
+        state.model = window.MADRE_API?.getGeminiModel?.() || shared.geminiModel || state.model;
         updateApiKeyBadge(true);
       } else {
         updateApiKeyBadge(false);
@@ -1297,14 +1348,15 @@
       }
     }
 
-    window.addEventListener('storage', event => { if (event.key === 'madre:api-config:v1' || event.key === 'nexus_gemini_key') loadApiKey(); });
+    window.addEventListener('storage', event => { if (event.key === 'madre:api-config:v1') loadApiKey(); });
+    window.addEventListener('madre:api-config-change', loadApiKey);
 
     function updateApiKeyBadge(connected) {
       const badge = document.getElementById('apiKeyStatus');
       const text = document.getElementById('apiKeyStatusText');
       if (connected) {
         badge.className = 'status-badge connected';
-        text.innerText = 'Gemini 3.6 Flash';
+        text.innerText = window.MADRE_API?.getGeminiModel?.() || state.model;
       } else {
         badge.className = 'status-badge disconnected';
         text.innerText = 'API Key pendiente';
@@ -1320,12 +1372,15 @@
     }
 
     async function callGeminiAPI(prompt, systemInstruction = '') {
-      if (!state.apiKey) {
+      const config = window.MADRE_API?.getConfig?.() || JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
+      const apiKey = config.geminiKey || state.apiKey;
+      const model = window.MADRE_API?.getGeminiModel?.() || config.geminiModel || state.model;
+      if (!apiKey) {
         openApiKeyModal();
-        throw new Error('Ingresa tu API Key de Gemini para ejecutar las funciones de IA.');
+        throw new Error('Configura la clave de Gemini desde la configuración general de MADRE.');
       }
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${state.apiKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
       
       const payload = {
         contents: [{ parts: [{ text: prompt }] }]
@@ -1347,7 +1402,9 @@
       }
 
       const data = await response.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || 'No se obtuvo respuesta del modelo.';
+      const text = data.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
+      if (!text) throw new Error(data.promptFeedback?.blockReason || 'El modelo no devolvió contenido.');
+      return text;
     }
 
     async function generateAIContent() {
@@ -1403,6 +1460,7 @@
       }
       const match = codeText.match(/```(?:html)?\s*([\s\S]*?)```/i);
       document.getElementById('ide_code_input').value = match ? match[1].trim() : codeText;
+      persistWorkspace();
       switchModule('ide');
       runIDERender();
       showToast('Código cargado en el Sandbox IDE');
@@ -1447,9 +1505,8 @@
       const code = document.getElementById('ide_code_input').value;
       const iframe = document.getElementById('ide_preview_iframe');
       const doc = iframe.contentDocument || iframe.contentWindow.document;
-      doc.open();
-      doc.write(code);
-      doc.close();
+      iframe.setAttribute('sandbox', 'allow-scripts');
+      iframe.srcdoc = code;
     }
 
     async function generateAppForIDE() {
@@ -1466,6 +1523,7 @@
         const result = await callGeminiAPI(fullPrompt);
         const match = result.match(/```(?:html)?\s*([\s\S]*?)```/i);
         document.getElementById('ide_code_input').value = match ? match[1].trim() : result;
+        persistWorkspace();
         runIDERender();
         showToast('MicroApp desplegada en Sandbox');
       } catch (err) {
@@ -1493,17 +1551,25 @@
         lines.forEach(taskText => {
           const item = document.createElement('div');
           item.className = 'task-item';
-          item.innerHTML = `
-            <div style="display:flex; align-items:center; gap:0.75rem;">
-              <input type="checkbox" onchange="this.parentElement.parentElement.classList.toggle('completed', this.checked)" style="accent-color:var(--accent-emerald);">
-              <span style="font-size:0.85rem;">${taskText.replace(/^[0-9\.\-\*]\s*/, '')}</span>
-            </div>
-            <button class="btn btn-secondary btn-sm" onclick="this.parentElement.remove(); updateTaskCount();">
-              <i data-lucide="trash-2" style="width:14px; height:14px;"></i>
-            </button>
-          `;
+          const group = document.createElement('div');
+          group.style.cssText = 'display:flex;align-items:center;gap:0.75rem;';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.style.accentColor = 'var(--accent-emerald)';
+          checkbox.addEventListener('change', () => { item.classList.toggle('completed', checkbox.checked); persistWorkspace(); });
+          const label = document.createElement('span');
+          label.style.fontSize = '0.85rem';
+          label.textContent = taskText.replace(/^[0-9.\-*]\s*/, '');
+          group.append(checkbox, label);
+          const remove = document.createElement('button');
+          remove.className = 'btn btn-secondary btn-sm';
+          remove.type = 'button';
+          remove.textContent = 'Eliminar';
+          remove.addEventListener('click', () => { item.remove(); updateTaskCount(); persistWorkspace(); });
+          item.append(group, remove);
           container.appendChild(item);
         });
+        persistWorkspace();
 
         updateTaskCount();
         lucide.createIcons();
