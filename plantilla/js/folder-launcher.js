@@ -82,6 +82,7 @@
     loading.classList.add("done");
   });
   nav.addEventListener("click", event => {
+    if (event.target.closest("[data-home]")) { showHome(); return; }
     const button = event.target.closest("[data-app]");
     if (button) openApp(button.dataset.app);
   });
@@ -95,8 +96,8 @@
   forward.addEventListener("click", () => history.forward());
   function restore() {
     const id = location.hash.slice(1);
-    if (appById[id]) openApp(id, "none");
-    else if (!location.hash && active) openApp(active, "none");
+    if (id === "inicio" || !id) showHome("none");
+    else if (appById[id]) openApp(id, "none");
   }
   window.addEventListener("popstate", restore);
   window.addEventListener("hashchange", restore);
@@ -114,6 +115,7 @@
   let remembered = "";
   try { remembered = localStorage.getItem(key) || ""; } catch (_) {}
   const initial = appById[requested] ? requested : (appById[remembered] ? remembered : "");
-  if (initial) openApp(initial, "init");
-  else { title.textContent = "Inicio"; welcome.hidden = false; }
+  if (requested === "inicio") showHome("none");
+  else if (initial) openApp(initial, "init");
+  else showHome("none");
 })();
