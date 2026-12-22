@@ -23,3 +23,4 @@ button:hover{border-color:#fb718566}
 .editorial-border{border-color:#fb7185!important}
 a:not([class*=text-]){color:#fda4af}
 @media(max-width:760px){body{min-width:0!important}}
+\n/* Tokens globales para módulos que consumen la configuración MADRE. */\n:root{--madre-bg:#080b16;--madre-panel:#151b2b;--madre-rose:#fb7185;--madre-purple:#a855f7;--madre-text:#edf0f8;--madre-muted:#9ba3b7}
