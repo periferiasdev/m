@@ -58,7 +58,8 @@
    home.hidden=true;stage.classList.add("open");loading.classList.remove("done");
    const target=new URL(item.url,location.href).href;if(frame.src!==target)frame.src=target;else loading.classList.add("done");
    try{localStorage.setItem("madre:audio-last-tool",key);if(window.MADRE){const c=window.MADRE.getConfig();window.MADRE.setConfig({audio:Object.assign({},c.audio,{lastTool:key})});}}catch(_){}
-   if(mode==="push"&&location.hash!=="#"+key)history.pushState({audioTool:key},"","#"+key);\n   if(mode==="init")history.replaceState({audioTool:key},"","#"+key);
+   if(mode==="push"&&location.hash!=="#"+key)history.pushState({audioTool:key},"","#"+key);
+   if(mode==="init")history.replaceState({audioTool:key},"","#"+key);
  }
  function showHome(mode="push"){active="";frame.removeAttribute("src");stage.classList.remove("open");home.hidden=false;document.querySelectorAll("[data-tool]").forEach(el=>el.classList.remove("active"));if(mode==="push"&&location.hash)history.pushState({audioTool:"home"},"",location.pathname+location.search);}
  function sync(){const key=location.hash.slice(1);if(tools[key])openTool(key,"none");else showHome("none");}
@@ -74,7 +75,8 @@
  document.querySelectorAll("[data-tool]").forEach(el=>el.addEventListener("click",()=>openTool(el.dataset.tool)));
  document.getElementById("closeTool").addEventListener("click",()=>showHome());
  document.getElementById("homeBtn").addEventListener("click",()=>{if(window.MADRE)window.MADRE.navigate("inicio");else showHome();});
- window.addEventListener("message",event=>{if(event.origin!==location.origin||event.data?.source!=="madre-app")return;if(window.parent!==window)window.parent.postMessage(event.data,location.origin);});\n window.addEventListener("popstate",sync);window.addEventListener("hashchange",sync);
+ window.addEventListener("message",event=>{if(event.origin!==location.origin||event.data?.source!=="madre-app")return;if(window.parent!==window)window.parent.postMessage(event.data,location.origin);});
+ window.addEventListener("popstate",sync);window.addEventListener("hashchange",sync);
  let remembered=location.hash.slice(1);if(!tools[remembered]){try{remembered=localStorage.getItem("madre:audio-last-tool")||window.MADRE?.getConfig().audio?.lastTool||""}catch(_){}}
  if(tools[remembered])openTool(remembered,"init");
 })();
