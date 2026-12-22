@@ -22,8 +22,8 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 4. AppStudio conserva estado de tareas, notas, apps instaladas y foco en claves locales propias. La migración debe importar esos datos antes de retirar compatibilidad.
 5. El generador de microapps de AppStudio no usa IA todavía: devuelve una plantilla simulada.
 6. El acceso administrativo de Nexus Servicios es simulado; no debe presentarse como autenticación real.
-7. La calculadora del catálogo usa `eval()`; debe sustituirse por operaciones acotadas y validadas.
-8. Los iframes/preview deben endurecerse sin romper la ejecución de código generado.
+7. La calculadora del catálogo ya fue sustituida por operaciones básicas acotadas; la revisión estática no encuentra llamadas a `eval()` en AppStudio.
+8. Los dos iframes de AppStudio ahora conservan `allow-scripts` pero eliminan `allow-same-origin`, reduciendo el acceso del código generado al origen contenedor. El contenido ejecutable sigue siendo código no confiable y requiere QA de aislamiento en navegador.
 9. Las claves de proveedor no deben exponerse a todas las apps en un despliegue público; el modo de producción necesita un backend/proxy con secretos del lado servidor.
 
 ## Secuencia de implementación
@@ -48,9 +48,10 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - [ ] Unificar y validar selección de modelo en todas las aplicaciones.
 
 ### Etapa 4 — Seguridad y flujos reales
-- [ ] Sustituir `eval()` por parser/operaciones permitidas.
+- [x] Sustituir `eval()` de la calculadora por operaciones permitidas y validadas; revisión estática de AppStudio sin `eval()`.
 - [x] Nexus Studio ejecuta la vista previa en un iframe con sandbox `allow-scripts` sin acceso `allow-same-origin`.
-- [ ] Revisar y endurecer los demás iframes/preview del conjunto.
+- [x] Endurecer los dos previews de AppStudio: quitar `allow-same-origin` y conservar ejecución de scripts dentro de sandbox.
+- [ ] Validar en navegador que las microapps no puedan acceder al almacenamiento, DOM ni contexto del launcher; revisar además carga de recursos externos.
 - [x] Nexus Servicios ya no confirma inicios de sesión simulados; avisa que no hay servicio de autenticación.
 - [ ] Implementar autenticación real y autorización del panel antes de exponer datos personales.
 - [ ] Definir backend seguro para formularios/leads y avisos de privacidad. La persistencia actual es local al navegador, no sincroniza ni notifica al equipo.
@@ -85,3 +86,11 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - El launcher inyecta el API Bridge en las apps. Nexus Studio, Prompt Master, AppStudio y Nexus Servicios incluyen Data Manager explícitamente.
 - Las claves y datos legacy no se eliminan.
 - Pendiente: revisión de las demás aplicaciones, QA real en navegador/móvil, pruebas de regresión y revisión de seguridad de extremo a extremo. Los cambios de esta rama todavía no están fusionados en `main`.
+
+
+## Actualización de seguridad — 22/12/2026
+
+- AppStudio: se retiró `allow-same-origin` de los dos iframes que renderizan código editable o generado. Se mantiene `allow-scripts` para conservar la funcionalidad de preview, con origen opaco del documento embebido.
+- AppStudio: se confirmó por revisión estática que el generador llama a `generateContent` y que el API Bridge reescribe el modelo y agrega la clave configurada globalmente. La clave sigue siendo accesible desde el cliente del navegador: esto centraliza configuración, pero no constituye protección de secretos.
+- QA pendiente: probar aislamiento real de los iframes, compatibilidad de microapps existentes, flujos móviles y comportamiento ante fallos de almacenamiento/API.
+- Build pendiente de Suite Creativa: no se encontró `package.json`, `tsconfig.json` ni configuración Vite en la raíz. La fuente TSX todavía no está compilada ni enlazada desde el launcher; antes de crear una receta de build hay que determinar las dependencias y el entorno previsto del proyecto.
