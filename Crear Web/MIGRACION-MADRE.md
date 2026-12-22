@@ -6,7 +6,7 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 
 ## Alcance inventariado
 
-- [ ] Nexus Studio (`crearweb.html`): generación de contenido/código, Chispa Web, IDE, tareas IA y configuración de API.
+- [x] Nexus Studio (`crearweb.html`): generación de contenido/código, Chispa Web, IDE y tareas IA conectados a configuración global MADRE; persistencia namespaced de resultados/tareas; preview con iframe sandbox (`allow-scripts`, sin `allow-same-origin`). Pendiente QA funcional en navegador.
 - [ ] Prompt Master (`PromptMaster.html`): generación de prompts/código, exportación y copia.
 - [ ] Cursos (`cursos.html`): navegación, contenidos, recursos, FAQ y modales.
 - [ ] AppStudio Nexus (`microapps1.html`): catálogo, generación e instalación de microapps, IDE, Kanban, notas, Pomodoro y backup.
@@ -28,7 +28,8 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 ## Secuencia de implementación
 
 ### Etapa 1 — Contratos y compatibilidad
-- [ ] Definir contratos estables para configuración, almacenamiento, IA y eventos MADRE.
+- [x] Integrar Nexus Studio con `MADRE_DATA` y `MADRE_API` existentes; la app usa configuración general y deja de escribir una clave Gemini propia.
+- [ ] Definir y probar contratos estables completos para configuración, almacenamiento, IA y eventos MADRE.
 - [ ] Mantener lectura/importación de claves y datos legacy sin crear nuevas claves particulares.
 - [ ] Añadir pruebas de compatibilidad y evitar borrar datos locales automáticamente.
 
@@ -42,11 +43,13 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - [x] Sustituir el generador simulado de AppStudio por una llamada Gemini `generateContent`, que usa el modelo/clave del API Bridge MADRE cuando la app se abre en el launcher.
 - [ ] Validar respuestas HTTP, errores, límites de tamaño y contenido de código.
 - [ ] Extender el servicio multimedia para Imagen y TTS con credenciales protegidas.
-- [ ] Unificar selección de modelo con la configuración general MADRE.
+- [x] Nexus Studio consulta el modelo elegido en MADRE y maneja errores HTTP/respuestas vacías.
+- [ ] Unificar y validar selección de modelo en todas las aplicaciones.
 
 ### Etapa 4 — Seguridad y flujos reales
 - [ ] Sustituir `eval()` por parser/operaciones permitidas.
-- [ ] Revisar sandbox y permisos de iframes.
+- [x] Nexus Studio ejecuta la vista previa en un iframe con sandbox `allow-scripts` sin acceso `allow-same-origin`.
+- [ ] Revisar y endurecer los demás iframes/preview del conjunto.
 - [ ] No considerar el login administrativo actual como autenticación.
 - [ ] Definir backend y persistencia para formularios/leads antes de prometer almacenamiento remoto.
 
@@ -69,4 +72,8 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 
 ## Estado de esta rama
 
-Documento inicial de alcance y criterios. Todavía no se modificaron las aplicaciones ni se eliminaron claves/datos legacy. Cada cambio de código debe acompañarse de pruebas y commits separados.
+- Data Manager creado y AppStudio migrado a namespace MADRE con importación no destructiva.
+- Nexus Studio conectado a Data Manager y API global: conserva resultados/tareas, utiliza el modelo general y aísla la vista previa con sandbox.
+- El launcher inyecta el API Bridge en las apps. Nexus Studio incluye Data Manager explícitamente.
+- Las claves y datos legacy no se eliminan.
+- Pendiente: revisión de las demás aplicaciones, QA real en navegador/móvil, pruebas de regresión y revisión de seguridad de extremo a extremo. Los cambios de esta rama todavía no están fusionados en `main`.
