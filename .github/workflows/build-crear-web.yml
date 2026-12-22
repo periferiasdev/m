@@ -1,0 +1,44 @@
+name: Build Crear Web
+
+on:
+  push:
+    branches:
+      - feat/madre-migracion-crear-web
+    paths:
+      - "Crear Web/**"
+      - "package.json"
+      - "vite.config.js"
+      - ".github/workflows/build-crear-web.yml"
+  pull_request:
+    paths:
+      - "Crear Web/**"
+      - "package.json"
+      - "vite.config.js"
+      - ".github/workflows/build-crear-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-suite-creativa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install pinned dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Suite Creativa
+        run: npm run build:crear-web
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-creativa-build
+          path: dist/crear-web/
+          if-no-files-found: error
+          retention-days: 14
