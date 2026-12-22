@@ -119,7 +119,7 @@
                     Iniciar Sesión
                 </button>
                 <button onclick="openAdminModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-nexus-600 to-nexus-pink text-white neon-glow hover:opacity-90 transition-all">
-                    Panel Admin
+                    Panel local
                 </button>
             </div>
 
@@ -141,7 +141,7 @@
             <a href="#nosotros" onclick="toggleMobileMenu()" class="block py-3 text-base font-medium text-slate-200 hover:text-nexus-pink">Nosotros</a>
             <div class="pt-4 flex flex-col gap-3">
                 <button onclick="openLoginModal(); toggleMobileMenu();" class="w-full py-3.5 rounded-xl text-sm font-semibold text-white glass-panel active:bg-white/10">Iniciar Sesión</button>
-                <button onclick="openAdminModal(); toggleMobileMenu();" class="w-full py-3.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-nexus-600 to-nexus-pink text-white">Panel Admin</button>
+                <button onclick="openAdminModal(); toggleMobileMenu();" class="w-full py-3.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-nexus-600 to-nexus-pink text-white">Panel local</button>
             </div>
         </div>
     </header>
@@ -526,7 +526,7 @@
             <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
                 <h2 class="text-xs font-bold text-nexus-pink uppercase tracking-widest mb-3">Conexión Directa</h2>
                 <h3 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4">Hablemos de tu proyecto</h3>
-                <p class="text-slate-400 text-sm sm:text-base">Completa el formulario y nuestro equipo se pondrá en contacto contigo en menos de 2 horas.</p>
+                <p class="text-slate-400 text-sm sm:text-base">Completa el formulario. Por ahora, las solicitudes se guardan únicamente en este navegador; el envío al equipo requiere conectar un backend.</p>
             </div>
 
             <div class="glass-panel p-6 sm:p-8 md:p-12 rounded-3xl border border-nexus-500/20 relative overflow-hidden">
@@ -632,7 +632,7 @@
                     <span class="px-3 py-1 rounded-full bg-nexus-pink/20 text-nexus-pink text-[10px] sm:text-xs font-bold uppercase tracking-wider">Modo Administrador</span>
                     <h3 class="text-xl sm:text-2xl font-black mt-2">Panel de Control Nexus</h3>
                 </div>
-                <div class="text-xs text-slate-400">Estado: <span class="text-green-400 font-semibold">● En Línea</span></div>
+                <div class="text-xs text-slate-400">Estado: <span class="text-amber-300 font-semibold">● Datos locales del navegador</span></div>
             </div>
 
             <!-- Admin Stats Grid -->
@@ -643,11 +643,11 @@
                 </div>
                 <div class="glass-panel p-4 rounded-2xl">
                     <div class="text-xs text-slate-400 uppercase">Clientes Activos</div>
-                    <div class="text-2xl font-bold text-nexus-cyan mt-1">1,412</div>
+                    <div class="text-2xl font-bold text-nexus-cyan mt-1">—</div>
                 </div>
                 <div class="glass-panel p-4 rounded-2xl">
                     <div class="text-xs text-slate-400 uppercase">Ingresos Mensuales</div>
-                    <div class="text-2xl font-bold text-purple-400 mt-1">$112,400</div>
+                    <div class="text-2xl font-bold text-purple-400 mt-1">—</div>
                 </div>
             </div>
 
@@ -662,20 +662,7 @@
                             <th class="p-3.5 sm:p-4">Fecha</th>
                         </tr>
                     </thead>
-                    <tbody id="admin-leads-table" class="divide-y divide-white/5">
-                        <tr>
-                            <td class="p-3.5 sm:p-4 font-semibold">Sofía Rivas</td>
-                            <td class="p-3.5 sm:p-4 text-slate-300">Rivas Boutique</td>
-                            <td class="p-3.5 sm:p-4 text-nexus-pink">E-Commerce Holográfico</td>
-                            <td class="p-3.5 sm:p-4 text-slate-400 text-xs">Hoy, 10:45</td>
-                        </tr>
-                        <tr>
-                            <td class="p-3.5 sm:p-4 font-semibold">Lucas Méndez</td>
-                            <td class="p-3.5 sm:p-4 text-slate-300">Méndez Suplements</td>
-                            <td class="p-3.5 sm:p-4 text-nexus-cyan">Neuromarketing e IA</td>
-                            <td class="p-3.5 sm:p-4 text-slate-400 text-xs">Ayer, 18:20</td>
-                        </tr>
-                    </tbody>
+                    <tbody id="admin-leads-table" class="divide-y divide-white/5"></tbody>
                 </table>
             </div>
         </div>
