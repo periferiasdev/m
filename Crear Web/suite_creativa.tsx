@@ -30,13 +30,13 @@ import {
 // Configuración central MADRE: la app no mantiene claves ni modelos independientes.
 const getApiKey = () => {
   try {
-    if (window.MADRE_API?.getGeminiKey) return window.MADRE_API.getGeminiKey();
+    if ((window as any).MADRE_API?.getGeminiKey) return (window as any).MADRE_API.getGeminiKey();
     return JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}').geminiKey || '';
   } catch (_) { return ''; }
 };
 const getGeminiModel = () => {
   try {
-    if (window.MADRE_API?.getGeminiModel) return window.MADRE_API.getGeminiModel();
+    if ((window as any).MADRE_API?.getGeminiModel) return (window as any).MADRE_API.getGeminiModel();
     const config = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
     return config.geminiModel === 'custom' ? (config.customGeminiModel || 'gemini-3.8-flash') : (config.geminiModel || 'gemini-3.8-flash');
   } catch (_) { return 'gemini-3.8-flash'; }
@@ -437,7 +437,7 @@ Responde de forma estructurada en español.`;
   useEffect(() => {
     let saved = null;
     try {
-      saved = window.MADRE_DATA?.get?.('suite-creativa', 'workspace', null)
+      saved = (window as any).MADRE_DATA?.get?.('suite-creativa', 'workspace', null)
         || JSON.parse(localStorage.getItem('madre:suite-creativa:v1') || 'null');
     } catch (_) {}
     if (saved?.version === 1) {
@@ -465,7 +465,7 @@ Responde de forma estructurada en español.`;
       ttsText, ttsVoice, ttsEmotion, updatedAt: new Date().toISOString()
     };
     try {
-      if (window.MADRE_DATA?.set) window.MADRE_DATA.set('suite-creativa', 'workspace', snapshot);
+      if ((window as any).MADRE_DATA?.set) (window as any).MADRE_DATA.set('suite-creativa', 'workspace', snapshot);
       else localStorage.setItem('madre:suite-creativa:v1', JSON.stringify(snapshot));
     } catch (error) { console.warn('MADRE: no se pudo guardar Suite Creativa', error); }
   }, [activeTab, tasks, contentType, contentTopic, contentTone, useSearchGrounding, generatedText, imagePrompt, imageStyle, imageAnalysis, ttsText, ttsVoice, ttsEmotion]);
