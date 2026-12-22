@@ -70,7 +70,7 @@
     let url;
     try { url = new URL(rawUrl, location.href); } catch (_) { return nativeFetch(input, init); }
     const options = {...init};
-    if (/generativelanguage\.googleapis\.com$/i.test(url.hostname) && url.pathname.includes("/models/") && !/tts/i.test(url.pathname)) {
+    if (/generativelanguage\.googleapis\.com$/i.test(url.hostname) && url.pathname.includes("/models/") && url.pathname.includes(":generateContent") && !/tts/i.test(url.pathname)) {
       const model = selectedModel(config);
       url.pathname = url.pathname.replace(/\/models\/[^/]+(?=:)/, "/models/" + encodeURIComponent(model));
       if (config.geminiKey) url.searchParams.set("key", config.geminiKey);
