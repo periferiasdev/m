@@ -14,6 +14,7 @@
     microapps:{title:"AppStudio Nexus",url:"../Crear%20Web/microapps1.html",group:"Crear Web",icon:"▦",description:"Workspace unificado y estudio de microaplicaciones."},
     nexusServicios:{title:"Nexus Servicios",url:"../Crear%20Web/nexus.html",group:"Crear Web",icon:"◇",description:"Servicios digitales para jóvenes comerciantes."},
     nexus:{title:"Hub principal",url:"../spawebnexus/index.html",group:"Nexus AI · Suite",icon:"⌂",description:"Centro de operaciones de Nexus AI Studio."},
+    hubDev:{title:"Nexus Hub · Desarrollo",url:"../hub/index.html",group:"Nexus AI · Suite",icon:"▣",description:"Suite unificada de desarrollo, producción, auditoría e inventario."},
     contenidoAI:{title:"Contenido AI",url:"../spawebnexus/02-contenido-ai/index.html",group:"Nexus AI · Suite",icon:"✎",description:"Creación y edición de contenidos con IA."},
     codigoPrompts:{title:"Código y prompts",url:"../spawebnexus/03-codigo-prompts/index.html",group:"Nexus AI · Suite",icon:"⌘",description:"Entorno de código y prompts profesionales."},
     kanban:{title:"Tareas Kanban",url:"../spawebnexus/04-tareas-kanban/index.html",group:"Nexus AI · Suite",icon:"▤",description:"Gestión de tareas y tableros Kanban."},
