@@ -681,186 +681,59 @@
         </div>
     </div>
 
+    <script src="../plantilla/js/data-manager.js"></script>
     <script>
-        // State storage for dynamic leads in admin panel
-        let leadsData = [
-            { name: "Sofía Rivas", business: "Rivas Boutique", service: "E-Commerce Holográfico", date: "Hoy, 10:45" },
-            { name: "Lucas Méndez", business: "Méndez Suplements", service: "Neuromarketing e IA", date: "Ayer, 18:20" }
-        ];
-
-        // Mobile Menu Toggle
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobile-menu');
-            const icon = document.getElementById('menu-icon');
-            menu.classList.toggle('hidden');
-            if(menu.classList.contains('hidden')) {
-                icon.className = "fa-solid fa-bars text-xl";
-            } else {
-                icon.className = "fa-solid fa-xmark text-xl";
-            }
+        const NEXUS_NS = 'nexus-servicios';
+        const NEXUS_STORE_KEY = 'workspace';
+        const defaultChat = [{ role: 'assistant', text: '¡Hola! Soy NexusAI Assistant. ¿Qué reto de ventas o marketing tienes hoy?' }];
+        let leadsData = [];
+        let chatHistory = [...defaultChat];
+        function readWorkspace() { return window.MADRE_DATA?.get?.(NEXUS_NS, NEXUS_STORE_KEY, {}) || {}; }
+        function saveWorkspace(patch = {}) {
+            if (!window.MADRE_DATA) return false;
+            const current = readWorkspace();
+            return window.MADRE_DATA.set(NEXUS_NS, NEXUS_STORE_KEY, { version: 1, leads: Array.isArray(patch.leads) ? patch.leads : (current.leads || []), chat: Array.isArray(patch.chat) ? patch.chat : (current.chat || defaultChat), updatedAt: new Date().toISOString() });
         }
-
-        // Login Modal Controllers
-        function openLoginModal() {
-            document.getElementById('login-modal').classList.remove('hidden');
-        }
-        function closeLoginModal() {
-            document.getElementById('login-modal').classList.add('hidden');
-        }
-
-        // Admin Modal Controllers
-        function openAdminModal() {
-            document.getElementById('admin-modal').classList.remove('hidden');
-            renderAdminLeads();
-        }
-        function closeAdminModal() {
-            document.getElementById('admin-modal').classList.add('hidden');
-        }
-
-        // Handle Login Submission
-        function handleLoginSubmit(event) {
-            event.preventDefault();
-            showCustomToast('¡Sesión iniciada correctamente! Bienvenido al sistema de Nexus.');
-            closeLoginModal();
-        }
-
-        // Custom toast notification helper (replacing alert())
-        function showCustomToast(message) {
-            const toast = document.createElement('div');
-            toast.className = 'fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-50 glass-panel border border-nexus-pink px-5 py-3.5 rounded-2xl text-white text-xs sm:text-sm neon-glow-pink animate-float text-center sm:text-left';
-            toast.innerHTML = `<i class="fa-solid fa-circle-check text-nexus-pink mr-2"></i> ${message}`;
-            document.body.appendChild(toast);
-            setTimeout(() => {
-                toast.remove();
-            }, 4000);
-        }
-
-        // Handle Contact Form Submission
+        function initWorkspace() { const saved = readWorkspace(); leadsData = Array.isArray(saved.leads) ? saved.leads : []; chatHistory = Array.isArray(saved.chat) && saved.chat.length ? saved.chat : [...defaultChat]; renderAdminLeads(); renderChat(); }
+        function toggleMobileMenu() { const menu = document.getElementById('mobile-menu'); const icon = document.getElementById('menu-icon'); menu.classList.toggle('hidden'); icon.className = menu.classList.contains('hidden') ? 'fa-solid fa-bars text-xl' : 'fa-solid fa-xmark text-xl'; }
+        function openLoginModal() { document.getElementById('login-modal').classList.remove('hidden'); }
+        function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); }
+        function openAdminModal() { document.getElementById('admin-modal').classList.remove('hidden'); renderAdminLeads(); }
+        function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
+        function handleLoginSubmit(event) { event.preventDefault(); showCustomToast('El acceso de clientes todavía no está conectado a un servicio de autenticación. No se inició ninguna sesión.'); }
+        function showCustomToast(message) { const toast = document.createElement('div'); toast.className = 'fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-50 glass-panel border border-nexus-pink px-5 py-3.5 rounded-2xl text-white text-xs sm:text-sm neon-glow-pink text-center sm:text-left'; const icon = document.createElement('i'); icon.className = 'fa-solid fa-circle-info text-nexus-pink mr-2'; const text = document.createElement('span'); text.textContent = message; toast.append(icon, text); document.body.appendChild(toast); setTimeout(() => toast.remove(), 5000); }
         function handleContactSubmit(event) {
             event.preventDefault();
-            const name = document.getElementById('contact-name').value;
-            const business = document.getElementById('contact-business').value;
-            const service = document.getElementById('contact-service').value;
-
-            // Add to leads array
-            leadsData.unshift({
-                name: name,
-                business: business,
-                service: service,
-                date: "Hace un momento"
-            });
-
-            document.getElementById('contact-form').reset();
-            const successMsg = document.getElementById('contact-success');
-            successMsg.classList.remove('hidden');
-            setTimeout(() => {
-                successMsg.classList.add('hidden');
-            }, 5000);
+            const lead = { id: (window.crypto?.randomUUID?.() || ('lead-' + Date.now())), name: document.getElementById('contact-name').value.trim(), email: document.getElementById('contact-email').value.trim(), business: document.getElementById('contact-business').value.trim(), service: document.getElementById('contact-service').value, message: document.getElementById('contact-message').value.trim(), createdAt: new Date().toISOString() };
+            if (!lead.name || !lead.email || !lead.business || !lead.message) return;
+            leadsData.unshift(lead); const saved = saveWorkspace({ leads: leadsData }); renderAdminLeads(); document.getElementById("contact-form").reset();
+            const successMsg = document.getElementById('contact-success'); successMsg.textContent = saved ? 'Solicitud guardada en este navegador. Todavía no se envió al equipo ni a un servidor.' : 'No se pudo guardar la solicitud en este navegador.'; successMsg.classList.remove('hidden'); setTimeout(() => successMsg.classList.add('hidden'), 7000);
         }
-
-        // Render Admin Leads Table
         function renderAdminLeads() {
-            const tbody = document.getElementById('admin-leads-table');
-            document.getElementById('admin-leads-count').textContent = leadsData.length;
-            tbody.innerHTML = leadsData.map(lead => `
-                <tr>
-                    <td class="p-3.5 sm:p-4 font-semibold">${lead.name}</td>
-                    <td class="p-3.5 sm:p-4 text-slate-300">${lead.business}</td>
-                    <td class="p-3.5 sm:p-4 text-nexus-pink">${lead.service}</td>
-                    <td class="p-3.5 sm:p-4 text-slate-400 text-xs">${lead.date}</td>
-                </tr>
-            `).join('');
+            const tbody = document.getElementById('admin-leads-table'); const count = document.getElementById('admin-leads-count'); if (!tbody || !count) return; count.textContent = String(leadsData.length); tbody.replaceChildren();
+            if (!leadsData.length) { const row = document.createElement('tr'); const cell = document.createElement('td'); cell.colSpan = 4; cell.className = 'p-4 text-slate-400'; cell.textContent = 'Todavía no hay solicitudes guardadas en este navegador.'; row.appendChild(cell); tbody.appendChild(row); return; }
+            leadsData.forEach(lead => { const row = document.createElement('tr'); [lead.name, lead.business, lead.service, lead.createdAt ? new Date(lead.createdAt).toLocaleString() : ''].forEach((value, index) => { const cell = document.createElement('td'); cell.className = index === 0 ? 'p-3.5 sm:p-4 font-semibold' : 'p-3.5 sm:p-4 text-slate-300'; cell.textContent = value || ''; row.appendChild(cell); }); tbody.appendChild(row); });
         }
-
-        // Plan Selection helper
-        function selectPlan(planName) {
-            document.getElementById('contacto').scrollIntoView({ behavior: 'smooth' });
-            document.getElementById('contact-message').value = `Hola, me interesa contratar el plan ${planName}. Por favor contáctenme.`;
+        function selectPlan(planName) { document.getElementById('contacto').scrollIntoView({ behavior: 'smooth' }); document.getElementById('contact-message').value = 'Hola, me interesa contratar el plan ' + planName + '. Por favor contáctenme.'; }
+        function renderChat() {
+            const box = document.getElementById('chat-messages'); box.replaceChildren();
+            chatHistory.forEach(message => { const row = document.createElement('div'); row.className = message.role === 'user' ? 'flex items-start justify-end space-x-3' : 'flex items-start space-x-3'; const bubble = document.createElement('div'); bubble.className = message.role === 'user' ? 'glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tr-none text-xs sm:text-sm text-slate-100 max-w-[85%] sm:max-w-lg bg-nexus-600/30' : 'glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tl-none text-xs sm:text-sm text-slate-200 max-w-[85%] sm:max-w-lg leading-relaxed'; bubble.textContent = message.text; const avatar = document.createElement('div'); avatar.className = message.role === 'user' ? 'w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-pink flex items-center justify-center text-white text-xs font-bold shrink-0' : 'w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-500 flex items-center justify-center text-white text-xs font-bold shrink-0'; avatar.textContent = message.role === 'user' ? 'TÚ' : 'IA'; if (message.role === 'user') row.append(bubble, avatar); else row.append(avatar, bubble); box.appendChild(row); }); box.scrollTop = box.scrollHeight;
         }
-
-        // AI Assistant Integration with Gemini API
         async function handleAIChat(event) {
-            event.preventDefault();
-            const inputField = document.getElementById('ai-input');
-            const chatMessages = document.getElementById('chat-messages');
-            const userQuery = inputField.value.trim();
-            if (!userQuery) return;
-
-            // Append User Message
-            chatMessages.innerHTML += `
-                <div class="flex items-start justify-end space-x-3">
-                    <div class="glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tr-none text-xs sm:text-sm text-slate-100 max-w-[85%] sm:max-w-lg bg-nexus-600/30">
-                        ${escapeHtml(userQuery)}
-                    </div>
-                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-pink flex items-center justify-center text-white text-xs font-bold shrink-0">TÚ</div>
-                </div>
-            `;
-            inputField.value = '';
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-
-            // Show typing indicator
-            const loadingId = 'loading-' + Date.now();
-            chatMessages.innerHTML += `
-                <div id="${loadingId}" class="flex items-start space-x-3">
-                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-500 flex items-center justify-center text-white text-xs font-bold shrink-0">IA</div>
-                    <div class="glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tl-none text-xs sm:text-sm text-slate-400 max-w-[85%] sm:max-w-lg animate-pulse">
-                        NexusAI está analizando estrategias...
-                    </div>
-                </div>
-            `;
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-
+            event.preventDefault(); const input = document.getElementById('ai-input'); const button = document.getElementById('ai-send-btn'); const query = input.value.trim(); if (!query || button.disabled) return;
+            chatHistory.push({ role: 'user', text: query }); renderChat(); input.value = ''; button.disabled = true; button.querySelector('span').textContent = 'Pensando…';
             try {
-                const systemPrompt = "Actúa como un asesor comercial y de marketing ultra atrevido, dinámico y experto para jóvenes comerciantes. Responde de forma directa, concisa, práctica y moderna.";
-                const apiKey = (() => { try { const c = JSON.parse(localStorage.getItem("madre:api-config:v1") || "{}"); return c.geminiKey || localStorage.getItem("madre_api_key") || ""; } catch (_) { return localStorage.getItem("madre_api_key") || ""; } })();
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-                
-                const payload = {
-                    contents: [{ parts: [{ text: userQuery }] }],
-                    systemInstruction: { parts: [{ text: systemPrompt }] }
-                };
-
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const result = await response.json();
-                const candidate = result.candidates?.[0];
-                let aiResponseText = "¡Interesante perspectiva! Te sugiero aplicar automatización inmediata y campañas basadas en micro-videos para romper el mercado.";
-                
-                if (candidate && candidate.content?.parts?.[0]?.text) {
-                    aiResponseText = candidate.content.parts[0].text;
-                }
-
-                document.getElementById(loadingId).remove();
-                chatMessages.innerHTML += `
-                    <div class="flex items-start space-x-3">
-                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-500 flex items-center justify-center text-white text-xs font-bold shrink-0">IA</div>
-                        <div class="glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tl-none text-xs sm:text-sm text-slate-200 max-w-[85%] sm:max-w-lg leading-relaxed">
-                            ${escapeHtml(aiResponseText)}
-                        </div>
-                    </div>
-                `;
-            } catch (error) {
-                document.getElementById(loadingId).remove();
-                chatMessages.innerHTML += `
-                    <div class="flex items-start space-x-3">
-                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-500 flex items-center justify-center text-white text-xs font-bold shrink-0">IA</div>
-                        <div class="glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tl-none text-xs sm:text-sm text-slate-200 max-w-[85%] sm:max-w-lg">
-                            ¡Buena pregunta! Para tu caso, te recomiendo enfocar tus esfuerzos en anuncios hiper-segmentados y embudos de conversión directos por chat. ¡A romperla!
-                        </div>
-                    </div>
-                `;
-            }
-            chatMessages.scrollTop = chatMessages.scrollHeight;
+                const config = window.MADRE_API?.getConfig?.() || JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}'); if (!config.geminiKey) throw new Error('Configura la clave de Gemini desde la configuración general MADRE.');
+                const model = window.MADRE_API?.getGeminiModel?.() || config.geminiModel || 'gemini-3.8-flash'; const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + config.geminiKey;
+                const contents = chatHistory.slice(-12).map(item => ({ role: item.role === 'assistant' ? 'model' : 'user', parts: [{ text: item.text }] }));
+                const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents, systemInstruction: { parts: [{ text: 'Actúa como asesor comercial y de marketing para pequeños comercios. Responde en español, de forma clara, práctica y honesta. No inventes datos ni prometas resultados.' }] } }) });
+                if (!response.ok) { const detail = await response.text(); throw new Error('Gemini respondió HTTP ' + response.status + ': ' + detail.slice(0, 350)); }
+                const result = await response.json(); const answer = result.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || ''; if (!answer) throw new Error(result.promptFeedback?.blockReason || 'El modelo no devolvió contenido.'); chatHistory.push({ role: 'assistant', text: answer });
+            } catch (error) { chatHistory.push({ role: 'assistant', text: 'No pude responder: ' + error.message + '. Verifica la configuración general de IA y vuelve a intentar.' }); }
+            finally { saveWorkspace({ chat: chatHistory }); renderChat(); button.disabled = false; button.querySelector('span').textContent = 'Enviar'; input.focus(); }
         }
-
-        function escapeHtml(text) {
-            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
-        }
-    </script>
+        function escapeHtml(text) { const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }; return String(text).replace(/[&<>"']/g, character => map[character]); }
+        initWorkspace();
+    </script>ript>
 </body>
 </html>
