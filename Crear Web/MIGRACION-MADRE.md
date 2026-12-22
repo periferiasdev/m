@@ -1,0 +1,72 @@
+# Migración MADRE — Crear Web
+
+## Objetivo
+
+Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE sin perder funciones ni datos existentes. La migración se ejecuta por etapas y se valida antes de integrar cambios en `main`.
+
+## Alcance inventariado
+
+- [ ] Nexus Studio (`crearweb.html`): generación de contenido/código, Chispa Web, IDE, tareas IA y configuración de API.
+- [ ] Prompt Master (`PromptMaster.html`): generación de prompts/código, exportación y copia.
+- [ ] Cursos (`cursos.html`): navegación, contenidos, recursos, FAQ y modales.
+- [ ] AppStudio Nexus (`microapps1.html`): catálogo, generación e instalación de microapps, IDE, Kanban, notas, Pomodoro y backup.
+- [ ] Nexus Servicios (`nexus.html`): planes, contacto, chat IA y administración.
+- [ ] Suite Creativa (`suite_creativa.tsx`): contenido, desglose, imagen, visión y TTS; hoy es fuente TSX y no está registrada en el launcher.
+
+## Hallazgos que condicionan la migración
+
+1. El launcher MADRE registra cinco aplicaciones HTML; Suite Creativa no está integrada.
+2. `plantilla/js/api-bridge.js` centraliza credenciales/modelo para determinadas llamadas, pero no migra el almacenamiento de trabajo de cada app.
+3. El bridge intercepta Gemini `generateContent` y endpoints OpenAI; no cubre Gemini Imagen (`predict`) ni TTS.
+4. AppStudio conserva estado de tareas, notas, apps instaladas y foco en claves locales propias. La migración debe importar esos datos antes de retirar compatibilidad.
+5. El generador de microapps de AppStudio no usa IA todavía: devuelve una plantilla simulada.
+6. El acceso administrativo de Nexus Servicios es simulado; no debe presentarse como autenticación real.
+7. La calculadora del catálogo usa `eval()`; debe sustituirse por operaciones acotadas y validadas.
+8. Los iframes/preview deben endurecerse sin romper la ejecución de código generado.
+9. Las claves de proveedor no deben exponerse a todas las apps en un despliegue público; el modo de producción necesita un backend/proxy con secretos del lado servidor.
+
+## Secuencia de implementación
+
+### Etapa 1 — Contratos y compatibilidad
+- [ ] Definir contratos estables para configuración, almacenamiento, IA y eventos MADRE.
+- [ ] Mantener lectura/importación de claves y datos legacy sin crear nuevas claves particulares.
+- [ ] Añadir pruebas de compatibilidad y evitar borrar datos locales automáticamente.
+
+### Etapa 2 — Datos compartidos
+- [ ] Crear un Data Manager versionado con namespaces por aplicación.
+- [ ] Importar `nexus_tasks`, `nexus_notes`, `nexus_installed_apps` y `nexus_focus`.
+- [ ] Proveer exportación/restauración y manejo de errores de cuota/corrupción.
+- [ ] No borrar claves antiguas hasta verificar una importación correcta.
+
+### Etapa 3 — IA y generación
+- [ ] Hacer que AppStudio genere código real mediante el servicio IA común.
+- [ ] Validar respuestas HTTP, errores, límites de tamaño y contenido de código.
+- [ ] Extender el servicio multimedia para Imagen y TTS con credenciales protegidas.
+- [ ] Unificar selección de modelo con la configuración general MADRE.
+
+### Etapa 4 — Seguridad y flujos reales
+- [ ] Sustituir `eval()` por parser/operaciones permitidas.
+- [ ] Revisar sandbox y permisos de iframes.
+- [ ] No considerar el login administrativo actual como autenticación.
+- [ ] Definir backend y persistencia para formularios/leads antes de prometer almacenamiento remoto.
+
+### Etapa 5 — Integración y QA
+- [ ] Integrar Suite Creativa con un build reproducible y registrar su entrada en el launcher.
+- [ ] Verificar cada acción visible, estados vacíos, errores y exportaciones.
+- [ ] Ejecutar pruebas de regresión en escritorio y móvil.
+- [ ] Documentar variables, endpoints y pasos de despliegue.
+
+## Criterios para cerrar la migración
+
+- Todas las apps consumen la configuración global de modelo/API sin formularios locales duplicados.
+- Los datos existentes se conservan y pueden exportarse/restaurarse.
+- Ninguna función anunciada como IA es una simulación.
+- No hay autenticación simulada presentada como real.
+- No se usa `eval()` para ejecutar entradas de usuario.
+- Imagen y TTS tienen rutas de servicio explícitas y errores controlados.
+- Suite Creativa se compila, abre desde el launcher y tiene sus dependencias documentadas.
+- Los flujos críticos pasan pruebas funcionales; no alcanza con una revisión estática.
+
+## Estado de esta rama
+
+Documento inicial de alcance y criterios. Todavía no se modificaron las aplicaciones ni se eliminaron claves/datos legacy. Cada cambio de código debe acompañarse de pruebas y commits separados.
