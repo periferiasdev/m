@@ -123,3 +123,13 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - Se registró Suite Creativa en el launcher de `Crear Web/index.html`, apuntando a `build/suite-creativa/suite-creativa.html`.
 - El workflow genera el lockfile cuando falta, instala con `npm ci`, compila y, en eventos push de esta rama, guarda `package-lock.json` y el bundle generado en el mismo branch. La ruta de build queda excluida de los filtros para evitar ejecuciones recursivas.
 - La nueva ejecución de CI (run 9) está en cola al momento de esta actualización; hasta que termine no se considera validada la persistencia del bundle ni el lockfile. Tampoco se ha realizado QA en navegador.
+
+
+### Verificación CI y publicación de Suite Creativa (22-12-2026)
+
+- La compilación Vite de producción completó correctamente: 1.577 módulos transformados.
+- Se publicó el artefacto `suite-creativa-build` (HTML + CSS + JS); tamaño ZIP 65.967 bytes.
+- El lockfile `package-lock.json` y los tres archivos de salida quedaron confirmados en la rama `feat/madre-migracion-crear-web`.
+- El job de la ejecución 9 terminó con fallo únicamente en el push de publicación: una ejecución concurrente había avanzado la rama (`fetch first`). No fue un fallo de npm ni de Vite.
+- Se corrigió el workflow con concurrencia por referencia, rebase de cambios remotos y recompilación sobre el árbol actualizado antes de publicar.
+- Pendiente: comprobar una nueva ejecución limpia del workflow y realizar QA funcional en navegador. La compilación CI no sustituye pruebas de interacción ni valida integraciones Gemini en producción.
