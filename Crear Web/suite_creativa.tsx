@@ -27,8 +27,21 @@ import {
   Bot
 } from 'lucide-react';
 
-// Constante para la clave API de Gemini (gestionada en runtime)
-const apiKey = "";
+// Configuración central MADRE: la app no mantiene claves ni modelos independientes.
+const getApiKey = () => {
+  try {
+    if (window.MADRE_API?.getGeminiKey) return window.MADRE_API.getGeminiKey();
+    return JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}').geminiKey || '';
+  } catch (_) { return ''; }
+};
+const getGeminiModel = () => {
+  try {
+    if (window.MADRE_API?.getGeminiModel) return window.MADRE_API.getGeminiModel();
+    const config = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
+    return config.geminiModel === 'custom' ? (config.customGeminiModel || 'gemini-3.8-flash') : (config.geminiModel || 'gemini-3.8-flash');
+  } catch (_) { return 'gemini-3.8-flash'; }
+};
+const getGeminiUrl = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${getApiKey()}`;
 
 // Función con retroceso exponencial para llamadas a la API
 async function fetchWithRetry(fetchFn, maxRetries = 5) {
@@ -177,7 +190,7 @@ Descripción: "${task.desc}"`;
 
       const data = await fetchWithRetry(() =>
         fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,
+          getGeminiUrl(getGeminiModel()),
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -257,7 +270,7 @@ Redacta el contenido completo en formato Markdown claro, atractivo y bien estruc
 
       const data = await fetchWithRetry(() =>
         fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,
+          getGeminiUrl(getGeminiModel()),
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -312,7 +325,7 @@ Redacta el contenido completo en formato Markdown claro, atractivo y bien estruc
 
       const data = await fetchWithRetry(() =>
         fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${getApiKey()}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -390,7 +403,7 @@ Responde de forma estructurada en español.`;
 
       const data = await fetchWithRetry(() =>
         fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,
+          getGeminiUrl(getGeminiModel()),
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -420,6 +433,42 @@ Responde de forma estructurada en español.`;
   const [isGeneratingTts, setIsGeneratingTts] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const audioRef = useRef(null);
+  const madreHydrated = useRef(false);
+  useEffect(() => {
+    let saved = null;
+    try {
+      saved = window.MADRE_DATA?.get?.('suite-creativa', 'workspace', null)
+        || JSON.parse(localStorage.getItem('madre:suite-creativa:v1') || 'null');
+    } catch (_) {}
+    if (saved?.version === 1) {
+      if (Array.isArray(saved.tasks)) setTasks(saved.tasks);
+      if (saved.activeTab) setActiveTab(saved.activeTab);
+      if (saved.contentType) setContentType(saved.contentType);
+      if (typeof saved.contentTopic === 'string') setContentTopic(saved.contentTopic);
+      if (saved.contentTone) setContentTone(saved.contentTone);
+      if (typeof saved.useSearchGrounding === 'boolean') setUseSearchGrounding(saved.useSearchGrounding);
+      if (typeof saved.generatedText === 'string') setGeneratedText(saved.generatedText);
+      if (typeof saved.imagePrompt === 'string') setImagePrompt(saved.imagePrompt);
+      if (saved.imageStyle) setImageStyle(saved.imageStyle);
+      if (typeof saved.imageAnalysis === 'string') setImageAnalysis(saved.imageAnalysis);
+      if (typeof saved.ttsText === 'string') setTtsText(saved.ttsText);
+      if (saved.ttsVoice) setTtsVoice(saved.ttsVoice);
+      if (saved.ttsEmotion) setTtsEmotion(saved.ttsEmotion);
+    }
+    madreHydrated.current = true;
+  }, []);
+  useEffect(() => {
+    if (!madreHydrated.current) return;
+    const snapshot = {
+      version: 1, activeTab, tasks, contentType, contentTopic, contentTone,
+      useSearchGrounding, generatedText, imagePrompt, imageStyle, imageAnalysis,
+      ttsText, ttsVoice, ttsEmotion, updatedAt: new Date().toISOString()
+    };
+    try {
+      if (window.MADRE_DATA?.set) window.MADRE_DATA.set('suite-creativa', 'workspace', snapshot);
+      else localStorage.setItem('madre:suite-creativa:v1', JSON.stringify(snapshot));
+    } catch (error) { console.warn('MADRE: no se pudo guardar Suite Creativa', error); }
+  }, [activeTab, tasks, contentType, contentTopic, contentTone, useSearchGrounding, generatedText, imagePrompt, imageStyle, imageAnalysis, ttsText, ttsVoice, ttsEmotion]);
 
   const handleGenerateTts = async () => {
     if (!ttsText.trim()) {
@@ -448,7 +497,7 @@ Responde de forma estructurada en español.`;
 
       const data = await fetchWithRetry(() =>
         fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${getApiKey()}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
