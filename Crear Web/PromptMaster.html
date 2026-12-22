@@ -197,7 +197,7 @@
         : `Escribe código completo, funcional, limpio y autocontenido en ${tech} para el proyecto "${name}". Requerimiento: "${brief}". Devuelve el código estructurado en bloque limpio.`;
 
       try {
-        const apiKey = "";
+        const apiKey = (() => { try { const c = JSON.parse(localStorage.getItem("madre:api-config:v1") || "{}"); return c.geminiKey || localStorage.getItem("madre_api_key") || ""; } catch (_) { return localStorage.getItem("madre_api_key") || ""; } })();
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
         
         const response = await fetch(apiUrl, {
