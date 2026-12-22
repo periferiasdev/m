@@ -40,7 +40,8 @@
       if (frame.src !== target) frame.src = target;
       else loading.classList.add("done");
     }
-    if (mode === "push" && location.hash !== "#" + key) history.pushState({ madreApp: key }, "", "#" + key);\n    if (mode === "init") history.replaceState({ madreApp: key }, "", "#" + key);
+    if (mode === "push" && location.hash !== "#" + key) history.pushState({ madreApp: key }, "", "#" + key);
+    if (mode === "init") history.replaceState({ madreApp: key }, "", "#" + key);
     if (window.MADRE) window.MADRE.emit("app-change", { app: key, title: app.title });
   }
   function installBridge(doc, key) {
@@ -82,7 +83,8 @@
   window.addEventListener("message", event => {
     if (event.origin !== location.origin || event.data?.source !== "madre-app") return;
     if (event.data.type === "navigate" && apps[event.data.app]) openApp(event.data.app);
-    if (event.data.type === "config-change") window.dispatchEvent(new CustomEvent("madre:config-change", { detail: event.data.config }));\n    else if (event.data.type !== "navigate") window.dispatchEvent(new CustomEvent("madre:" + event.data.type, { detail: event.data.detail }));
+    if (event.data.type === "config-change") window.dispatchEvent(new CustomEvent("madre:config-change", { detail: event.data.config }));
+    else if (event.data.type !== "navigate") window.dispatchEvent(new CustomEvent("madre:" + event.data.type, { detail: event.data.detail }));
   });
   const requested = location.hash.slice(1);
   let remembered = "";
