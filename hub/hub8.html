@@ -168,7 +168,7 @@
 
     <!-- Application Script -->
     <script>
-        const STORAGE_KEY_API = 'gemini_api_key';
+        const STORAGE_KEY_API = 'madre:api-config:v1';
         const STORAGE_KEY_HISTORY = 'gemini_audit_history';
 
         // Inicializar estado de UI
@@ -178,7 +178,7 @@
         });
 
         function checkApiKeyStatus() {
-            const key = localStorage.getItem(STORAGE_KEY_API);
+            const key = window.MADRE_API?.getGeminiKey?.() || '';
             const statusEl = document.getElementById('api-key-status');
             if (key) {
                 statusEl.textContent = 'API Key Configurada';
@@ -189,7 +189,7 @@
         }
 
         function openSettings() {
-            const currentKey = localStorage.getItem(STORAGE_KEY_API) || '';
+            const currentKey = window.MADRE_API?.getGeminiKey?.() || '';
             document.getElementById('api-key-input').value = currentKey;
             document.getElementById('settings-modal').classList.remove('hidden');
         }
@@ -223,7 +223,7 @@
         }
 
         async function startAudit() {
-            const apiKey = localStorage.getItem(STORAGE_KEY_API);
+            const apiKey = window.MADRE_API?.getGeminiKey?.() || '';
             if (!apiKey) {
                 openSettings();
                 showNotification('Necesitas configurar tu API Key de Gemini primero', 'error');
