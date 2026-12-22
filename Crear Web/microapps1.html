@@ -439,7 +439,11 @@
         const AppState = {
             tasks: window.MADRE_DATA?.get('appstudio','tasks',null) ?? JSON.parse(localStorage.getItem('nexus_tasks') || 'null') ?? [{id:'1',title:'Diseñar interfaz App Store',status:'done'},{id:'2',title:'Integrar generador Gemini de micro-apps',status:'done'}],
             notes: window.MADRE_DATA?.get('appstudio','notes',null) ?? JSON.parse(localStorage.getItem('nexus_notes') || 'null') ?? [{id:'1',title:'Bienvenida',body:'# AppStudio Nexus Ultimate\\nEcosistema con App Store de Micro-Apps.'}],
-            installedApps: window.MADRE_DATA?.get('appstudio','installedApps',null) ?? JSON.parse(localStorage.getItem('nexus_installed_apps') || 'null') ?? [],
+            installedApps: window.MADRE_DATA?.get('appstudio','installedApps',null) ?? JSON.parse(localStorage.getItem('nexus_installed_apps') || 'null') ?? [{
+                id:'calc-1', name:'Calculadora básica SPA', category:'Utilidad',
+                description:'Calculadora de operaciones aritméticas básicas.',
+                code:`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calculadora</title><body style="font:16px system-ui;max-width:320px;margin:3rem auto;padding:1rem"><h2>Calculadora</h2><input id="a" type="number" placeholder="Primer valor"><select id="op"><option>+</option><option>-</option><option>*</option><option>/</option></select><input id="b" type="number" placeholder="Segundo valor"><button id="go">Calcular</button><output id="out"></output><script>go.onclick=()=>{const x=Number(a.value),y=Number(b.value),o=op.value;if(!a.value||!b.value){out.textContent='Ingresá ambos valores';return}if(o==='/'&&y===0){out.textContent='No se puede dividir por cero';return}out.textContent=String(o==='+'?x+y:o==='-'?x-y:o==='*'?x*y:x/y)};<\/script></body></html>`
+            }],
             activeNoteId: null,
             focusMins: Number(window.MADRE_DATA?.get('appstudio','focusMins',null) ?? localStorage.getItem('nexus_focus')) || 0
         };
