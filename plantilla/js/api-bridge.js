@@ -68,7 +68,7 @@
     let url;
     try { url = new URL(rawUrl, location.href); } catch (_) { return nativeFetch(input, init); }
     const options = {...init};
-    if (/generativelanguage\.googleapis\.com$/i.test(url.hostname) && url.pathname.includes("/models/")) {
+    if (/generativelanguage\.googleapis\.com$/i.test(url.hostname) && url.pathname.includes("/models/") && !/tts/i.test(url.pathname)) {
       const model = selectedModel(config);
       url.pathname = url.pathname.replace(/\/models\/[^/]+(?=:)/, "/models/" + encodeURIComponent(model));
       if (config.geminiKey) url.searchParams.set("key", config.geminiKey);
@@ -107,10 +107,10 @@
   const style = document.createElement("style");
   style.id = "madre-global-api-lock";
   style.textContent = [
-    "#modalApiKey,#apiKeyModal,#apiModal,[id*='modalApiKey'],[id*='ApiKeyModal'],#api-key-modal{display:none!important}",
-    "input#apiKeyInput,input#inputApiKey,input#gemini-api-key,input#geminiApiKey,input#apiKey,input#api-key-input,input#customApiKeyInput{display:none!important}",
+    "#modalApiKey,#apiKeyModal,#apiModal,[id*='modalApiKey'],[id*='ApiKeyModal'],#api-key-modal,#modal-api-key,#api-config-modal,[id*=api][id*=modal]{display:none!important}",
+    "input#apiKeyInput,input#inputApiKey,input#gemini-api-key,input#geminiApiKey,input#apiKey,input#api-key-input,input#customApiKeyInput,input[id*=apiKey i],input[id*=api-key i]{display:none!important}",
     "label[for='apiKeyInput'],label[for='inputApiKey'],label[for='gemini-api-key'],label[for='geminiApiKey'],label[for='apiKey'],label[for='api-key-input'],label[for='customApiKeyInput']{display:none!important}",
-    "#modelSelect,#geminiModelSelect,#topbarModelSelect,#selectGeminiModel,#modalModelSelect,#modelSelector{display:none!important}"
+    "#modelSelect,#geminiModelSelect,#topbarModelSelect,#selectGeminiModel,#modalModelSelect,#modelSelector,#customModel,#inputCustomModel{display:none!important}"
   ].join("");
   (document.head || document.documentElement).appendChild(style);
 
