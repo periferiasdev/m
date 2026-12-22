@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario de Desarrollos Web — SPA Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        darkbg: '#0b0f17',
+                        darkcard: '#131b2e',
+                        darkborder: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #080c14;
+            color: #f1f5f9;
+        }
+        .glass-panel {
+            background: rgba(19, 27, 46, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(22, 32, 54, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(59, 130, 246, 0.4);
+            box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.2);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .badge-tsx {
+            background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(14,165,233,0.25));
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .badge-html {
+            background: linear-gradient(135deg, rgba(249,115,22,0.15), rgba(234,88,12,0.25));
+            color: #fb923c;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+        }
+        .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        select option { background-color: #0f172a; color: #e2e8f0; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased custom-scrollbar">
+
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80 px-4 lg:px-8 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20 text-white font-black text-lg">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-white flex items-center gap-2">
+                        Inventario de Desarrollos Web
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">2026 Audit</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">
+                        Relevamiento oficial: 8 de septiembre de 2026 • <span id="subtitle-total" class="text-slate-300 font-semibold">120</span> Proyectos Totales • Almacenamiento JSON localStorage
+                        • <span id="ai-status-badge" class="text-slate-400">IA: no configurada</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-2">
+                <a href="vscode://file/C:/Users/Win10solu/Documents/Codex/desarrollos-web.code-workspace"
+                   title="Abrir espacio de trabajo en VS Code"
+                   class="px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-code"></i>
+                    <span>Abrir VS Code Workspace</span>
+                </a>
+                <button onclick="exportData('csv')" title="Descargar los datos filtrados actuales en CSV" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-csv text-emerald-400"></i> Exportar CSV
+                </button>
+                <button onclick="exportData('json')" title="Descargar los datos filtrados actuales en JSON" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-code text-sky-400"></i> Exportar JSON
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 lg:px-8 py-6 space-y-6">
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <nav class="flex space-x-1 overflow-x-auto pb-1 lg:pb-0 custom-scrollbar text-sm font-medium">
+                <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn px-4 py-2 rounded-lg text-white bg-blue-600/20 border border-blue-500/30 font-semibold flex items-center gap-2 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Explorador de Proyectos</span>
+                    <span id="badge-total-count" class="ml-1 px-2 py-0.5 rounded-full text-xs bg-blue-500/20 text-blue-300">120</span>
+                </button>
+                <button onclick="switchTab('analytics')" id="tab-btn-analytics" class="tab-btn px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 flex items-center gap-2 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Analítica & Métricas</span>
+                </button>
+                <button onclick="switchTab('canonical')" id="tab-btn-canonical" class="tab-btn px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 flex items-center gap-2 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <span>Versión Canónica</span>
+                </button>
+                <button onclick="switchTab('audit')" id="tab-btn-audit" class="tab-btn px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 flex items-center gap-2 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Seguridad & Entorno</span>
+                </button>
+                <button onclick="switchTab('scanner')" id="tab-btn-scanner" class="tab-btn px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 flex items-center gap-2 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-robot text-emerald-400"></i>
+                    <span>Escáner IA & Gestión</span>
+                </button>
+            </nav>
+
+            <div class="relative w-full lg:w-80">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="global-search" oninput="handleSearch()" placeholder="Buscar por nombre, ruta, familia... [/]"
+                       class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-10 pr-10 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all">
+                <button onclick="clearSearch()" id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <section id="view-inventory" class="tab-content space-y-6">
+
+            <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div class="glass-card rounded-xl p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-cubes"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-medium text-slate-400">Total Rastreados</div>
+                        <div class="text-xl font-bold text-white" id="kpi-total">120</div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-xl p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-orange-500/10 text-orange-400 flex items-center justify-center text-lg">
+                        <i class="fa-brands fa-html5"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-medium text-slate-400">HTML Autocontenidos</div>
+                        <div class="text-xl font-bold text-orange-400"><span id="kpi-html">105</span> <span class="text-xs font-normal text-slate-400" id="kpi-html-pct"></span></div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-xl p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center text-lg">
+                        <i class="fa-brands fa-react"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-medium text-slate-400">Componentes TSX</div>
+                        <div class="text-xl font-bold text-sky-400"><span id="kpi-tsx">15</span> <span class="text-xs font-normal text-slate-400" id="kpi-tsx-pct"></span></div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-xl p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-folder-tree"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-medium text-slate-400">Carpetas Raíz</div>
+                        <div class="text-xl font-bold text-emerald-400" id="kpi-roots">6</div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-xl p-4 flex items-center gap-3 col-span-2 sm:col-span-1">
+                    <div class="w-10 h-10 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-medium text-slate-400">Riesgo Sensible</div>
+                        <div class="text-xl font-bold text-rose-400" id="kpi-sensitive">10</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5">
+                            <i class="fa-solid fa-folder text-amber-400"></i>
+                            <select id="filter-folder" onchange="applyFilters()" class="bg-transparent text-slate-200 focus:outline-none cursor-pointer pr-1">
+                                <option value="ALL">Todas las Carpetas</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5">
+                            <i class="fa-solid fa-code text-blue-400"></i>
+                            <select id="filter-type" onchange="applyFilters()" class="bg-transparent text-slate-200 focus:outline-none cursor-pointer pr-1">
+                                <option value="ALL">Todos los Tipos</option>
+                                <option value="HTML">Solo HTML</option>
+                                <option value="TSX">Solo TSX</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5">
+                            <i class="fa-solid fa-tags text-purple-400"></i>
+                            <select id="filter-family" onchange="applyFilters()" class="bg-transparent text-slate-200 focus:outline-none cursor-pointer pr-1">
+                                <option value="ALL">Todas las Familias</option>
+                            </select>
+                        </div>
+
+                        <button onclick="toggleFlagFilter('sensitive')" id="flag-sensitive-btn" title="Filtrar únicamente archivos con riesgo sensible" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-rose-500/50 text-slate-300 flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-shield-alert text-rose-400"></i> Solo Datos Sensibles
+                        </button>
+
+                        <button onclick="toggleFlagFilter('starred')" id="flag-starred-btn" title="Filtrar únicamente favoritos" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-500/50 text-slate-300 flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-star text-amber-400"></i> Favoritos
+                        </button>
+                    </div>
+
+                    <div class="flex items-center bg-slate-900 rounded-lg p-1 border border-slate-800 text-xs">
+                        <button onclick="setViewMode('grid')" id="btn-view-grid" title="Vista de tarjetas" class="px-2.5 py-1 rounded bg-blue-600 text-white font-medium flex items-center gap-1 transition-all">
+                            <i class="fa-solid fa-grid-2"></i> Tarjetas
+                        </button>
+                        <button onclick="setViewMode('list')" id="btn-view-list" title="Vista de lista compacta" class="px-2.5 py-1 rounded text-slate-400 hover:text-white flex items-center gap-1 transition-all">
+                            <i class="fa-solid fa-list"></i> Lista
+                        </button>
+                        <button onclick="setViewMode('table')" id="btn-view-table" title="Vista de tabla técnica ordenable" class="px-2.5 py-1 rounded text-slate-400 hover:text-white flex items-center gap-1 transition-all">
+                            <i class="fa-solid fa-table-cells"></i> Tabla
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-400 pt-1 border-t border-slate-800/60">
+                    <div>
+                        Mostrando <span id="displayed-count" class="font-bold text-white">120</span> de <span id="filtered-total" class="font-bold text-white">120</span> desarrollos web.
+                    </div>
+                    <button onclick="resetFilters()" title="Limpiar todos los filtros en un clic" class="text-blue-400 hover:text-blue-300 font-medium">
+                        <i class="fa-solid fa-rotate-left"></i> Restablecer Filtros
+                    </button>
+                </div>
+            </div>
+
+            <div id="projects-container">
+            </div>
+        </section>
+
+        <section id="view-analytics" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="glass-panel p-5 rounded-2xl space-y-3">
+                    <h3 class="font-bold text-sm text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-blue-400"></i> Distribución por Formato
+                    </h3>
+                    <div class="h-60 flex items-center justify-center">
+                        <canvas id="chart-types"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl space-y-3">
+                    <h3 class="font-bold text-sm text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open text-emerald-400"></i> Distribución por Ubicación Raíz
+                    </h3>
+                    <div class="h-60 flex items-center justify-center">
+                        <canvas id="chart-folders"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl space-y-3">
+                    <h3 class="font-bold text-sm text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-purple-400"></i> Proyectos por Familia Funcional
+                    </h3>
+                    <div class="h-60 flex items-center justify-center">
+                        <canvas id="chart-families"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel p-6 rounded-2xl space-y-4">
+                <h3 class="font-bold text-base text-white flex items-center gap-2">
+                    <i class="fa-solid fa-microchip text-sky-400"></i> Hallazgos Técnicos Destacados
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                        <div class="font-bold text-amber-400 flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Ausencia de Manifiestos de Build
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            No se detectaron archivos <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300 font-mono">package.json</code> ni configuraciones de bundlers (Vite, Next.js, Webpack). La totalidad de prototipos se ejecutan en el cliente.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                        <div class="font-bold text-rose-400 flex items-center gap-2">
+                            <i class="fa-solid fa-vault"></i> Bóveda de Credenciales Sensibles
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            Los prototipos de la familia <strong>Bóveda de Credenciales</strong> pueden referenciar datos delicados. Se exige auditoría de secretos antes de publicar o sincronizar repositorios.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                        <div class="font-bold text-sky-400 flex items-center gap-2">
+                            <i class="fa-brands fa-react"></i> Componentes Aislados React / TSX
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            Los archivos <code class="bg-slate-800 px-1.5 py-0.5 rounded text-sky-300 font-mono">.tsx</code> son componentes React aislados; requieren integración en una app React con Vite para renderizado o pruebas.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                        <div class="font-bold text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-server"></i> Servidor Local Recomendado
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            Los 15 proyectos alojados en <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-300 font-mono">E:\CODEX</code> funcionan como HTML autocontenidos pero pueden requerir extensiones como <em>Live Server</em> al interactuar con <code class="font-mono">fetch</code> o módulos ES.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-canonical" class="tab-content hidden space-y-6">
+            <div class="glass-panel p-6 rounded-2xl space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-diagram-project text-purple-400"></i> Selección de Versiones Canónicas por Familia
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">
+                            El relevamiento detectó múltiples variantes redundantes en familias clave. Asigne la versión canónica principal para pasar a producción y preparar el archivado de alternativas.
+                        </p>
+                    </div>
+                    <button onclick="resetCanonicalSelections()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-medium transition-all">
+                        Restablecer Selecciones
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="canonical-matrix-container">
+                </div>
+            </div>
+        </section>
+
+        <section id="view-audit" class="tab-content hidden space-y-6">
+            <div class="glass-panel p-6 rounded-2xl space-y-6">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-shield-cat text-rose-400"></i> Protocolo de Seguridad & Guía de Entorno
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Verificaciones críticas recomendadas para el mantenimiento del espacio de trabajo.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-5 rounded-xl bg-rose-950/20 border border-rose-800/40 space-y-3">
+                        <div class="w-10 h-10 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-lg font-bold">1</div>
+                        <h4 class="font-bold text-slate-100 text-sm">Limpieza de Secretos & API Keys</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Los desarrollos de la familia <strong>Bóveda</strong> contienen lógica de cifrado local. Asegúrese de que no contengan llaves privadas, passwords en texto plano o tokens hardcodeados antes de cualquier commit a Git.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-sky-950/20 border border-sky-800/40 space-y-3">
+                        <div class="w-10 h-10 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-lg font-bold">2</div>
+                        <h4 class="font-bold text-slate-100 text-sm">Entorno de Ejecución TSX</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Para compilar componentes <code class="font-mono text-sky-300">studio_ai_platform.tsx</code> o <code class="font-mono text-sky-300">appstudio_ide.tsx</code>, se recomienda inicializar una plantilla Vite React con Tailwind mediante:
+                            <code class="block bg-slate-900 p-2 rounded mt-2 text-sky-400 font-mono text-[11px]">npm create vite@latest app -- --template react-ts</code>
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-emerald-950/20 border border-emerald-800/40 space-y-3">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg font-bold">3</div>
+                        <h4 class="font-bold text-slate-100 text-sm">Integración con Backend Cloud</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Las apps de Google Apps Script, Google Sheets, Drive Sync o Gemini API requieren configurar sus endpoints y credenciales de API fuera de los archivos estáticos HTML.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <h3 class="font-bold text-sm text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-amber-400"></i> Bóvedas Identificadas Bajo Protocolo de Auditoría (<span id="audit-count">0</span> Prototipos)
+                    </h3>
+                    <div class="bg-slate-900/90 rounded-xl border border-slate-800 overflow-hidden divide-y divide-slate-800/60 text-xs" id="sensitive-audit-list">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-scanner" class="tab-content hidden space-y-6">
+
+            <div class="glass-panel p-6 rounded-2xl space-y-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-robot text-emerald-400"></i> Escáner IA & Gestión del Inventario
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Rastree automáticamente las apps web de las carpetas, clasifíquelas con Gemini y gestione el almacenamiento JSON.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+                    <div class="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+                        <h4 class="font-bold text-sm text-emerald-300 flex items-center gap-2">
+                            <i class="fa-solid fa-key"></i> 1 · API Key Gemini
+                        </h4>
+                        <input type="text" id="gemini-key-input" spellcheck="false"
+                               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-100 focus:border-emerald-500 focus:outline-none"
+                               placeholder="Pegue su API Key aquí...">
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            La clave se guarda solo en localStorage de este navegador. También puede usar GEMINI_API_KEY del archivo <code class="text-slate-400">.env.local</code> (servidor Node) en lugar de exponerla en el cliente.
+                        </p>
+                        <div class="flex gap-2">
+                            <button onclick="saveGeminiKey()" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-all">
+                                Guardar Clave
+                            </button>
+                            <button onclick="testGeminiKey()" id="btn-test-gemini" class="flex-1 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition-all">
+                                <i class="fa-solid fa-plug"></i> Probar API
+                            </button>
+                        </div>
+                        <div id="gemini-test-status" class="text-[11px] text-slate-400"></div>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+                        <h4 class="font-bold text-sm text-sky-300 flex items-center gap-2">
+                            <i class="fa-solid fa-screwdriver-wrench"></i> 2 · Clasificador Manual con IA
+                        </h4>
+                        <input type="text" id="manual-name" placeholder="Nombre o ruta del archivo..."
+                               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none">
+                        <textarea id="manual-content" rows="5" placeholder="Pegue un fragmento del contenido (HTML/TSX) para mejor análisis..."
+                                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-100 focus:border-sky-500 focus:outline-none resize-y custom-scrollbar"></textarea>
+                        <button onclick="classifyManual()" class="w-full px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-all">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Clasificar con Gemini
+                        </button>
+                        <div id="manual-result" class="text-[11px] text-slate-400"></div>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+                        <h4 class="font-bold text-sm text-amber-300 flex items-center gap-2">
+                            <i class="fa-solid fa-folder-tree"></i> 3 · Escaneo de Carpetas
+                        </h4>
+                        <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2">
+                            <i class="fa-solid fa-folder text-amber-400 text-xs"></i>
+                            <select id="scan-root-select" class="bg-transparent flex-1 text-xs text-slate-200 focus:outline-none cursor-pointer"></select>
+                        </div>
+                        <label class="flex items-center gap-2 text-[11px] text-slate-400">
+                            <input type="checkbox" id="scan-with-content" class="accent-emerald-500" checked>
+                            Incluir contenido en la clasificación IA
+                        </label>
+                        <button onclick="startScan()" class="w-full px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition-all">
+                            <i class="fa-solid fa-magnifying-glass-location"></i> Escanear carpeta...
+                        </button>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Usa la API de Acceso al Sistema de Archivos (Chrome/Edge). Elegirá la carpeta correspondiente en el diálogo del navegador.
+                        </p>
+                        <div id="scan-status" class="text-[11px] text-slate-400"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-3" id="scan-results-section" style="display:none">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3">
+                        <h4 class="font-bold text-sm text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-emerald-400"></i> Archivos detectados
+                            <span id="scan-new-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0 nuevos</span>
+                        </h4>
+                        <div class="flex gap-2 text-xs">
+                            <button onclick="aiClassifyScanSelection()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold transition-all">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Clasificar seleccionados
+                            </button>
+                            <button onclick="addScanSelectionToInventory()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-all">
+                                <i class="fa-solid fa-plus"></i> Agregar al inventario
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/90 rounded-xl border border-slate-800 overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-slate-900/80 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                                <tr>
+                                    <th class="p-2.5 w-8"></th>
+                                    <th class="p-2.5">Estado</th>
+                                    <th class="p-2.5">Nombre</th>
+                                    <th class="p-2.5">Tipo</th>
+                                    <th class="p-2.5">Ruta</th>
+                                    <th class="p-2.5">Modificado</th>
+                                    <th class="p-2.5 text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scan-results-tbody" class="divide-y divide-slate-800/60"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 border-t border-slate-800 pt-4">
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                        <h4 class="font-bold text-xs text-slate-300 flex items-center gap-2"><i class="fa-solid fa-database"></i> Almacenamiento JSON</h4>
+                        <div class="text-[11px] text-slate-400">
+                            Inventario activo: <span id="inv-json-count" class="font-bold text-white">0</span> elementos en <code>localStorage</code>.
+                        </div>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <button onclick="exportFullInventory()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium transition-all">
+                                <i class="fa-solid fa-file-export text-emerald-400"></i> Exportar Inventario Completo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                        <h4 class="font-bold text-xs text-slate-300 flex items-center gap-2"><i class="fa-solid fa-file-import"></i> Importar / Actualizar desde JSON</h4>
+                        <div class="text-[11px] text-slate-400">
+                            Cargue un archivo <code class="text-slate-300">.json</code> del inventario para reemplazar el almacenado.
+                        </div>
+                        <input type="file" id="import-inventory-file" accept=".json,application/json" class="text-[11px] text-slate-400 file:mr-2 file:px-3 file:py-1.5 file:rounded-lg file:bg-slate-800 file:border file:border-slate-700 file:text-slate-200 file:text-xs file:font-medium file:cursor-pointer hover:file:bg-slate-700">
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                        <h4 class="font-bold text-xs text-slate-300 flex items-center gap-2"><i class="fa-solid fa-rotate"></i> Restaurar Relevamiento Base</h4>
+                        <div class="text-[11px] text-slate-400">
+                            Devuelve el inventario a las 120 entradas originales del relevamiento del 8/09/2026.
+                        </div>
+                        <button onclick="restoreSeedInventory()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 font-medium transition-all text-xs">
+                            <i class="fa-solid fa-rotate-left"></i> Restaurar Seed
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="max-w-7xl w-full mx-auto px-4 lg:px-8 pb-6 text-[11px] text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span><i class="fa-solid fa-database text-emerald-400/60"></i> Almacenamiento JSON: <span id="footer-storage-total" class="text-slate-300">0</span> desarrollos rastreados en localStorage</span>
+        <span><i class="fa-solid fa-robot text-emerald-400/60"></i> IA: <span id="footer-ai-status" class="text-slate-300">sin configurar</span></span>
+        <span><i class="fa-solid fa-circle-info"></i> Atajo <kbd class="px-1 rounded bg-slate-800 border border-slate-700">/</kbd> para buscar</span>
+    </footer>
+
+    <div id="modal-details" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-2xl rounded-2xl border border-slate-700/80 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+                <div class="flex items-center gap-3">
+                    <span id="modal-badge-type" class="px-2.5 py-1 rounded-full text-xs font-bold">HTML</span>
+                    <h3 id="modal-title" class="font-bold text-base text-white truncate max-w-md">Título del Proyecto</h3>
+                </div>
+                <button onclick="closeModal()" title="Cerrar" class="text-slate-400 hover:text-white p-1 rounded-lg bg-slate-800/60">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 overflow-y-auto custom-scrollbar text-xs">
+                <div class="space-y-1">
+                    <span class="text-slate-400 font-medium">Ubicación de Archivo:</span>
+                    <div id="modal-filepath" class="p-2.5 bg-slate-950 rounded-lg border border-slate-800 font-mono text-slate-200 break-all select-all">
+                        /E:/EL INDEPENDIENTE/...
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <span class="text-slate-400 font-medium">Tema Detectado / Descripción:</span>
+                    <div id="modal-description" class="p-3 bg-slate-900/80 rounded-lg border border-slate-800/80 text-slate-200 leading-relaxed">
+                        -
+                    </div>
+                    <button onclick="regenerateTopicInModal()" title="Regenerar la descripción con Gemini usando el nombre del archivo" class="mt-1 px-2.5 py-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 border border-purple-500/30 font-medium transition-all">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Regenerar tema con IA
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800">
+                        <span class="text-slate-400 block mb-1">Familia asignada:</span>
+                        <span id="modal-family" class="font-bold text-purple-300">-</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800">
+                        <span class="text-slate-400 block mb-1">Entorno de Ejecución:</span>
+                        <span id="modal-environment" class="font-bold text-emerald-300">-</span>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 flex flex-wrap gap-2 justify-end">
+                    <button id="modal-copy-btn" onclick="" title="Copiar la ruta al portapapeles" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center gap-2">
+                        <i class="fa-regular fa-copy"></i> Copiar Ruta
+                    </button>
+                    <a id="modal-vscode-btn" href="#" title="Abrir el archivo en VS Code" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium flex items-center gap-2">
+                        <i class="fa-solid fa-code"></i> Abrir en VS Code
+                    </a>
+                    <a id="modal-view-btn" href="#" target="_blank" title="Abrir la vista HTML en el navegador" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium flex items-center gap-2">
+                        <i class="fa-solid fa-eye"></i> Abrir Vista en Navegador
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none px-4 py-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 shadow-xl flex items-center gap-3 text-xs font-semibold">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-msg">Notificación</span>
+    </div>
+
+    <script>
+    (function () {
+
+        const GEMINI_DEFAULT_KEY = "AQ.Ab8RN6L2hgycbx994c3alvPBP26RHyfXQM5rDGhgVo76N1RzXg";
+        const GEMINI_MODEL = "gemini-2.0-flash";
+        const STORAGE_KEY = "inventario_desarrollos_web_v2";
+        const STAR_KEY = "starred_projects";
+        const CANON_KEY = "canonical_selections";
+        const GEMINI_KEY_STORE = "gemini_api_key";
+
+        const ROOTS = [
+            { id: "ei", label: "EL INDEPENDIENTE", display: "E:\\EL INDEPENDIENTE" },
+            { id: "red", label: "redes", display: "E:\\redes" },
+            { id: "red-aaaa", label: "redes\\aaaa", display: "E:\\redes\\aaaa" },
+            { id: "red-de", label: "redes\\De", display: "E:\\redes\\De" },
+            { id: "codex", label: "CODEX", display: "E:\\CODEX" },
+            { id: "wp", label: "CURSO CMS WORDPRESS", display: "E:\\GABRIEL\\CURSO CMS WORDPRESS" }
+        ];
+
+        const FAMILIES = [
+            { key: "Boveda", label: "Familia Bóveda / Credenciales" },
+            { key: "Deporte Social", label: "Familia Deporte Social" },
+            { key: "UPBDP", label: "Familia UPBDP" },
+            { key: "AppStudio", label: "Familia AppStudio / Nexus" },
+            { key: "El Independiente", label: "Familia El Independiente" },
+            { key: "Constitución", label: "Familia Constitución La Rioja" },
+            { key: "WordPress", label: "Familia WordPress & IA" },
+            { key: "Otros", label: "Otros Desarrollos" }
+        ];
+
+        const INVENTORY_SEED = [
+            { id: 1, name: "adhesi_n_barrial_proyecto_comunitario_de_deporte_social (1)", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Prototipo HTML autónomo de adhesión barrial", codeUrl: "/E:/EL%20INDEPENDIENTE/adhesi_n_barrial_proyecto_comunitario_de_deporte_social%20(1).html", viewUrl: "/E:/EL%20INDEPENDIENTE/adhesi_n_barrial_proyecto_comunitario_de_deporte_social%20(1).html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/adhesi_n_barrial_proyecto_comunitario_de_deporte_social%20(1).html", family: "Deporte Social", isSensitive: false },
+            { id: 2, name: "adhesi_n_barrial_proyecto_comunitario_de_deporte_social", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Google Forms - Nota de Adhesión Barrial", codeUrl: "/E:/EL%20INDEPENDIENTE/adhesi_n_barrial_proyecto_comunitario_de_deporte_social.html", viewUrl: "/E:/EL%20INDEPENDIENTE/adhesi_n_barrial_proyecto_comunitario_de_deporte_social.html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/adhesi_n_barrial_proyecto_comunitario_de_deporte_social.html", family: "Deporte Social", isSensitive: false },
+            { id: 3, name: "AdhesionBarrial", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Adhesión Barrial - Proyecto Comunitario de Deporte Social", codeUrl: "/E:/EL%20INDEPENDIENTE/AdhesionBarrial.html", viewUrl: "/E:/EL%20INDEPENDIENTE/AdhesionBarrial.html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/AdhesionBarrial.html", family: "Deporte Social", isSensitive: false },
+            { id: 4, name: "BD_Deporte", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Nota de Adhesión Barrial - Deporte Social La Rioja", codeUrl: "/E:/EL%20INDEPENDIENTE/BD_Deporte.html", viewUrl: "/E:/EL%20INDEPENDIENTE/BD_Deporte.html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/BD_Deporte.html", family: "Deporte Social", isSensitive: false },
+            { id: 5, name: "BD_DeporteV1", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Nota de Adhesión Barrial - Deporte Social La Rioja", codeUrl: "/E:/EL%20INDEPENDIENTE/BD_DeporteV1.html", viewUrl: "/E:/EL%20INDEPENDIENTE/BD_DeporteV1.html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/BD_DeporteV1.html", family: "Deporte Social", isSensitive: false },
+            { id: 6, name: "el_independiente_2030_plan_maestro", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "El Independiente 2030 — Plan de Transformación Digital", codeUrl: "/E:/EL%20INDEPENDIENTE/el_independiente_2030_plan_maestro.html", viewUrl: "/E:/EL%20INDEPENDIENTE/el_independiente_2030_plan_maestro.html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/el_independiente_2030_plan_maestro.html", family: "El Independiente", isSensitive: false },
+            { id: 7, name: "el_independiente_2030_plataforma_corporativa (2)", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Plataforma Corporativa El Independiente 2030 (Variante 2)", codeUrl: "/E:/EL%20INDEPENDIENTE/el_independiente_2030_plataforma_corporativa%20(2).html", viewUrl: "/E:/EL%20INDEPENDIENTE/el_independiente_2030_plataforma_corporativa%20(2).html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/el_independiente_2030_plataforma_corporativa%20(2).html", family: "El Independiente", isSensitive: false },
+            { id: 8, name: "el_independiente_2030_plataforma_corporativa", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Plan Maestro El Independiente 2030 — Plataforma de Transformación Digital", codeUrl: "/E:/EL%20INDEPENDIENTE/el_independiente_2030_plataforma_corporativa.html", viewUrl: "/E:/EL%20INDEPENDIENTE/el_independiente_2030_plataforma_corporativa.html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/el_independiente_2030_plataforma_corporativa.html", family: "El Independiente", isSensitive: false },
+            { id: 9, name: "index", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "El Independiente 2030 | Plataforma de Transformación Digital", codeUrl: "/E:/EL%20INDEPENDIENTE/index.html", viewUrl: "/E:/EL%20INDEPENDIENTE/index.html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/index.html", family: "El Independiente", isSensitive: false },
+            { id: 10, name: "Plan Maestro", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Plan Maestro (Documento .htm)", codeUrl: "/E:/EL%20INDEPENDIENTE/Plan%20Maestro.htm", viewUrl: "/E:/EL%20INDEPENDIENTE/Plan%20Maestro.htm", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/Plan%20Maestro.htm", family: "El Independiente", isSensitive: false },
+            { id: 11, name: "plataforma_corporativa (1)", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Plataforma Corporativa (Variante 1)", codeUrl: "/E:/EL%20INDEPENDIENTE/plataforma_corporativa%20(1).html", viewUrl: "/E:/EL%20INDEPENDIENTE/plataforma_corporativa%20(1).html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/plataforma_corporativa%20(1).html", family: "El Independiente", isSensitive: false },
+            { id: 12, name: "Sin", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Plan Maestro El Independiente 2030 — Plataforma de Transformación Digital", codeUrl: "/E:/EL%20INDEPENDIENTE/Sin.html", viewUrl: "/E:/EL%20INDEPENDIENTE/Sin.html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/Sin.html", family: "El Independiente", isSensitive: false },
+            { id: 13, name: "studio_ai_plataforma_creativa", folder: "EL INDEPENDIENTE", type: "TSX", detectedTopic: "Plataforma Creativa Studio AI - React Component", codeUrl: "/E:/EL%20INDEPENDIENTE/studio_ai_plataforma_creativa.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/studio_ai_plataforma_creativa.tsx", family: "AppStudio", isSensitive: false },
+            { id: 14, name: "v1", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Adhesión Barrial — Proyecto Comunitario de Deporte Social (v1)", codeUrl: "/E:/EL%20INDEPENDIENTE/v1.html", viewUrl: "/E:/EL%20INDEPENDIENTE/v1.html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/v1.html", family: "Deporte Social", isSensitive: false },
+            { id: 15, name: "v2", folder: "EL INDEPENDIENTE", type: "HTML", detectedTopic: "Adhesión Barrial — Proyecto Comunitario de Deporte Social (v2)", codeUrl: "/E:/EL%20INDEPENDIENTE/v2.html", viewUrl: "/E:/EL%20INDEPENDIENTE/v2.html", vscodeUrl: "vscode://file/E:/EL%20INDEPENDIENTE/v2.html", family: "Deporte Social", isSensitive: false },
+
+            { id: 16, name: "b_veda_de_credenciales_cifrada", folder: "redes", type: "HTML", detectedTopic: "Bóveda de Credenciales Cifrada", codeUrl: "/E:/redes/b_veda_de_credenciales_cifrada.html", viewUrl: "/E:/redes/b_veda_de_credenciales_cifrada.html", vscodeUrl: "vscode://file/E:/redes/b_veda_de_credenciales_cifrada.html", family: "Boveda", isSensitive: true },
+            { id: 17, name: "b_veda_de_credenciales_cifrada_spa", folder: "redes", type: "HTML", detectedTopic: "Bóveda de Credenciales Cifrada SPA", codeUrl: "/E:/redes/b_veda_de_credenciales_cifrada_spa.html", viewUrl: "/E:/redes/b_veda_de_credenciales_cifrada_spa.html", vscodeUrl: "vscode://file/E:/redes/b_veda_de_credenciales_cifrada_spa.html", family: "Boveda", isSensitive: true },
+            { id: 18, name: "Bóveda Cifrada", folder: "redes", type: "HTML", detectedTopic: "Bóveda de Credenciales Cifrada", codeUrl: "/E:/redes/Bóveda%20Cifrada.html", viewUrl: "/E:/redes/Bóveda%20Cifrada.html", vscodeUrl: "vscode://file/E:/redes/Bóveda%20Cifrada.html", family: "Boveda", isSensitive: true },
+            { id: 19, name: "Bóveda de Credenciales Cifrada", folder: "redes", type: "HTML", detectedTopic: "Bóveda de Credenciales Cifrada", codeUrl: "/E:/redes/Bóveda%20de%20Credenciales%20Cifrada.html", viewUrl: "/E:/redes/Bóveda%20de%20Credenciales%20Cifrada.html", vscodeUrl: "vscode://file/E:/redes/Bóveda%20de%20Credenciales%20Cifrada.html", family: "Boveda", isSensitive: true },
+            { id: 20, name: "encrypted_password_vault", folder: "redes", type: "HTML", detectedTopic: "Bóveda Cifrada de Contraseñas", codeUrl: "/E:/redes/encrypted_password_vault.html", viewUrl: "/E:/redes/encrypted_password_vault.html", vscodeUrl: "vscode://file/E:/redes/encrypted_password_vault.html", family: "Boveda", isSensitive: true },
+            { id: 21, name: "gemini-code-1787962116497", folder: "redes", type: "HTML", detectedTopic: "Bóveda de Credenciales Cifrada", codeUrl: "/E:/redes/gemini-code-1787962116497.html", viewUrl: "/E:/redes/gemini-code-1787962116497.html", vscodeUrl: "vscode://file/E:/redes/gemini-code-1787962116497.html", family: "Boveda", isSensitive: true },
+            { id: 22, name: "preview", folder: "redes", type: "HTML", detectedTopic: "Bóveda de Credenciales Cifrada", codeUrl: "/E:/redes/preview.html", viewUrl: "/E:/redes/preview.html", vscodeUrl: "vscode://file/E:/redes/preview.html", family: "Boveda", isSensitive: true },
+            { id: 23, name: "VaultKeeper - Bóveda cifrada SPA", folder: "redes", type: "HTML", detectedTopic: "VaultKeeper - Bóveda Cifrada de Contraseñas", codeUrl: "/E:/redes/VaultKeeper%20-%20Bóveda%20cifrada%20SPA.html", viewUrl: "/E:/redes/VaultKeeper%20-%20Bóveda%20cifrada%20SPA.html", vscodeUrl: "vscode://file/E:/redes/VaultKeeper%20-%20Bóveda%20cifrada%20SPA.html", family: "Boveda", isSensitive: true },
+            { id: 24, name: "vaultkeeper_con_google_drive_sync", folder: "redes", type: "HTML", detectedTopic: "VaultKeeper - Bóveda Cifrada SPA & Cloud Sync", codeUrl: "/E:/redes/vaultkeeper_con_google_drive_sync.html", viewUrl: "/E:/redes/vaultkeeper_con_google_drive_sync.html", vscodeUrl: "vscode://file/E:/redes/vaultkeeper_con_google_drive_sync.html", family: "Boveda", isSensitive: true },
+
+            { id: 25, name: "appstudio_ai", folder: "redes\\aaaa", type: "HTML", detectedTopic: "AppStudio AI - Entorno de Desarrollo y Vista Previa", codeUrl: "/E:/redes/aaaa/appstudio_ai.html", viewUrl: "/E:/redes/aaaa/appstudio_ai.html", vscodeUrl: "vscode://file/E:/redes/aaaa/appstudio_ai.html", family: "AppStudio", isSensitive: false },
+            { id: 26, name: "appstudio_ai_workspace_unificado", folder: "redes\\aaaa", type: "HTML", detectedTopic: "AppStudio AI — Entorno de Desarrollo y Vista Previa Unificada", codeUrl: "/E:/redes/aaaa/appstudio_ai_workspace_unificado.html", viewUrl: "/E:/redes/aaaa/appstudio_ai_workspace_unificado.html", vscodeUrl: "vscode://file/E:/redes/aaaa/appstudio_ai_workspace_unificado.html", family: "AppStudio", isSensitive: false },
+            { id: 27, name: "appstudio_ide", folder: "redes\\aaaa", type: "TSX", detectedTopic: "AppStudio Enterprise Dashboard", codeUrl: "/E:/redes/aaaa/appstudio_ide.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/aaaa/appstudio_ide.tsx", family: "AppStudio", isSensitive: false },
+            { id: 28, name: "appstudio_nexus_VERSION 1", folder: "redes\\aaaa", type: "HTML", detectedTopic: "AppStudio Nexus Ultimate — Workspace Unificado & AI Studio", codeUrl: "/E:/redes/aaaa/appstudio_nexus_VERSION%201.html", viewUrl: "/E:/redes/aaaa/appstudio_nexus_VERSION%201.html", vscodeUrl: "vscode://file/E:/redes/aaaa/appstudio_nexus_VERSION%201.html", family: "AppStudio", isSensitive: false },
+            { id: 29, name: "nexus_workspace_spa", folder: "redes\\aaaa", type: "HTML", detectedTopic: "Nexus Workspace - Modern Productivity SPA", codeUrl: "/E:/redes/aaaa/nexus_workspace_spa.html", viewUrl: "/E:/redes/aaaa/nexus_workspace_spa.html", vscodeUrl: "vscode://file/E:/redes/aaaa/nexus_workspace_spa.html", family: "AppStudio", isSensitive: false },
+            { id: 30, name: "studio_ai_platform", folder: "redes\\aaaa", type: "TSX", detectedTopic: "Studio AI Platform - Componente React", codeUrl: "/E:/redes/aaaa/studio_ai_platform.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/aaaa/studio_ai_platform.tsx", family: "AppStudio", isSensitive: false },
+
+            { id: 31, name: "1 Landing Page Cursos WordPress e IA", folder: "redes\\De", type: "HTML", detectedTopic: "WordPress + IA — Programas de Formación · Gobierno de La Rioja", codeUrl: "/E:/redes/De/1%20Landing%20Page%20Cursos%20WordPress%20e%20IA.html", viewUrl: "/E:/redes/De/1%20Landing%20Page%20Cursos%20WordPress%20e%20IA.html", vscodeUrl: "vscode://file/E:/redes/De/1%20Landing%20Page%20Cursos%20WordPress%20e%20IA.html", family: "WordPress", isSensitive: false },
+            { id: 32, name: "2 Landing Page Cursos WordPress e IA", folder: "redes\\De", type: "HTML", detectedTopic: "WordPress + IA — Programas de Formación · Gobierno de La Rioja", codeUrl: "/E:/redes/De/2%20Landing%20Page%20Cursos%20WordPress%20e%20IA.html", viewUrl: "/E:/redes/De/2%20Landing%20Page%20Cursos%20WordPress%20e%20IA.html", vscodeUrl: "vscode://file/E:/redes/De/2%20Landing%20Page%20Cursos%20WordPress%20e%20IA.html", family: "WordPress", isSensitive: false },
+            { id: 33, name: "3 Landing Page Cursos WordPress e IA", folder: "redes\\De", type: "HTML", detectedTopic: "WordPress + IA — Programas de Formación · Universidad Popular La Rioja", codeUrl: "/E:/redes/De/3%20Landing%20Page%20Cursos%20WordPress%20e%20IA.html", viewUrl: "/E:/redes/De/3%20Landing%20Page%20Cursos%20WordPress%20e%20IA.html", vscodeUrl: "vscode://file/E:/redes/De/3%20Landing%20Page%20Cursos%20WordPress%20e%20IA.html", family: "WordPress", isSensitive: false },
+            { id: 34, name: "academia_web_spa_para_google_apps_script", folder: "redes\\De", type: "HTML", detectedTopic: "Plataforma Educativa & Citas - Google Apps Script", codeUrl: "/E:/redes/De/academia_web_spa_para_google_apps_script.html", viewUrl: "/E:/redes/De/academia_web_spa_para_google_apps_script.html", vscodeUrl: "vscode://file/E:/redes/De/academia_web_spa_para_google_apps_script.html", family: "UPBDP", isSensitive: false },
+            { id: 35, name: "adhesi_n_barrial_deporte_social", folder: "redes\\De", type: "HTML", detectedTopic: "Nota de Adhesión Barrial - Deporte Social La Rioja", codeUrl: "/E:/redes/De/adhesi_n_barrial_deporte_social.html", viewUrl: "/E:/redes/De/adhesi_n_barrial_deporte_social.html", vscodeUrl: "vscode://file/E:/redes/De/adhesi_n_barrial_deporte_social.html", family: "Deporte Social", isSensitive: false },
+            { id: 36, name: "adhesi_n_barrial_proyecto_comunitario_de_deporte_social", folder: "redes\\De", type: "HTML", detectedTopic: "Google Forms - Nota de Adhesión Barrial", codeUrl: "/E:/redes/De/adhesi_n_barrial_proyecto_comunitario_de_deporte_social.html", viewUrl: "/E:/redes/De/adhesi_n_barrial_proyecto_comunitario_de_deporte_social.html", vscodeUrl: "vscode://file/E:/redes/De/adhesi_n_barrial_proyecto_comunitario_de_deporte_social.html", family: "Deporte Social", isSensitive: false },
+            { id: 37, name: "aplicaci_n_web_spa cerimedo", folder: "redes\\De", type: "HTML", detectedTopic: "El Método Cerimedo - Ecosistema de Ingeniería Digital", codeUrl: "/E:/redes/De/aplicaci_n_web_spa%20cerimedo.html", viewUrl: "/E:/redes/De/aplicaci_n_web_spa%20cerimedo.html", vscodeUrl: "vscode://file/E:/redes/De/aplicaci_n_web_spa%20cerimedo.html", family: "Otros", isSensitive: false },
+            { id: 38, name: "AppStudio AI con Google Apps Script Integration", folder: "redes\\De", type: "HTML", detectedTopic: "AppStudio AI - Entorno de Desarrollo y Vista Previa", codeUrl: "/E:/redes/De/AppStudio%20AI%20con%20Google%20Apps%20Script%20Integration.html", viewUrl: "/E:/redes/De/AppStudio%20AI%20con%20Google%20Apps%20Script%20Integration.html", vscodeUrl: "vscode://file/E:/redes/De/AppStudio%20AI%20con%20Google%20Apps%20Script%20Integration.html", family: "AppStudio", isSensitive: false },
+            { id: 39, name: "appstudio_ai_workspace", folder: "redes\\De", type: "HTML", detectedTopic: "AppStudio AI - Entorno de Desarrollo y Vista Previa", codeUrl: "/E:/redes/De/appstudio_ai_workspace.html", viewUrl: "/E:/redes/De/appstudio_ai_workspace.html", vscodeUrl: "vscode://file/E:/redes/De/appstudio_ai_workspace.html", family: "AppStudio", isSensitive: false },
+            { id: 40, name: "asistente_constitucional_up_barrios_de_pie", folder: "redes\\De", type: "HTML", detectedTopic: "UP Barrios de Pie - Asistente Constitucional", codeUrl: "/E:/redes/De/asistente_constitucional_up_barrios_de_pie.html", viewUrl: "/E:/redes/De/asistente_constitucional_up_barrios_de_pie.html", vscodeUrl: "vscode://file/E:/redes/De/asistente_constitucional_up_barrios_de_pie.html", family: "Constitución", isSensitive: false },
+            { id: 41, name: "asistente_ia_limpio", folder: "redes\\De", type: "TSX", detectedTopic: "Asistente IA Limpio - React Component", codeUrl: "/E:/redes/De/asistente_ia_limpio.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/asistente_ia_limpio.tsx", family: "Otros", isSensitive: false },
+            { id: 42, name: "b_veda_de_credenciales_cifrada_spa", folder: "redes\\De", type: "HTML", detectedTopic: "Bóveda Cifrada Zero-Knowledge - Gestión por Marcas & Servicios", codeUrl: "/E:/redes/De/b_veda_de_credenciales_cifrada_spa.html", viewUrl: "/E:/redes/De/b_veda_de_credenciales_cifrada_spa.html", vscodeUrl: "vscode://file/E:/redes/De/b_veda_de_credenciales_cifrada_spa.html", family: "Boveda", isSensitive: true },
+            { id: 43, name: "bitacora_de_aplicaciones_web", folder: "redes\\De", type: "HTML", detectedTopic: "Bitácora de Aplicaciones y Diseños Web - Gemini", codeUrl: "/E:/redes/De/bitacora_de_aplicaciones_web.html", viewUrl: "/E:/redes/De/bitacora_de_aplicaciones_web.html", vscodeUrl: "vscode://file/E:/redes/De/bitacora_de_aplicaciones_web.html", family: "Otros", isSensitive: false },
+            { id: 44, name: "Brief digital del proyecto", folder: "redes\\De", type: "HTML", detectedTopic: "Expediente del Proyecto — Generador de Prompt Ultra Master", codeUrl: "/E:/redes/De/Brief%20digital%20del%20proyecto.html", viewUrl: "/E:/redes/De/Brief%20digital%20del%20proyecto.html", vscodeUrl: "vscode://file/E:/redes/De/Brief%20digital%20del%20proyecto.html", family: "Otros", isSensitive: false },
+            { id: 45, name: "cat_logo_de_inventario_din_mico_csv", folder: "redes\\De", type: "HTML", detectedTopic: "Catálogo de Productos Moderno (CSV)", codeUrl: "/E:/redes/De/cat_logo_de_inventario_din_mico_csv.html", viewUrl: "/E:/redes/De/cat_logo_de_inventario_din_mico_csv.html", vscodeUrl: "vscode://file/E:/redes/De/cat_logo_de_inventario_din_mico_csv.html", family: "Otros", isSensitive: false },
+            { id: 46, name: "cat_logo_de_productos_desde_google_sheets", folder: "redes\\De", type: "HTML", detectedTopic: "Catálogo de Productos Moderno (Google Sheets)", codeUrl: "/E:/redes/De/cat_logo_de_productos_desde_google_sheets.html", viewUrl: "/E:/redes/De/cat_logo_de_productos_desde_google_sheets.html", vscodeUrl: "vscode://file/E:/redes/De/cat_logo_de_productos_desde_google_sheets.html", family: "Otros", isSensitive: false },
+            { id: 47, name: "cat_logo_de_productos_moderno", folder: "redes\\De", type: "HTML", detectedTopic: "Catálogo de Productos Moderno", codeUrl: "/E:/redes/De/cat_logo_de_productos_moderno.html", viewUrl: "/E:/redes/De/cat_logo_de_productos_moderno.html", vscodeUrl: "vscode://file/E:/redes/De/cat_logo_de_productos_moderno.html", family: "Otros", isSensitive: false },
+            { id: 48, name: "Centro Creativo Inteligente Impulsado por Gemini API", folder: "redes\\De", type: "HTML", detectedTopic: "Centro Creativo Inteligente Gemini API", codeUrl: "/E:/redes/De/Centro%20Creativo%20Inteligente%20Impulsado%20por%20Gemini%20API.html", viewUrl: "/E:/redes/De/Centro%20Creativo%20Inteligente%20Impulsado%20por%20Gemini%20API.html", vscodeUrl: "vscode://file/E:/redes/De/Centro%20Creativo%20Inteligente%20Impulsado%20por%20Gemini%20API.html", family: "AppStudio", isSensitive: false },
+            { id: 49, name: "Centro Creativo Inteligente Impulsado por Gemini API", folder: "redes\\De", type: "TSX", detectedTopic: "Centro Creativo Inteligente - Componente TSX", codeUrl: "/E:/redes/De/Centro%20Creativo%20Inteligente%20Impulsado%20por%20Gemini%20API.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/Centro%20Creativo%20Inteligente%20Impulsado%20por%20Gemini%20API.tsx", family: "AppStudio", isSensitive: false },
+            { id: 50, name: "comparativa_educativa_el_futuro_fuera_del_poder", folder: "redes\\De", type: "HTML", detectedTopic: "Comparativa: Pedagogías Descolonizadoras y Educación Popular", codeUrl: "/E:/redes/De/comparativa_educativa_el_futuro_fuera_del_poder.html", viewUrl: "/E:/redes/De/comparativa_educativa_el_futuro_fuera_del_poder.html", vscodeUrl: "vscode://file/E:/redes/De/comparativa_educativa_el_futuro_fuera_del_poder.html", family: "UPBDP", isSensitive: false },
+            { id: 51, name: "constituci_n_ia_la_rioja", folder: "redes\\De", type: "TSX", detectedTopic: "Constitución IA La Rioja - Componente React", codeUrl: "/E:/redes/De/constituci_n_ia_la_rioja.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/constituci_n_ia_la_rioja.tsx", family: "Constitución", isSensitive: false },
+            { id: 52, name: "constituci_n_la_rioja_2024_asistente_virtual", folder: "redes\\De", type: "HTML", detectedTopic: "Democracia y Emancipación Social - Constitución La Rioja 2024", codeUrl: "/E:/redes/De/constituci_n_la_rioja_2024_asistente_virtual.html", viewUrl: "/E:/redes/De/constituci_n_la_rioja_2024_asistente_virtual.html", vscodeUrl: "vscode://file/E:/redes/De/constituci_n_la_rioja_2024_asistente_virtual.html", family: "Constitución", isSensitive: false },
+            { id: 53, name: "constituci_n_y_emancipaci_n_social_2024", folder: "redes\\De", type: "TSX", detectedTopic: "Constitución y Emancipación Social 2024 - Componente TSX", codeUrl: "/E:/redes/De/constituci_n_y_emancipaci_n_social_2024.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/constituci_n_y_emancipaci_n_social_2024.tsx", family: "Constitución", isSensitive: false },
+            { id: 54, name: "consulta_avanzada_estilo_premium", folder: "redes\\De", type: "TSX", detectedTopic: "Consulta Avanzada Estilo Premium - Componente TSX", codeUrl: "/E:/redes/De/consulta_avanzada_estilo_premium.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/consulta_avanzada_estilo_premium.tsx", family: "Otros", isSensitive: false },
+            { id: 55, name: "consulta_avanzada_solo_chat", folder: "redes\\De", type: "TSX", detectedTopic: "Consulta Avanzada Solo Chat - Componente TSX", codeUrl: "/E:/redes/De/consulta_avanzada_solo_chat.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/consulta_avanzada_solo_chat.tsx", family: "Otros", isSensitive: false },
+            { id: 56, name: "consulta_avanzada_version_1", folder: "redes\\De", type: "TSX", detectedTopic: "Consulta Avanzada Versión 1 - Componente TSX", codeUrl: "/E:/redes/De/consulta_avanzada_version_1.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/consulta_avanzada_version_1.tsx", family: "Otros", isSensitive: false },
+            { id: 57, name: "consulta_ia_avanzada", folder: "redes\\De", type: "TSX", detectedTopic: "Consulta IA Avanzada - Componente TSX", codeUrl: "/E:/redes/De/consulta_ia_avanzada.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/consulta_ia_avanzada.tsx", family: "Otros", isSensitive: false },
+            { id: 58, name: "contenedor_web_local", folder: "redes\\De", type: "HTML", detectedTopic: "Democracia y Emancipación Social - La Rioja", codeUrl: "/E:/redes/De/contenedor_web_local.html", viewUrl: "/E:/redes/De/contenedor_web_local.html", vscodeUrl: "vscode://file/E:/redes/De/contenedor_web_local.html", family: "Constitución", isSensitive: false },
+            { id: 59, name: "cuestionario_gamificado_transformaci_n_digital_upbdp", folder: "redes\\De", type: "HTML", detectedTopic: "Misión UPBDP: Transformación Digital", codeUrl: "/E:/redes/De/cuestionario_gamificado_transformaci_n_digital_upbdp.html", viewUrl: "/E:/redes/De/cuestionario_gamificado_transformaci_n_digital_upbdp.html", vscodeUrl: "vscode://file/E:/redes/De/cuestionario_gamificado_transformaci_n_digital_upbdp.html", family: "UPBDP", isSensitive: false },
+            { id: 60, name: "curso_agentes_ia_para_wordpress", folder: "redes\\De", type: "HTML", detectedTopic: "Curso Agentes IA para WordPress | Capacitación Profesional", codeUrl: "/E:/redes/De/curso_agentes_ia_para_wordpress.html", viewUrl: "/E:/redes/De/curso_agentes_ia_para_wordpress.html", vscodeUrl: "vscode://file/E:/redes/De/curso_agentes_ia_para_wordpress.html", family: "WordPress", isSensitive: false },
+
+            { id: 61, name: "Deporte Social UPBDP - Sistema de Gestión 000", folder: "redes\\De", type: "HTML", detectedTopic: "Sistema de Gestión Deporte Social UPBDP 000", codeUrl: "/E:/redes/De/Deporte%20Social%20UPBDP%20-%20Sistema%20de%20Gestión%20000.html", viewUrl: "/E:/redes/De/Deporte%20Social%20UPBDP%20-%20Sistema%20de%20Gestión%20000.html", vscodeUrl: "vscode://file/E:/redes/De/Deporte%20Social%20UPBDP%20-%20Sistema%20de%20Gestión%20000.html", family: "Deporte Social", isSensitive: false },
+            { id: 62, name: "Deporte Social UPBDP - Sistema de Gestión", folder: "redes\\De", type: "HTML", detectedTopic: "Deporte Social - UPBDP | Sistema de Gestión Territorial", codeUrl: "/E:/redes/De/Deporte%20Social%20UPBDP%20-%20Sistema%20de%20Gestión.html", viewUrl: "/E:/redes/De/Deporte%20Social%20UPBDP%20-%20Sistema%20de%20Gestión.html", vscodeUrl: "vscode://file/E:/redes/De/Deporte%20Social%20UPBDP%20-%20Sistema%20de%20Gestión.html", family: "Deporte Social", isSensitive: false },
+            { id: 63, name: "deporte_social_sistema_de_gesti_n_completo", folder: "redes\\De", type: "HTML", detectedTopic: "Deporte Social - UPBDP | Sistema de Gestión Integral", codeUrl: "/E:/redes/De/deporte_social_sistema_de_gesti_n_completo.html", viewUrl: "/E:/redes/De/deporte_social_sistema_de_gesti_n_completo.html", vscodeUrl: "vscode://file/E:/redes/De/deporte_social_sistema_de_gesti_n_completo.html", family: "Deporte Social", isSensitive: false },
+            { id: 64, name: "deporte_social_upbdp_sistema_web", folder: "redes\\De", type: "HTML", detectedTopic: "Deporte Social - UPBDP Sistema Web", codeUrl: "/E:/redes/De/deporte_social_upbdp_sistema_web.html", viewUrl: "/E:/redes/De/deporte_social_upbdp_sistema_web.html", vscodeUrl: "vscode://file/E:/redes/De/deporte_social_upbdp_sistema_web.html", family: "Deporte Social", isSensitive: false },
+            { id: 65, name: "el_futuro_fuera_del_poder", folder: "redes\\De", type: "TSX", detectedTopic: "El Futuro Fuera del Poder - Componente TSX", codeUrl: "/E:/redes/De/el_futuro_fuera_del_poder.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/el_futuro_fuera_del_poder.tsx", family: "UPBDP", isSensitive: false },
+            { id: 66, name: "el_futuro_fuera_del_poder_plataforma_web", folder: "redes\\De", type: "HTML", detectedTopic: "El Futuro Fuera del Poder | Plataforma Estratégica y Liderazgo Territorial", codeUrl: "/E:/redes/De/el_futuro_fuera_del_poder_plataforma_web.html", viewUrl: "/E:/redes/De/el_futuro_fuera_del_poder_plataforma_web.html", vscodeUrl: "vscode://file/E:/redes/De/el_futuro_fuera_del_poder_plataforma_web.html", family: "UPBDP", isSensitive: false },
+            { id: 67, name: "el_independiente_2030", folder: "redes\\De", type: "HTML", detectedTopic: "El Independiente 2030 | Plataforma de Inteligencia Pública", codeUrl: "/E:/redes/De/el_independiente_2030.html", viewUrl: "/E:/redes/De/el_independiente_2030.html", vscodeUrl: "vscode://file/E:/redes/De/el_independiente_2030.html", family: "El Independiente", isSensitive: false },
+            { id: 68, name: "encrypted_password_vault", folder: "redes\\De", type: "HTML", detectedTopic: "Bóveda Cifrada de Contraseñas", codeUrl: "/E:/redes/De/encrypted_password_vault.html", viewUrl: "/E:/redes/De/encrypted_password_vault.html", vscodeUrl: "vscode://file/E:/redes/De/encrypted_password_vault.html", family: "Boveda", isSensitive: true },
+            { id: 69, name: "fixed_navigation_example", folder: "redes\\De", type: "HTML", detectedTopic: "Navigation Function Fix Example", codeUrl: "/E:/redes/De/fixed_navigation_example.html", viewUrl: "/E:/redes/De/fixed_navigation_example.html", vscodeUrl: "vscode://file/E:/redes/De/fixed_navigation_example.html", family: "Otros", isSensitive: false },
+            { id: 70, name: "generador_de_prompts_ultra_master_full_stack", folder: "redes\\De", type: "HTML", detectedTopic: "Generador de Prompts Ultra Master - Full Stack Apps Script", codeUrl: "/E:/redes/De/generador_de_prompts_ultra_master_full_stack.html", viewUrl: "/E:/redes/De/generador_de_prompts_ultra_master_full_stack.html", vscodeUrl: "vscode://file/E:/redes/De/generador_de_prompts_ultra_master_full_stack.html", family: "Otros", isSensitive: false },
+            { id: 71, name: "generador-prompt (1)", folder: "redes\\De", type: "HTML", detectedTopic: "Generador de Prompts (Variante 1)", codeUrl: "/E:/redes/De/generador-prompt%20(1).html", viewUrl: "/E:/redes/De/generador-prompt%20(1).html", vscodeUrl: "vscode://file/E:/redes/De/generador-prompt%20(1).html", family: "Otros", isSensitive: false },
+            { id: 72, name: "generador-prompt (2)", folder: "redes\\De", type: "HTML", detectedTopic: "Generador de Prompts (Variante 2)", codeUrl: "/E:/redes/De/generador-prompt%20(2).html", viewUrl: "/E:/redes/De/generador-prompt%20(2).html", vscodeUrl: "vscode://file/E:/redes/De/generador-prompt%20(2).html", family: "Otros", isSensitive: false },
+            { id: 73, name: "generador-prompt", folder: "redes\\De", type: "HTML", detectedTopic: "Expediente del Proyecto — Generador de Prompt Ultra Master", codeUrl: "/E:/redes/De/generador-prompt.html", viewUrl: "/E:/redes/De/generador-prompt.html", vscodeUrl: "vscode://file/E:/redes/De/generador-prompt.html", family: "Otros", isSensitive: false },
+            { id: 74, name: "Html - VIENTOS DEL NORTE", folder: "redes\\De", type: "HTML", detectedTopic: "Html - VIENTOS DEL NORTE", codeUrl: "/E:/redes/De/Html%20-%20VIENTOS%20DEL%20NORTE.html", viewUrl: "/E:/redes/De/Html%20-%20VIENTOS%20DEL%20NORTE.html", vscodeUrl: "vscode://file/E:/redes/De/Html%20-%20VIENTOS%20DEL%20NORTE.html", family: "Otros", isSensitive: false },
+            { id: 75, name: "La Constitución", folder: "redes\\De", type: "HTML", detectedTopic: "La Rioja - Constitución 2024", codeUrl: "/E:/redes/De/La%20Constitución.html", viewUrl: "/E:/redes/De/La%20Constitución.html", vscodeUrl: "vscode://file/E:/redes/De/La%20Constitución.html", family: "Constitución", isSensitive: false },
+            { id: 76, name: "landing_page_de_viento", folder: "redes\\De", type: "HTML", detectedTopic: "Viento | Diseño de Landing Pages de Alta Conversión", codeUrl: "/E:/redes/De/landing_page_de_viento.html", viewUrl: "/E:/redes/De/landing_page_de_viento.html", vscodeUrl: "vscode://file/E:/redes/De/landing_page_de_viento.html", family: "Otros", isSensitive: false },
+            { id: 77, name: "mi-aplicacion-appstudio", folder: "redes\\De", type: "HTML", detectedTopic: "Dashboard Ejecutivo AppStudio", codeUrl: "/E:/redes/De/mi-aplicacion-appstudio.html", viewUrl: "/E:/redes/De/mi-aplicacion-appstudio.html", vscodeUrl: "vscode://file/E:/redes/De/mi-aplicacion-appstudio.html", family: "AppStudio", isSensitive: false },
+            { id: 78, name: "modulo_interactivo_cambio_de_paradigma_extendido", folder: "redes\\De", type: "HTML", detectedTopic: "Ecosistema 2030 | Cambio de Paradigma", codeUrl: "/E:/redes/De/modulo_interactivo_cambio_de_paradigma_extendido.html", viewUrl: "/E:/redes/De/modulo_interactivo_cambio_de_paradigma_extendido.html", vscodeUrl: "vscode://file/E:/redes/De/modulo_interactivo_cambio_de_paradigma_extendido.html", family: "UPBDP", isSensitive: false },
+            { id: 79, name: "nexus_workspace_spa 3", folder: "redes\\De", type: "HTML", detectedTopic: "Nexus Workspace - Modern Productivity SPA", codeUrl: "/E:/redes/De/nexus_workspace_spa%203.html", viewUrl: "/E:/redes/De/nexus_workspace_spa%203.html", vscodeUrl: "vscode://file/E:/redes/De/nexus_workspace_spa%203.html", family: "AppStudio", isSensitive: false },
+            { id: 80, name: "nota de reclamo automática", folder: "redes\\De", type: "HTML", detectedTopic: "Redactor Jurídico - UPBDP Nota de Reclamo Automática", codeUrl: "/E:/redes/De/nota%20de%20reclamo%20automática.html", viewUrl: "/E:/redes/De/nota%20de%20reclamo%20automática.html", vscodeUrl: "vscode://file/E:/redes/De/nota%20de%20reclamo%20automática.html", family: "UPBDP", isSensitive: false },
+            { id: 81, name: "plan_de_capacitaci_n_digital_upbdp", folder: "redes\\De", type: "HTML", detectedTopic: "UPBDP - Plan Integral de Transformación Digital", codeUrl: "/E:/redes/De/plan_de_capacitaci_n_digital_upbdp.html", viewUrl: "/E:/redes/De/plan_de_capacitaci_n_digital_upbdp.html", vscodeUrl: "vscode://file/E:/redes/De/plan_de_capacitaci_n_digital_upbdp.html", family: "UPBDP", isSensitive: false },
+            { id: 82, name: "plataforma_constituci_n_la_rioja_2024", folder: "redes\\De", type: "HTML", detectedTopic: "Constitución y Emancipación Social - La Rioja 2024", codeUrl: "/E:/redes/De/plataforma_constituci_n_la_rioja_2024.html", viewUrl: "/E:/redes/De/plataforma_constituci_n_la_rioja_2024.html", vscodeUrl: "vscode://file/E:/redes/De/plataforma_constituci_n_la_rioja_2024.html", family: "Constitución", isSensitive: false },
+            { id: 83, name: "plataforma_constitucion", folder: "redes\\De", type: "HTML", detectedTopic: "Constitución y Emancipación Social - La Rioja 2024", codeUrl: "/E:/redes/De/plataforma_constitucion.html", viewUrl: "/E:/redes/De/plataforma_constitucion.html", vscodeUrl: "vscode://file/E:/redes/De/plataforma_constitucion.html", family: "Constitución", isSensitive: false },
+            { id: 84, name: "plataforma_educativa_y_agendamiento_upbdp", folder: "redes\\De", type: "HTML", detectedTopic: "Plataforma Educativa - Cursos y Tutorías (UPBDP)", codeUrl: "/E:/redes/De/plataforma_educativa_y_agendamiento_upbdp.html", viewUrl: "/E:/redes/De/plataforma_educativa_y_agendamiento_upbdp.html", vscodeUrl: "vscode://file/E:/redes/De/plataforma_educativa_y_agendamiento_upbdp.html", family: "UPBDP", isSensitive: false },
+            { id: 85, name: "plataforma_interactiva_constituci_n_la_rioja_2024_upbdp", folder: "redes\\De", type: "HTML", detectedTopic: "Constitución La Rioja 2024 & Matriz Social - UPBDP", codeUrl: "/E:/redes/De/plataforma_interactiva_constituci_n_la_rioja_2024_upbdp.html", viewUrl: "/E:/redes/De/plataforma_interactiva_constituci_n_la_rioja_2024_upbdp.html", vscodeUrl: "vscode://file/E:/redes/De/plataforma_interactiva_constituci_n_la_rioja_2024_upbdp.html", family: "Constitución", isSensitive: false },
+            { id: 86, name: "portal de la UPBDP", folder: "redes\\De", type: "HTML", detectedTopic: "Portal de la UPBDP - Prototipo Autónomo", codeUrl: "/E:/redes/De/portal%20de%20la%20UPBDP.html", viewUrl: "/E:/redes/De/portal%20de%20la%20UPBDP.html", vscodeUrl: "vscode://file/E:/redes/De/portal%20de%20la%20UPBDP.html", family: "UPBDP", isSensitive: false },
+            { id: 87, name: "portal_de_transformaci_n_digital_upbdp", folder: "redes\\De", type: "HTML", detectedTopic: "UPBDP - Plan de Transformación Digital La Rioja", codeUrl: "/E:/redes/De/portal_de_transformaci_n_digital_upbdp.html", viewUrl: "/E:/redes/De/portal_de_transformaci_n_digital_upbdp.html", vscodeUrl: "vscode://file/E:/redes/De/portal_de_transformaci_n_digital_upbdp.html", family: "UPBDP", isSensitive: false },
+            { id: 88, name: "portal_digital_el_independiente", folder: "redes\\De", type: "HTML", detectedTopic: "El Independiente - Portal de Conocimiento y Participación", codeUrl: "/E:/redes/De/portal_digital_el_independiente.html", viewUrl: "/E:/redes/De/portal_digital_el_independiente.html", vscodeUrl: "vscode://file/E:/redes/De/portal_digital_el_independiente.html", family: "El Independiente", isSensitive: false },
+            { id: 89, name: "portal_upbdp_material_design", folder: "redes\\De", type: "HTML", detectedTopic: "UPBDP - Transformación Digital La Rioja (Material Design)", codeUrl: "/E:/redes/De/portal_upbdp_material_design.html", viewUrl: "/E:/redes/De/portal_upbdp_material_design.html", vscodeUrl: "vscode://file/E:/redes/De/portal_upbdp_material_design.html", family: "UPBDP", isSensitive: false },
+            { id: 90, name: "redactor_jur_dico_constitucional", folder: "redes\\De", type: "HTML", detectedTopic: "Redactor Jurídico - UPBDP", codeUrl: "/E:/redes/De/redactor_jur_dico_constitucional.html", viewUrl: "/E:/redes/De/redactor_jur_dico_constitucional.html", vscodeUrl: "vscode://file/E:/redes/De/redactor_jur_dico_constitucional.html", family: "UPBDP", isSensitive: false },
+            { id: 91, name: "simulador_google_forms_nota_de_adhesi_n_barrial", folder: "redes\\De", type: "HTML", detectedTopic: "Google Forms - Nota de Adhesión Barrial", codeUrl: "/E:/redes/De/simulador_google_forms_nota_de_adhesi_n_barrial.html", viewUrl: "/E:/redes/De/simulador_google_forms_nota_de_adhesi_n_barrial.html", vscodeUrl: "vscode://file/E:/redes/De/simulador_google_forms_nota_de_adhesi_n_barrial.html", family: "Deporte Social", isSensitive: false },
+            { id: 92, name: "sistema_deporte_social_upbdp", folder: "redes\\De", type: "HTML", detectedTopic: "Deporte Social - UPBDP | Sistema de Gestión Integral", codeUrl: "/E:/redes/De/sistema_deporte_social_upbdp.html", viewUrl: "/E:/redes/De/sistema_deporte_social_upbdp.html", vscodeUrl: "vscode://file/E:/redes/De/sistema_deporte_social_upbdp.html", family: "Deporte Social", isSensitive: false },
+            { id: 93, name: "studio_ai", folder: "redes\\De", type: "TSX", detectedTopic: "Studio AI - Componente React", codeUrl: "/E:/redes/De/studio_ai.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/studio_ai.tsx", family: "AppStudio", isSensitive: false },
+            { id: 94, name: "studio_ai_plataforma_creativa", folder: "redes\\De", type: "TSX", detectedTopic: "Studio AI Plataforma Creativa - Componente TSX", codeUrl: "/E:/redes/De/studio_ai_plataforma_creativa.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/studio_ai_plataforma_creativa.tsx", family: "AppStudio", isSensitive: false },
+            { id: 95, name: "studio_ai_suite_creativa", folder: "redes\\De", type: "TSX", detectedTopic: "Studio AI Suite Creativa - Componente TSX", codeUrl: "/E:/redes/De/studio_ai_suite_creativa.tsx", viewUrl: null, vscodeUrl: "vscode://file/E:/redes/De/studio_ai_suite_creativa.tsx", family: "AppStudio", isSensitive: false },
+            { id: 96, name: "upbdp_larioja_capacitacion_html", folder: "redes\\De", type: "HTML", detectedTopic: "UPBDP - Competencias Digitales La Rioja", codeUrl: "/E:/redes/De/upbdp_larioja_capacitacion_html.html", viewUrl: "/E:/redes/De/upbdp_larioja_capacitacion_html.html", vscodeUrl: "vscode://file/E:/redes/De/upbdp_larioja_capacitacion_html.html", family: "UPBDP", isSensitive: false },
+            { id: 97, name: "upbdp_portal", folder: "redes\\De", type: "HTML", detectedTopic: "UPBDP - Portal de Transformación Digital", codeUrl: "/E:/redes/De/upbdp_portal.html", viewUrl: "/E:/redes/De/upbdp_portal.html", vscodeUrl: "vscode://file/E:/redes/De/upbdp_portal.html", family: "UPBDP", isSensitive: false },
+            { id: 98, name: "upbdp_portal_digital_integral_html (1)", folder: "redes\\De", type: "HTML", detectedTopic: "Portal Digital Integral UPBDP (Variante 1)", codeUrl: "/E:/redes/De/upbdp_portal_digital_integral_html%20(1).html", viewUrl: "/E:/redes/De/upbdp_portal_digital_integral_html%20(1).html", vscodeUrl: "vscode://file/E:/redes/De/upbdp_portal_digital_integral_html%20(1).html", family: "UPBDP", isSensitive: false },
+            { id: 99, name: "upbdp_portal_digital_integral_html", folder: "redes\\De", type: "HTML", detectedTopic: "UPBDP - Portal de Transformación Digital", codeUrl: "/E:/redes/De/upbdp_portal_digital_integral_html.html", viewUrl: "/E:/redes/De/upbdp_portal_digital_integral_html.html", vscodeUrl: "vscode://file/E:/redes/De/upbdp_portal_digital_integral_html.html", family: "UPBDP", isSensitive: false },
+            { id: 100, name: "upbdp_portal_integrado_html", folder: "redes\\De", type: "HTML", detectedTopic: "UPBDP - Portal Integral de Transformación Digital", codeUrl: "/E:/redes/De/upbdp_portal_integrado_html.html", viewUrl: "/E:/redes/De/upbdp_portal_integrado_html.html", vscodeUrl: "vscode://file/E:/redes/De/upbdp_portal_integrado_html.html", family: "UPBDP", isSensitive: false },
+            { id: 101, name: "vientos_v1", folder: "redes\\De", type: "HTML", detectedTopic: "Viento | Diseño de Landing Pages de Alta Conversión", codeUrl: "/E:/redes/De/vientos_v1.html", viewUrl: "/E:/redes/De/vientos_v1.html", vscodeUrl: "vscode://file/E:/redes/De/vientos_v1.html", family: "Otros", isSensitive: false },
+            { id: 102, name: "vientos_v2_vanilla_css", folder: "redes\\De", type: "HTML", detectedTopic: "Viento | Agrupación de Landing Pages Premium", codeUrl: "/E:/redes/De/vientos_v2_vanilla_css.html", viewUrl: "/E:/redes/De/vientos_v2_vanilla_css.html", vscodeUrl: "vscode://file/E:/redes/De/vientos_v2_vanilla_css.html", family: "Otros", isSensitive: false },
+            { id: 103, name: "WordPress e Inteligencia Artificial", folder: "redes\\De", type: "HTML", detectedTopic: "WordPress + IA — Programas de formación · Gobierno de La Rioja", codeUrl: "/E:/redes/De/WordPress%20e%20Inteligencia%20Artificial.html", viewUrl: "/E:/redes/De/WordPress%20e%20Inteligencia%20Artificial.html", vscodeUrl: "vscode://file/E:/redes/De/WordPress%20e%20Inteligencia%20Artificial.html", family: "WordPress", isSensitive: false },
+
+            { id: 104, name: "AppStudio AI - Entorno de Desarrollo y Vista Previa", folder: "CODEX", type: "HTML", detectedTopic: "SPA para editar y previsualizar aplicaciones; prototipo HTML autocontenido", codeUrl: "/E:/CODEX/AppStudio%20AI%20-%20Entorno%20de%20Desarrollo%20y%20Vista%20Previa/Entorno%20de%20Desarrollo%20y%20Vista%20Previa.html", viewUrl: "/E:/CODEX/AppStudio%20AI%20-%20Entorno%20de%20Desarrollo%20y%20Vista%20Previa/Entorno%20de%20Desarrollo%20y%20Vista%20Previa.html", vscodeUrl: "vscode://file/E:/CODEX/AppStudio%20AI%20-%20Entorno%20de%20Desarrollo%20y%20Vista%20Previa/Entorno%20de%20Desarrollo%20y%20Vista%20Previa.html", family: "AppStudio", isSensitive: false },
+            { id: 105, name: "AppStudio IDE SPA", folder: "CODEX", type: "HTML", detectedTopic: "Entorno IDE/Nexus Studio para desarrollo asistido", codeUrl: "/E:/CODEX/AppStudio%20IDE%20SPA/appstudio_ide_spa.html", viewUrl: "/E:/CODEX/AppStudio%20IDE%20SPA/appstudio_ide_spa.html", vscodeUrl: "vscode://file/E:/CODEX/AppStudio%20IDE%20SPA/appstudio_ide_spa.html", family: "AppStudio", isSensitive: false },
+            { id: 106, name: "El Futuro Fuera del Poder", folder: "CODEX", type: "HTML", detectedTopic: "Plataforma estratégica de liderazgo territorial", codeUrl: "/E:/CODEX/El%20Futuro%20Fuera%20del%20Poder%20-%20Plataforma%20Web/el_futuro_fuera_del_poder_plataforma_web.html", viewUrl: "/E:/CODEX/El%20Futuro%20Fuera%20del%20Poder%20-%20Plataforma%20Web/el_futuro_fuera_del_poder_plataforma_web.html", vscodeUrl: "vscode://file/E:/CODEX/El%20Futuro%20Fuera%20del%20Poder%20-%20Plataforma%20Web/el_futuro_fuera_del_poder_plataforma_web.html", family: "UPBDP", isSensitive: false },
+            { id: 107, name: "Estudio de Contenido Inteligente", folder: "CODEX", type: "HTML", detectedTopic: "SPA de Nexus Studio para crear y organizar contenido", codeUrl: "/E:/CODEX/Estudio%20de%20Contenido%20Inteligente%20SPA/estudio_de_contenido_inteligente_spa.html", viewUrl: "/E:/CODEX/Estudio%20de%20Contenido%20Inteligente%20SPA/estudio_de_contenido_inteligente_spa.html", vscodeUrl: "vscode://file/E:/CODEX/Estudio%20de%20Contenido%20Inteligente%20SPA/estudio_de_contenido_inteligente_spa.html", family: "AppStudio", isSensitive: false },
+            { id: 108, name: "Nexus Studio AI - Estudio de Contenido", folder: "CODEX", type: "HTML", detectedTopic: "Variante del estudio de contenido inteligente", codeUrl: "/E:/CODEX/Estudio%20de%20Contenido%20Inteligente%20SPA/Nexus%20Studio%20AI%20-%20Estudio%20de%20Contenido.html", viewUrl: "/E:/CODEX/Estudio%20de%20Contenido%20Inteligente%20SPA/Nexus%20Studio%20AI%20-%20Estudio%20de%20Contenido.html", vscodeUrl: "vscode://file/E:/CODEX/Estudio%20de%20Contenido%20Inteligente%20SPA/Nexus%20Studio%20AI%20-%20Estudio%20de%20Contenido.html", family: "AppStudio", isSensitive: false },
+            { id: 109, name: "Generador de Imagenes y Graficos Avanzados", folder: "CODEX", type: "HTML", detectedTopic: "Arte IA Studio para generación visual", codeUrl: "/E:/CODEX/Generador%20de%20Im%C3%A1genes%20y%20Gr%C3%A1ficos%20Avanzados/arte_ia_studio.html", viewUrl: "/E:/CODEX/Generador%20de%20Im%C3%A1genes%20y%20Gr%C3%A1ficos%20Avanzados/arte_ia_studio.html", vscodeUrl: "vscode://file/E:/CODEX/Generador%20de%20Im%C3%A1genes%20y%20Gr%C3%A1ficos%20Avanzados/arte_ia_studio.html", family: "AppStudio", isSensitive: false },
+            { id: 110, name: "Landing Page Cursos WordPress e IA", folder: "CODEX", type: "HTML", detectedTopic: "Página de difusión de programas de formación (Universidad Popular La Rioja)", codeUrl: "/E:/CODEX/landing_page_cursos_wordpress_e_ia/landing_page_cursos_wordpress_e_ia.html", viewUrl: "/E:/CODEX/landing_page_cursos_wordpress_e_ia/landing_page_cursos_wordpress_e_ia.html", vscodeUrl: "vscode://file/E:/CODEX/landing_page_cursos_wordpress_e_ia/landing_page_cursos_wordpress_e_ia.html", family: "WordPress", isSensitive: false },
+            { id: 111, name: "MicroApp Store & AI Generator", folder: "CODEX", type: "HTML", detectedTopic: "Catálogo/generador de microaplicaciones con IA", codeUrl: "/E:/CODEX/MicroApp%20Store%20%26%20AI%20Generator/microapp_store_ai_generator.html", viewUrl: "/E:/CODEX/MicroApp%20Store%20%26%20AI%20Generator/microapp_store_ai_generator.html", vscodeUrl: "vscode://file/E:/CODEX/MicroApp%20Store%20%26%20AI%20Generator/microapp_store_ai_generator.html", family: "AppStudio", isSensitive: false },
+            { id: 112, name: "Nexus Developer Hub SPA", folder: "CODEX", type: "HTML", detectedTopic: "Portal de desarrollo Nexus/New Brain", codeUrl: "/E:/CODEX/Nexus%20Developer%20Hub%20SPA/nexus_developer_hub_spa.html", viewUrl: "/E:/CODEX/Nexus%20Developer%20Hub%20SPA/nexus_developer_hub_spa.html", vscodeUrl: "vscode://file/E:/CODEX/Nexus%20Developer%20Hub%20SPA/nexus_developer_hub_spa.html", family: "AppStudio", isSensitive: false },
+            { id: 113, name: "Nexus SPA", folder: "CODEX", type: "HTML", detectedTopic: "Propuesta de servicios digitales para jóvenes comerciantes", codeUrl: "/E:/CODEX/Nexus%20SPA/nexus_spa.html", viewUrl: "/E:/CODEX/Nexus%20SPA/nexus_spa.html", vscodeUrl: "vscode://file/E:/CODEX/Nexus%20SPA/nexus_spa.html", family: "AppStudio", isSensitive: false },
+            { id: 114, name: "Plataforma Creativa y Creador de Codigo IA", folder: "CODEX", type: "HTML", detectedTopic: "Suite Nexus/Studio para creación asistida de contenido y código", codeUrl: "/E:/CODEX/Plataforma%20Creativa%20%26%20Creador%20de%20C%C3%B3digo%20IA/Plataforma%20Creativa%20%26%20Creador%20de%20C%C3%B3digo%20IA.html", viewUrl: "/E:/CODEX/Plataforma%20Creativa%20%26%20Creador%20de%20C%C3%B3digo%20IA/Plataforma%20Creativa%20%26%20Creador%20de%20C%C3%B3digo%20IA.html", vscodeUrl: "vscode://file/E:/CODEX/Plataforma%20Creativa%20%26%20Creador%20de%20C%C3%B3digo%20IA/Plataforma%20Creativa%20%26%20Creador%20de%20C%C3%B3digo%20IA.html", family: "AppStudio", isSensitive: false },
+            { id: 115, name: "Prompt Master y Codigo IA", folder: "CODEX", type: "HTML", detectedTopic: "Generador de prompts y código dentro de Nexus Studio", codeUrl: "/E:/CODEX/Prompt%20Master%20%26%20C%C3%B3digo%20IA/Prompt%20Master%20%26%20C%C3%B3digo%20IA.html", viewUrl: "/E:/CODEX/Prompt%20Master%20%26%20C%C3%B3digo%20IA/Prompt%20Master%20%26%20C%C3%B3digo%20IA.html", vscodeUrl: "vscode://file/E:/CODEX/Prompt%20Master%20%26%20C%C3%B3digo%20IA/Prompt%20Master%20%26%20C%C3%B3digo%20IA.html", family: "AppStudio", isSensitive: false },
+            { id: 116, name: "Proyectos SPA", folder: "CODEX", type: "HTML", detectedTopic: "Módulo de gestión de proyectos de Nexus Studio AI", codeUrl: "/E:/CODEX/Proyectos%20SPA/proyectos_spa.html", viewUrl: "/E:/CODEX/Proyectos%20SPA/proyectos_spa.html", vscodeUrl: "vscode://file/E:/CODEX/Proyectos%20SPA/proyectos_spa.html", family: "AppStudio", isSensitive: false },
+            { id: 117, name: "Tutorial Gemini Arquitecturas SPA en JS", folder: "CODEX", type: "HTML", detectedTopic: "Tutorial interactivo sobre arquitecturas SPA en JS puro", codeUrl: "/E:/CODEX/Tutorial%20de%20Gemini%20Arquitecturas%20SPA%20en%20JS/tutorial_gemini_arquitecturas_spa_en_js.html", viewUrl: "/E:/CODEX/Tutorial%20de%20Gemini%20Arquitecturas%20SPA%20en%20JS/tutorial_gemini_arquitecturas_spa_en_js.html", vscodeUrl: "vscode://file/E:/CODEX/Tutorial%20de%20Gemini%20Arquitecturas%20SPA%20en%20JS/tutorial_gemini_arquitecturas_spa_en_js.html", family: "Otros", isSensitive: false },
+            { id: 118, name: "Visor de Fichas Comunitarias", folder: "CODEX", type: "HTML", detectedTopic: "Interfaz para consultar fichas comunitarias", codeUrl: "/E:/CODEX/Visor%20de%20Fichas%20Comunitarias/visor_de_fichas_comunitarias.html", viewUrl: "/E:/CODEX/Visor%20de%20Fichas%20Comunitarias/visor_de_fichas_comunitarias.html", vscodeUrl: "vscode://file/E:/CODEX/Visor%20de%20Fichas%20Comunitarias/visor_de_fichas_comunitarias.html", family: "UPBDP", isSensitive: false },
+
+            { id: 119, name: "div - Top 16 Website", folder: "CURSO CMS WORDPRESS", type: "HTML", detectedTopic: "Exportación estática de sitio Elementor / WordPress", codeUrl: "/E:/GABRIEL/CURSO%20CMS%20WORDPRESS/ELEMENTOR%20-%20001/div---Top-16-Website-export/index.html", viewUrl: "/E:/GABRIEL/CURSO%20CMS%20WORDPRESS/ELEMENTOR%20-%20001/div---Top-16-Website-export/index.html", vscodeUrl: "vscode://file/E:/GABRIEL/CURSO%20CMS%20WORDPRESS/ELEMENTOR%20-%20001/div---Top-16-Website-export/index.html", family: "WordPress", isSensitive: false },
+            { id: 120, name: "ProyectoWebs", folder: "CURSO CMS WORDPRESS", type: "HTML", detectedTopic: "Sitio estático multipágina exportado (index.html)", codeUrl: "/E:/GABRIEL/CURSO%20CMS%20WORDPRESS/ProyectoWebs-main/ProyectoWebs-main/index.html", viewUrl: "/E:/GABRIEL/CURSO%20CMS%20WORDPRESS/ProyectoWebs-main/ProyectoWebs-main/index.html", vscodeUrl: "vscode://file/E:/GABRIEL/CURSO%20CMS%20WORDPRESS/ProyectoWebs-main/ProyectoWebs-main/index.html", family: "WordPress", isSensitive: false }
+        ];
+
+        const SEED_DATE = "2026-09-08";
+
+        function normalizeItem(item, idx) {
+            return {
+                id: item.id != null ? item.id : idx + 1,
+                name: String(item.name || ""),
+                folder: String(item.folder || ""),
+                type: item.type === "TSX" ? "TSX" : "HTML",
+                detectedTopic: String(item.detectedTopic || ""),
+                codeUrl: String(item.codeUrl || ""),
+                viewUrl: item.viewUrl != null ? String(item.viewUrl) : null,
+                vscodeUrl: String(item.vscodeUrl || (item.codeUrl ? "vscode://file/" + item.codeUrl.replace(/^\//, "") : "")),
+                family: FAMILIES.some(f => f.key === item.family) ? item.family : "Otros",
+                isSensitive: Boolean(item.isSensitive),
+                modified: String(item.modified || SEED_DATE)
+            };
+        }
+
+        let inventory = [];
+        const state = {
+            viewMode: "grid",
+            searchQuery: "",
+            filterFolder: "ALL",
+            filterType: "ALL",
+            filterFamily: "ALL",
+            filterSensitiveOnly: false,
+            filterStarredOnly: false,
+            starredIds: new Set(),
+            canonicalSelections: {},
+            sort: { key: null, dir: 1 }
+        };
+
+        let charts = { types: null, folders: null, families: null };
+        let chartsInit = false;
+        let scanResults = [];
+        let manualResult = null;
+        let modalCurrentId = null;
+
+        function loadInventory() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length) {
+                        return parsed.map((it, i) => normalizeItem(it, i));
+                    }
+                }
+            } catch (e) { console.warn("Inventario corrupto, usando seed.", e); }
+            return INVENTORY_SEED.map((it, i) => normalizeItem(it, i));
+        }
+
+        function saveInventory() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); }
+            catch (e) { showToast("Error guardando inventario: " + e.message, "error"); }
+        }
+
+        function loadStatePersist() {
+            try {
+                state.starredIds = new Set(JSON.parse(localStorage.getItem(STAR_KEY) || "[]"));
+            } catch (e) { state.starredIds = new Set(); }
+            try {
+                state.canonicalSelections = JSON.parse(localStorage.getItem(CANON_KEY) || "{}");
+            } catch (e) { state.canonicalSelections = {}; }
+        }
+
+        function geminiGetKey() {
+            return localStorage.getItem(GEMINI_KEY_STORE) || GEMINI_DEFAULT_KEY;
+        }
+
+        function updateAiStatusUI() {
+            const key = geminiGetKey();
+            const configured = Boolean(key) && key !== GEMINI_DEFAULT_KEY;
+            const label = configured ? "clave personalizada" : "clave por defecto";
+            document.getElementById("ai-status-badge").textContent = "IA: " + label;
+            document.getElementById("footer-ai-status").textContent = configured ? "configurada (local)" : "clave por defecto";
+            const input = document.getElementById("gemini-key-input");
+            if (input && !input.value) input.value = key;
+        }
+
+        function afterInventoryChange() {
+            saveInventory();
+            document.getElementById("subtitle-total").textContent = inventory.length;
+            document.getElementById("badge-total-count").textContent = inventory.length;
+            document.getElementById("footer-storage-total").textContent = inventory.length;
+            document.getElementById("inv-json-count").textContent = inventory.length;
+            refreshFilterOptionCounts();
+            renderProjects();
+            renderCanonicalMatrix();
+            renderAuditList();
+        }
+
+        function $id(x) { return document.getElementById(x); }
+
+        window.switchTab = function (tabId) {
+            document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.classList.remove("bg-blue-600/20", "border", "border-blue-500/30", "text-white", "font-semibold");
+                btn.classList.add("text-slate-400");
+            });
+            const section = $id("view-" + tabId);
+            const btn = $id("tab-btn-" + tabId);
+            if (section) section.classList.remove("hidden");
+            if (btn) {
+                btn.classList.add("bg-blue-600/20", "border", "border-blue-500/30", "text-white", "font-semibold");
+                btn.classList.remove("text-slate-400");
+            }
+            if (tabId === "analytics") refreshCharts();
+        };
+
+        function getFilteredProjects() {
+            return inventory.filter(item => {
+                if (state.searchQuery) {
+                    const q = state.searchQuery.toLowerCase();
+                    const hay = (item.name + " " + item.folder + " " + item.family + " " + item.detectedTopic).toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                if (state.filterFolder !== "ALL") {
+                    if (item.folder !== state.filterFolder && !item.folder.startsWith(state.filterFolder + "\\")) return false;
+                }
+                if (state.filterType !== "ALL" && item.type !== state.filterType) return false;
+                if (state.filterFamily !== "ALL" && item.family !== state.filterFamily) return false;
+                if (state.filterSensitiveOnly && !item.isSensitive) return false;
+                if (state.filterStarredOnly && !state.starredIds.has(item.id)) return false;
+                return true;
+            });
+        }
+
+        function sortedProjects(items) {
+            const { key, dir } = state.sort;
+            if (!key) return items;
+            const arr = [...items];
+            arr.sort((a, b) => {
+                let cmp = 0;
+                if (key === "modified") cmp = (a.modified < b.modified ? -1 : a.modified > b.modified ? 1 : 0);
+                else if (key === "type") cmp = a.type.localeCompare(b.type);
+                else if (key === "family") cmp = a.family.localeCompare(b.family);
+                else if (key === "folder") cmp = (a.folder + a.name).localeCompare(b.folder + b.name);
+                else cmp = a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+                return cmp * dir;
+            });
+            return arr;
+        }
+
+        function renderKpi(items) {
+            const total = items.length;
+            let html = 0, tsx = 0, sensitive = 0;
+            const roots = new Set();
+            items.forEach(i => {
+                if (i.type === "TSX") tsx++; else html++;
+                if (i.isSensitive) sensitive++;
+                roots.add(i.folder);
+            });
+            $id("kpi-total").textContent = total;
+            $id("kpi-html").textContent = html;
+            $id("kpi-tsx").textContent = tsx;
+            $id("kpi-sensitive").textContent = sensitive;
+            $id("kpi-roots").textContent = roots.size;
+            $id("kpi-html-pct").textContent = total ? "(" + Math.round((html / total) * 100) + "%)" : "";
+            $id("kpi-tsx-pct").textContent = total ? "(" + Math.round((tsx / total) * 100) + "%)" : "";
+            $id("filtered-total").textContent = total;
+        }
+
+        function renderProjects() {
+            const container = $id("projects-container");
+            const items = sortedProjects(getFilteredProjects());
+
+            $id("displayed-count").textContent = items.length;
+            renderKpi(items);
+
+            if (items.length === 0) {
+                container.className = "";
+                container.innerHTML = `
+                    <div class="glass-panel p-12 text-center rounded-2xl space-y-3">
+                        <i class="fa-solid fa-folder-open text-4xl text-slate-600"></i>
+                        <p class="text-slate-400 font-medium">No se encontraron desarrollos web con los filtros seleccionados.</p>
+                        <button onclick="resetFilters()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold">
+                            Restablecer Filtros
+                        </button>
+                    </div>
+                `;
+                if (chartsInit) refreshCharts();
+                return;
+            }
+
+            if (state.viewMode === "grid") {
+                container.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4";
+                container.innerHTML = items.map(createCardHTML).join("");
+            } else if (state.viewMode === "list") {
+                container.className = "space-y-3";
+                container.innerHTML = items.map(createListHTML).join("");
+            } else {
+                container.className = "glass-panel rounded-2xl overflow-hidden border border-slate-800";
+                container.innerHTML = createTableHTML(items);
+            }
+            if (chartsInit) refreshCharts();
+        }
+
+        function sortHeader(label, key) {
+            const active = state.sort.key === key;
+            const arrow = active ? (state.sort.dir === 1 ? " ▲" : " ▼") : "";
+            return `<th class="p-3 cursor-pointer select-none uppercase font-semibold hover:text-white transition-all" onclick="setSort('${key}')" title="Ordenar por ${label}">${label}${arrow}</th>`;
+        }
+
+        window.setSort = function (key) {
+            if (state.sort.key === key) state.sort.dir *= -1;
+            else state.sort = { key, dir: 1 };
+            renderProjects();
+        };
+
+        function createCardHTML(item) {
+            const isStarred = state.starredIds.has(item.id);
+            const isCanonical = state.canonicalSelections[item.family] === item.id;
+            return `
+                <div class="glass-card rounded-2xl p-4 flex flex-col justify-between space-y-3 relative group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="${item.type === "TSX" ? "badge-tsx" : "badge-html"} px-2.5 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1">
+                                <i class="${item.type === "TSX" ? "fa-brands fa-react" : "fa-brands fa-html5"}"></i>
+                                ${item.type}
+                            </span>
+                            <div class="flex items-center gap-1">
+                                ${item.isSensitive ? `<span title="Bóveda Sensible" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-bold"><i class="fa-solid fa-lock"></i> Sensible</span>` : ""}
+                                ${isCanonical ? `<span title="Versión Canónica de ${item.family}" class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-bold"><i class="fa-solid fa-crown text-amber-400"></i> Canónica</span>` : ""}
+                                <button onclick="toggleStar(${item.id})" title="Marcar como favorito" class="text-slate-500 hover:text-amber-400 p-1 transition-all">
+                                    <i class="${isStarred ? "fa-solid text-amber-400" : "fa-regular"} fa-star text-sm"></i>
+                                </button>
+                                <button onclick="toggleCanonicalFromCard(${item.id})" title="Marcar/desmarcar como versión canónica de ${item.family}" class="${isCanonical ? "text-amber-400" : "text-slate-600 hover:text-purple-300"} p-1 transition-all">
+                                    <i class="fa-solid fa-crown text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <h3 class="font-bold text-slate-100 text-sm group-hover:text-blue-400 transition-colors line-clamp-1" title="${item.name}">
+                            ${item.name}
+                        </h3>
+                        <div class="text-[11px] font-mono text-slate-400 flex items-center gap-1 mt-0.5 truncate">
+                            <i class="fa-solid fa-folder text-amber-500/80"></i> E:\\${item.folder}
+                        </div>
+
+                        <p class="text-xs text-slate-300 mt-2 line-clamp-2 bg-slate-900/60 p-2 rounded-lg border border-slate-800/60">
+                            ${item.detectedTopic || "Sin descripción"}
+                        </p>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs gap-1">
+                        <button onclick="openModal(${item.id})" title="Ver detalles" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-all">
+                            <i class="fa-solid fa-circle-info"></i> Detalles
+                        </button>
+                        <div class="flex items-center gap-1">
+                            <a href="${item.vscodeUrl}" title="Abrir en VS Code" class="p-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 transition-all">
+                                <i class="fa-solid fa-code"></i>
+                            </a>
+                            ${item.viewUrl ? `
+                                <a href="${item.viewUrl}" target="_blank" title="Abrir vista HTML en navegador" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-all flex items-center gap-1">
+                                    <i class="fa-solid fa-eye"></i> Vista
+                                </a>
+                            ` : `
+                                <span title="TSX requiere entorno React/Vite" class="px-2 py-1 rounded bg-slate-800 text-slate-500 text-[10px]">
+                                    React Req.
+                                </span>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createListHTML(item) {
+            const isStarred = state.starredIds.has(item.id);
+            const isCanonical = state.canonicalSelections[item.family] === item.id;
+            return `
+                <div class="glass-card rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="${item.type === "TSX" ? "badge-tsx" : "badge-html"} px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">
+                            ${item.type}
+                        </span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h4 class="font-bold text-slate-100 text-sm truncate">${item.name}</h4>
+                                ${item.isSensitive ? `<span class="text-[10px] bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded font-bold"><i class="fa-solid fa-shield"></i> Sensible</span>` : ""}
+                                ${isCanonical ? `<span class="text-[10px] bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded font-bold"><i class="fa-solid fa-crown text-amber-400"></i> Canónica</span>` : ""}
+                            </div>
+                            <div class="text-xs text-slate-400 truncate">E:\\${item.folder} • ${item.detectedTopic || item.name}</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 justify-end text-xs shrink-0">
+                        <button onclick="toggleStar(${item.id})" title="Favorito" class="p-2 text-slate-500 hover:text-amber-400">
+                            <i class="${isStarred ? "fa-solid text-amber-400" : "fa-regular"} fa-star"></i>
+                        </button>
+                        <button onclick="openModal(${item.id})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
+                            Detalles
+                        </button>
+                        <a href="${item.vscodeUrl}" title="Abrir en VS Code" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 text-indigo-300 border border-indigo-500/30">
+                            <i class="fa-solid fa-code"></i> VS Code
+                        </a>
+                        ${item.viewUrl ? `
+                            <a href="${item.viewUrl}" target="_blank" title="Abrir vista" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold">
+                                Vista
+                            </a>
+                        ` : ""}
+                    </div>
+                </div>
+            `;
+        }
+
+        function createTableHTML(items) {
+            return `
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-900/80 text-slate-400 border-b border-slate-800">
+                            <tr>
+                                ${sortHeader("Nombre", "name")}
+                                ${sortHeader("Ruta", "folder")}
+                                ${sortHeader("Tipo", "type")}
+                                ${sortHeader("Familia", "family")}
+                                ${sortHeader("Modificado", "modified")}
+                                <th class="p-3 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            ${items.map(item => {
+                                const isCanonical = state.canonicalSelections[item.family] === item.id;
+                                return `
+                                <tr class="hover:bg-slate-800/40 transition-colors">
+                                    <td class="p-3 font-bold text-white max-w-xs truncate">
+                                        ${item.isSensitive ? `<i class="fa-solid fa-lock text-rose-400 mr-1" title="Sensible"></i>` : ""}
+                                        ${isCanonical ? `<i class="fa-solid fa-crown text-amber-400 mr-1" title="Canónica de ${item.family}"></i>` : ""}
+                                        ${item.name}
+                                    </td>
+                                    <td class="p-3 font-mono text-slate-400 max-w-[16rem] truncate" title="${item.codeUrl}">E:\\${item.folder}</td>
+                                    <td class="p-3">
+                                        <span class="${item.type === "TSX" ? "badge-tsx" : "badge-html"} px-2 py-0.5 rounded text-[10px] font-bold">${item.type}</span>
+                                    </td>
+                                    <td class="p-3"><span class="px-2 py-0.5 bg-purple-500/10 text-purple-300 rounded whitespace-nowrap">${item.family}</span></td>
+                                    <td class="p-3 text-slate-400 whitespace-nowrap">${item.modified}</td>
+                                    <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                                        <button onclick="openModal(${item.id})" title="Detalles" class="px-2 py-1 bg-slate-800 rounded hover:bg-slate-700"><i class="fa-solid fa-circle-info"></i></button>
+                                        <button onclick="toggleCanonicalFromCard(${item.id})" title="Canónica" class="px-2 py-1 ${isCanonical ? "bg-amber-500/20 text-amber-400" : "bg-slate-800 text-slate-400"} rounded hover:bg-slate-700"><i class="fa-solid fa-crown"></i></button>
+                                        <a href="${item.vscodeUrl}" title="VS Code" class="px-2 py-1 bg-indigo-600/30 text-indigo-300 rounded hover:bg-indigo-600/50"><i class="fa-solid fa-code"></i></a>
+                                        ${item.viewUrl ? `<a href="${item.viewUrl}" target="_blank" title="Vista" class="px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-500"><i class="fa-solid fa-eye"></i></a>` : ""}
+                                    </td>
+                                </tr>`;
+                            }).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function refreshCharts() {
+            const items = getFilteredProjects();
+
+            if (charts.types) charts.types.destroy();
+            if (charts.folders) charts.folders.destroy();
+            if (charts.families) charts.families.destroy();
+            charts = { types: null, folders: null, families: null };
+
+            const typeCounts = { HTML: 0, TSX: 0 };
+            items.forEach(i => typeCounts[i.type] = (typeCounts[i.type] || 0) + 1);
+
+            const folderCounts = {};
+            items.forEach(i => folderCounts[i.folder] = (folderCounts[i.folder] || 0) + 1);
+
+            const familyCounts = {};
+            items.forEach(i => familyCounts[i.family] = (familyCounts[i.family] || 0) + 1);
+
+            charts.types = new Chart($id("chart-types"), {
+                type: "doughnut",
+                data: {
+                    labels: ["HTML Autocontenidos", "Componentes TSX"],
+                    datasets: [{ data: [typeCounts.HTML, typeCounts.TSX], backgroundColor: ["rgba(249, 115, 22, 0.8)", "rgba(56, 189, 248, 0.8)"], borderColor: "#0b0f17", borderWidth: 3 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#94a3b8", font: { size: 11 } } } } }
+            });
+
+            charts.folders = new Chart($id("chart-folders"), {
+                type: "bar",
+                data: {
+                    labels: Object.keys(folderCounts),
+                    datasets: [{ label: "Proyectos", data: Object.values(folderCounts), backgroundColor: "rgba(59, 130, 246, 0.7)", borderRadius: 6 }]
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { ticks: { color: "#94a3b8", font: { size: 9 } }, grid: { color: "#1e293b" } },
+                        y: { ticks: { color: "#94a3b8", font: { size: 9 } }, grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const palette = ["#f43f5e", "#a855f7", "#3b82f6", "#10b981", "#f59e0b", "#06b6d4", "#64748b", "#ec4899"];
+            charts.families = new Chart($id("chart-families"), {
+                type: "pie",
+                data: {
+                    labels: Object.keys(familyCounts),
+                    datasets: [{ data: Object.values(familyCounts), backgroundColor: Palette(familyCounts, palette) }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#94a3b8", font: { size: 10 } } } } }
+            });
+
+            chartsInit = true;
+        }
+
+        function Palette(counts, base) {
+            return Object.keys(counts).map((_, i) => base[i % base.length]);
+        }
+
+        function refreshFilterOptionCounts() {
+            const folderCounts = {}, typeCounts = {}, familyCounts = {};
+            inventory.forEach(i => {
+                folderCounts[i.folder] = (folderCounts[i.folder] || 0) + 1;
+                typeCounts[i.type] = (typeCounts[i.type] || 0) + 1;
+                familyCounts[i.family] = (familyCounts[i.family] || 0) + 1;
+            });
+
+            const folderSel = $id("filter-folder");
+            folderSel.innerHTML = `<option value="ALL">Todas las Carpetas (${inventory.length})</option>`;
+            Object.keys(folderCounts).sort().forEach(folder => {
+                const opt = document.createElement("option");
+                opt.value = folder;
+                const root = ROOTS.find(r => r.label === folder);
+                const display = root ? root.display : "E:\\" + folder;
+                opt.textContent = `${display} (${folderCounts[folder]})`;
+                folderSel.appendChild(opt);
+            });
+
+            const typeSel = $id("filter-type");
+            typeSel.innerHTML = `<option value="ALL">Todos los Tipos</option>`;
+            [["HTML", "Solo HTML"], ["TSX", "Solo TSX"]].forEach(([v, label]) => {
+                const opt = document.createElement("option");
+                opt.value = v;
+                opt.textContent = `${label} (${typeCounts[v] || 0})`;
+                typeSel.appendChild(opt);
+            });
+
+            const famSel = $id("filter-family");
+            famSel.innerHTML = `<option value="ALL">Todas las Familias</option>`;
+            FAMILIES.forEach(f => {
+                const count = familyCounts[f.key] || 0;
+                const opt = document.createElement("option");
+                opt.value = f.key;
+                opt.textContent = `${f.label} (${count})`;
+                famSel.appendChild(opt);
+            });
+
+            function restoreSel(el, value) {
+                const ok = [...el.options].some(o => o.value === value);
+                el.value = ok ? value : "ALL";
+                if (!ok) {
+                    if (el === $id("filter-folder")) state.filterFolder = "ALL";
+                    if (el === $id("filter-type")) state.filterType = "ALL";
+                    if (el === $id("filter-family")) state.filterFamily = "ALL";
+                }
+            }
+            restoreSel(folderSel, state.filterFolder);
+            restoreSel(typeSel, state.filterType);
+            restoreSel(famSel, state.filterFamily);
+        }
+
+        function renderCanonicalMatrix() {
+            const container = $id("canonical-matrix-container");
+            const familiesWithItems = FAMILIES.filter(f => f.key !== "Otros" && inventory.some(i => i.family === f.key));
+
+            container.innerHTML = familiesWithItems.map(family => {
+                const familyItems = inventory.filter(i => i.family === family.key);
+                const selectedCanonicalId = state.canonicalSelections[family.key];
+
+                return `
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm text-purple-300 flex items-center gap-2">
+                                <i class="fa-solid fa-folder-tree"></i> Familia: ${family.label.replace("Familia ", "")}
+                            </h3>
+                            <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">${familyItems.length} variantes</span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs text-slate-400 block">Seleccione la versión canónica principal:</label>
+                            <select onchange="setCanonicalVersion('${family.key}', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:border-purple-500 focus:outline-none">
+                                <option value="">-- Sin asignar (Elegir Canónica) --</option>
+                                ${familyItems.map(item => `
+                                    <option value="${item.id}" ${selectedCanonicalId == item.id ? "selected" : ""}>
+                                        #${item.id} - ${item.name} (${item.type})
+                                    </option>
+                                `).join("")}
+                            </select>
+                        </div>
+
+                        ${selectedCanonicalId ? `
+                            <div class="p-2.5 rounded bg-purple-950/30 border border-purple-800/40 text-xs text-purple-200 flex items-center justify-between">
+                                <span><i class="fa-solid fa-crown text-amber-400"></i> Canónica fijada: #${selectedCanonicalId}</span>
+                                <span class="text-[10px] text-purple-300 font-mono">Lista para producción</span>
+                            </div>
+                        ` : `
+                            <div class="p-2 rounded bg-slate-800/40 text-[11px] text-slate-500 italic">
+                                Se sugiere archivar las variantes secundarias tras elegir la canónica.
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderAuditList() {
+            const container = $id("sensitive-audit-list");
+            const sensitiveItems = inventory.filter(i => i.isSensitive);
+            $id("audit-count").textContent = sensitiveItems.length;
+
+            container.innerHTML = sensitiveItems.map(item => `
+                <div class="p-3 flex items-center justify-between hover:bg-slate-800/30">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i class="fa-solid fa-shield-halved text-rose-400"></i>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-200">${item.name}</div>
+                            <div class="text-[11px] text-slate-400 font-mono truncate">E:\\${item.folder}</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <button onclick="openModal(${item.id})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold">Detalles</button>
+                        <a href="${item.vscodeUrl}" class="px-2.5 py-1 rounded bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 text-[11px] font-semibold">Revisar</a>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        window.handleSearch = function () {
+            state.searchQuery = $id("global-search").value;
+            $id("clear-search-btn").classList.toggle("hidden", !state.searchQuery);
+            renderProjects();
+        };
+
+        window.clearSearch = function () {
+            $id("global-search").value = "";
+            state.searchQuery = "";
+            $id("clear-search-btn").classList.add("hidden");
+            renderProjects();
+        };
+
+        window.applyFilters = function () {
+            state.filterFolder = $id("filter-folder").value;
+            state.filterType = $id("filter-type").value;
+            state.filterFamily = $id("filter-family").value;
+            renderProjects();
+        };
+
+        window.toggleFlagFilter = function (flag) {
+            if (flag === "sensitive") {
+                state.filterSensitiveOnly = !state.filterSensitiveOnly;
+                const btn = $id("flag-sensitive-btn");
+                btn.classList.toggle("bg-rose-900/40", state.filterSensitiveOnly);
+                btn.classList.toggle("border-rose-500", state.filterSensitiveOnly);
+                btn.classList.toggle("text-rose-300", state.filterSensitiveOnly);
+            } else if (flag === "starred") {
+                state.filterStarredOnly = !state.filterStarredOnly;
+                const btn = $id("flag-starred-btn");
+                btn.classList.toggle("bg-amber-900/40", state.filterStarredOnly);
+                btn.classList.toggle("border-amber-500", state.filterStarredOnly);
+                btn.classList.toggle("text-amber-300", state.filterStarredOnly);
+            }
+            renderProjects();
+        };
+
+        window.setViewMode = function (mode) {
+            state.viewMode = mode;
+            ["grid", "list", "table"].forEach(m => {
+                const b = $id("btn-view-" + m);
+                b.classList.remove("bg-blue-600", "text-white");
+                b.classList.add("text-slate-400");
+            });
+            const active = $id("btn-view-" + mode);
+            active.classList.add("bg-blue-600", "text-white");
+            renderProjects();
+        };
+
+        window.resetFilters = function () {
+            state.searchQuery = "";
+            state.filterFolder = "ALL";
+            state.filterType = "ALL";
+            state.filterFamily = "ALL";
+            state.filterSensitiveOnly = false;
+            state.filterStarredOnly = false;
+            $id("global-search").value = "";
+            $id("clear-search-btn").classList.add("hidden");
+            refreshFilterOptionCounts();
+            $id("flag-sensitive-btn").classList.remove("bg-rose-900/40", "border-rose-500", "text-rose-300");
+            $id("flag-starred-btn").classList.remove("bg-amber-900/40", "border-amber-500", "text-amber-300");
+            renderProjects();
+            showToast("Filtros reiniciados");
+        };
+
+        window.toggleStar = function (id) {
+            if (state.starredIds.has(id)) {
+                state.starredIds.delete(id);
+                showToast("Eliminado de favoritos");
+            } else {
+                state.starredIds.add(id);
+                showToast("Añadido a favoritos");
+            }
+            localStorage.setItem(STAR_KEY, JSON.stringify([...state.starredIds]));
+            renderProjects();
+        };
+
+        window.toggleCanonicalFromCard = function (id) {
+            const item = inventory.find(i => i.id === id);
+            if (!item) return;
+            if (state.canonicalSelections[item.family] === id) {
+                delete state.canonicalSelections[item.family];
+                showToast("Canónica removida de " + item.family);
+            } else {
+                state.canonicalSelections[item.family] = id;
+                showToast("✓ " + item.name + " es la versión canónica de " + item.family);
+            }
+            localStorage.setItem(CANON_KEY, JSON.stringify(state.canonicalSelections));
+            renderProjects();
+            renderCanonicalMatrix();
+        };
+
+        window.setCanonicalVersion = function (family, value) {
+            if (!value) delete state.canonicalSelections[family];
+            else state.canonicalSelections[family] = parseInt(value, 10);
+            localStorage.setItem(CANON_KEY, JSON.stringify(state.canonicalSelections));
+            renderCanonicalMatrix();
+            renderProjects();
+            showToast("Versión canónica guardada para " + family);
+        };
+
+        window.resetCanonicalSelections = function () {
+            state.canonicalSelections = {};
+            localStorage.removeItem(CANON_KEY);
+            renderCanonicalMatrix();
+            renderProjects();
+            showToast("Selecciones canónicas restablecidas");
+        };
+
+        window.openModal = function (id) {
+            const item = inventory.find(i => i.id === id);
+            if (!item) return;
+            modalCurrentId = id;
+
+            $id("modal-title").textContent = item.name;
+            $id("modal-filepath").textContent = item.codeUrl;
+            $id("modal-description").textContent = item.detectedTopic || "Sin descripción";
+            $id("modal-family").textContent = item.family;
+            $id("modal-environment").textContent = item.type === "TSX" ? "React / Vite Compiler Req." : "Navegador Web Directo (HTML)";
+
+            const badgeType = $id("modal-badge-type");
+            badgeType.textContent = item.type;
+            badgeType.className = `px-2.5 py-1 rounded-full text-xs font-bold ${item.type === "TSX" ? "badge-tsx" : "badge-html"}`;
+
+            $id("modal-vscode-btn").href = item.vscodeUrl;
+            const viewBtn = $id("modal-view-btn");
+            if (item.viewUrl) {
+                viewBtn.href = item.viewUrl;
+                viewBtn.classList.remove("hidden");
+            } else {
+                viewBtn.classList.add("hidden");
+            }
+            $id("modal-copy-btn").onclick = () => copyToClipboard(item.codeUrl);
+            $id("modal-details").classList.remove("hidden");
+        };
+
+        window.closeModal = function () {
+            $id("modal-details").classList.add("hidden");
+        };
+
+        window.regenerateTopicInModal = async function () {
+            const item = inventory.find(i => i.id === modalCurrentId);
+            if (!item) return;
+            try {
+                showToast("Consultando Gemini...");
+                const res = await geminiClassify({ name: item.name, folder: item.folder });
+                item.detectedTopic = res.topic;
+                item.family = res.family;
+                item.isSensitive = res.sensitive;
+                saveInventory();
+                $id("modal-description").textContent = res.topic;
+                $id("modal-family").textContent = res.family;
+                afterInventoryChange();
+                showToast("Tema regenerado con IA");
+            } catch (e) {
+                showToast("Fallo IA: " + e.message, "error");
+            }
+        };
+
+        window.exportData = function (format) {
+            const data = getFilteredProjects();
+            let content = "";
+            let mimeType = "";
+            const filename = "inventario_desarrollos_web_" + new Date().toISOString().slice(0, 10);
+
+            if (format === "csv") {
+                mimeType = "text/csv;charset=utf-8;";
+                const headers = ["ID", "Nombre", "Tipo", "Carpeta", "Familia", "Tema Detectado", "Es Sensible", "Modificado", "Ruta Codigo"];
+                const rows = data.map(i => [
+                    i.id,
+                    `"${String(i.name).replace(/"/g, '""')}"`,
+                    i.type,
+                    `"${String(i.folder).replace(/"/g, '""')}"`,
+                    `"${String(i.family).replace(/"/g, '""')}"`,
+                    `"${String(i.detectedTopic).replace(/"/g, '""')}"`,
+                    i.isSensitive ? "SI" : "NO",
+                    i.modified,
+                    `"${i.codeUrl}"`
+                ]);
+                content = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+                downloadFile(filename + ".csv", new Blob(["\ufeff" + content], { type: mimeType }));
+            } else {
+                mimeType = "application/json;charset=utf-8;";
+                downloadFile(filename + ".json", new Blob([JSON.stringify(data, null, 2)], { type: mimeType }));
+            }
+            showToast("Exportado " + data.length + " elementos en formato " + format.toUpperCase());
+        };
+
+        function downloadFile(name, blob) {
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = name;
+            document.body.appendChild(link);
+            link.click();
+            setTimeout(() => {
+                URL.revokeObjectURL(link.href);
+                link.remove();
+            }, 500);
+        }
+
+        window.exportFullInventory = function () {
+            downloadFile("inventario_completo_" + new Date().toISOString().slice(0, 10) + ".json", new Blob([JSON.stringify(inventory, null, 2)], { type: "application/json;charset=utf-8;" }));
+            showToast("Inventario completo exportado (" + inventory.length + " elementos)");
+        };
+
+        window.addEventListener("change", function (e) {
+            if (e.target && e.target.id === "import-inventory-file" && e.target.files.length) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const arr = JSON.parse(reader.result);
+                        if (!Array.isArray(arr)) throw new Error("El archivo no es un arreglo JSON");
+                        const cleaned = arr.map((it, i) => normalizeItem(it, i));
+                        const nextId = inventory.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+                        inventory = cleaned.map((it, i) => ({ ...it, id: it.id >= 0 ? it.id : nextId + i }));
+                        afterInventoryChange();
+                        showToast("Inventario importado: " + inventory.length + " elementos");
+                    } catch (err) {
+                        showToast("JSON inválido: " + err.message, "error");
+                    }
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        window.restoreSeedInventory = function () {
+            if (!confirm("¿Restaurar el inventario al relevamiento base de 120 elementos? Se perderán los datos actuales.")) return;
+            inventory = INVENTORY_SEED.map((it, i) => normalizeItem(it, i));
+            afterInventoryChange();
+            showToast("Inventario base restaurado");
+        };
+
+        async function geminiCall(prompt) {
+            const key = geminiGetKey();
+            if (!key) throw new Error("Falta la API Key de Gemini");
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+                })
+            });
+            if (!resp.ok) {
+                let msg = "HTTP " + resp.status;
+                try {
+                    const t = await resp.json();
+                    msg = t.error?.message || msg;
+                } catch (e) {}
+                throw new Error(msg);
+            }
+            const data = await resp.json();
+            const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+            return text;
+        }
+
+        async function geminiClassify({ name, folder, content }) {
+            const familiesList = FAMILIES.map(f => `"${f.key}"`).join(", ");
+            const snippet = content && content.trim() ? "\nCONTENIDO (fragmento):\n" + content.slice(0, 8000) : "\nSIN CONTENIDO disponible; clasifica por el nombre y la ruta.";
+            const prompt = `Actúa como arquitecto de inventario de desarrollos web. Clasifica el siguiente archivo.
+
+RUTA BASE: E:\\\\${folder || ""}
+NOMBRE DE ARCHIVO: ${name}
+${snippet}
+
+Familias posibles (usa UNA de estas EXACTAS): ${familiesList}.
+
+Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni markdown:
+{"familia": string, "tema": "descripción breve en español del propósito detectado (máx. 120 caracteres)", "esSensible": boolean}`;
+            const raw = await geminiCall(prompt);
+            const cleaned = raw.replace(/```json|```/g, "").trim();
+            const parsed = JSON.parse(cleaned);
+            let family = parsed.familia || "Otros";
+            if (!FAMILIES.some(f => f.key === family)) family = "Otros";
+            return {
+                family: family,
+                topic: String(parsed.tema || "").trim() || "Clasificado con IA",
+                sensitive: Boolean(parsed.esSensible)
+            };
+        }
+
+        window.saveGeminiKey = function () {
+            const key = $id("gemini-key-input").value.trim();
+            if (!key) { showToast("Ingrese una API Key", "error"); return; }
+            localStorage.setItem(GEMINI_KEY_STORE, key);
+            updateAiStatusUI();
+            $id("gemini-test-status").textContent = "Clave guardada en localStorage.";
+            showToast("Clave de Gemini guardada localmente");
+        };
+
+        window.testGeminiKey = async function () {
+            const key = $id("gemini-key-input").value.trim() || geminiGetKey();
+            localStorage.setItem(GEMINI_KEY_STORE, key);
+            const btn = $id("btn-test-gemini");
+            const status = $id("gemini-test-status");
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Probando...';
+            status.textContent = "Conectando con la API...";
+            try {
+                const out = await geminiCall("Responde únicamente con el texto: OK");
+                status.innerHTML = '<span class="text-emerald-400"><i class="fa-solid fa-circle-check"></i> API responde correctamente.</span>';
+                updateAiStatusUI();
+                showToast("API Key Gemini válida");
+            } catch (e) {
+                status.innerHTML = '<span class="text-rose-400"><i class="fa-solid fa-triangle-exclamation"></i> Error: ' + e.message + '</span>';
+                showToast("Fallo al probar la API: " + e.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-plug"></i> Probar API';
+            }
+        };
+
+        window.classifyManual = async function () {
+            const name = $id("manual-name").value.trim();
+            const content = $id("manual-content").value;
+            if (!name) { showToast("Ingrese un nombre o ruta de archivo", "error"); return; }
+            const box = $id("manual-result");
+            box.innerHTML = '<span class="text-sky-300"><i class="fa-solid fa-spinner fa-spin"></i> Clasificando con Gemini...</span>';
+            try {
+                const res = await geminiClassify({ name, folder: "", content });
+                manualResult = { name, content, family: res.family, topic: res.topic, sensitive: res.sensitive };
+                box.innerHTML = `
+                    <div class="mt-1 space-y-1 bg-slate-950 border border-slate-700 rounded-lg p-2">
+                        <div><span class="text-slate-500">Familia:</span> <span class="text-purple-300 font-bold">${res.family}</span></div>
+                        <div><span class="text-slate-500">Tema:</span> <span class="text-slate-200">${res.topic}</span></div>
+                        <div><span class="text-slate-500">Sensible:</span> <span class="${res.sensitive ? "text-rose-400" : "text-emerald-400"} font-bold">${res.sensitive ? "SÍ" : "NO"}</span></div>
+                        <button onclick="addManualResult()" class="mt-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-[11px]"><i class="fa-solid fa-plus"></i> Agregar al inventario</button>
+                    </div>`;
+            } catch (e) {
+                box.innerHTML = '<span class="text-rose-400"><i class="fa-solid fa-triangle-exclamation"></i> ' + e.message + '</span>';
+            }
+        };
+
+        window.addManualResult = function () {
+            if (!manualResult) return;
+            const baseName = manualResult.name.split(/[\\/]/).pop();
+            const ext = (baseName.match(/\.(tsx|html?)$/i) || [])[0] || (manualResult.content && manualResult.content.trim() ? ".html" : ".tsx");
+            const name = baseName.replace(/\.[^.]+$/, "").replace(/^E:\\/i, "").replace(/^.*[\\/]/, "");
+            const folder = manualResult.name.replace(/^E:\\/i, "").split(/[\\/]/).slice(0, -1).join("\\");
+            const item = {
+                id: inventory.reduce((m, x) => Math.max(m, x.id), 0) + 1,
+                name: name,
+                folder: folder,
+                type: ext.toLowerCase() === ".tsx" ? "TSX" : "HTML",
+                detectedTopic: manualResult.topic,
+                codeUrl: "/E:/" + encodeURI(manualResult.name.replace(/\\/g, "/").replace(/^E:\//i, "")).replace(/%2F/g, "/").replace(/^E:\//i, ""),
+                viewUrl: ext.toLowerCase() === ".html" || ext.toLowerCase() === ".htm" ? "" : null,
+                vscodeUrl: "vscode://file/" + manualResult.name.replace(/\\/g, "/").replace(/ /g, "%20"),
+                family: manualResult.family,
+                isSensitive: manualResult.sensitive,
+                modified: new Date().toISOString().slice(0, 10)
+            };
+            if (!item.viewUrl) item.viewUrl = item.codeUrl;
+            inventory.push(item);
+            afterInventoryChange();
+            manualResult = null;
+            $id("manual-result").innerHTML = "";
+            $id("manual-name").value = "";
+            $id("manual-content").value = "";
+            showToast("Elemento agregado al inventario");
+        };
+
+        function populateScanRoots() {
+            const sel = $id("scan-root-select");
+            sel.innerHTML = ROOTS.map(r => `<option value="${r.id}">${r.display}</option>`).join("");
+        }
+
+        function encodeScanPath(winPath) {
+            return winPath.split(/[\\/]/).map(encodeURIComponent).join("/");
+        }
+
+        function scanPathKey(p) {
+            return decodeURIComponent(p).replace(/\\/g, "/").replace(/^\/?E:\//i, "").toLowerCase();
+        }
+
+        window.startScan = async function () {
+            if (!window.showDirectoryPicker) {
+                showToast("Este navegador no soporta la API de Sistema de Archivos (requiere Chrome/Edge).", "error");
+                $id("scan-status").textContent = "API no disponible en este navegador.";
+                return;
+            }
+            const rootId = $id("scan-root-select").value;
+            const root = ROOTS.find(r => r.id === rootId);
+            $id("scan-status").textContent = "Abriendo selector de carpeta...";
+            try {
+                const handle = await window.showDirectoryPicker({ mode: "read" });
+                $id("scan-status").textContent = "Escaneando (recursivo)... " + root.display;
+                const found = [];
+                await walkScanDir(handle, "", found, root);
+                const knownKeys = new Set(inventory.map(i => scanPathKey(i.codeUrl)));
+                scanResults = found.map(f => {
+                    const winPath = root.display + (f.rel ? "\\" + f.rel : "") + "\\" + f.name;
+                    const codeUrl = "/E:/" + encodeScanPath(root.display === "E:\\CURSO CMS WORDPRESS" ? "GABRIEL\\CURSO CMS WORDPRESS" + (f.rel ? "\\" + f.rel : "") + "\\" + f.name : (root.label + (f.rel ? "\\" + f.rel : "") + "\\" + f.name));
+                    const key = scanPathKey(codeUrl);
+                    return {
+                        name: f.name,
+                        rel: f.rel,
+                        folder: root.label + (f.rel ? "\\" + f.rel : ""),
+                        type: f.type,
+                        modified: f.modified,
+                        codeUrl,
+                        isNew: !knownKeys.has(key),
+                        selected: !knownKeys.has(key),
+                        handle: f.handle
+                    };
+                });
+                const newCount = scanResults.filter(r => r.isNew).length;
+                renderScanResults();
+                $id("scan-results-section").style.display = "block";
+                $id("scan-new-badge").textContent = newCount + " nuevos";
+                $id("scan-status").textContent = "Escaneo finalizado: " + scanResults.length + " archivos encontrados (" + newCount + " nuevos).";
+                if (newCount === 0) showToast("No se detectaron archivos nuevos en esa carpeta");
+            } catch (e) {
+                if (e && e.name === "AbortError") {
+                    $id("scan-status").textContent = "Escaneo cancelado.";
+                } else {
+                    $id("scan-status").textContent = "Error: " + (e.message || e);
+                    showToast("Error al escanear: " + (e.message || e), "error");
+                }
+            }
+        };
+
+        async function walkScanDir(dirHandle, rel, out, root) {
+            const entries = [];
+            for await (const entry of dirHandle.values()) entries.push(entry);
+            for (const entry of entries) {
+                if (entry.kind === "file") {
+                    if (/\.(html?|tsx)$/i.test(entry.name)) {
+                        const isTsx = /\.tsx$/i.test(entry.name);
+                        let modified = "————";
+                        try {
+                            const file = await entry.getFile();
+                            if (file.lastModified) modified = new Date(file.lastModified).toISOString().slice(0, 10);
+                        } catch (e) {}
+                        out.push({ name: entry.name, rel, type: isTsx ? "TSX" : "HTML", modified, handle: entry });
+                    }
+                } else if (entry.kind === "directory") {
+                    const sub = rel ? rel + "\\" + entry.name : entry.name;
+                    await walkScanDir(entry, sub, out, root);
+                }
+            }
+        }
+
+        function renderScanResults() {
+            const tbody = $id("scan-results-tbody");
+            tbody.innerHTML = scanResults.map((r, i) => `
+                <tr class="hover:bg-slate-800/40 transition-colors">
+                    <td class="p-2.5">
+                        <input type="checkbox" ${r.selected ? "checked" : ""} onchange="toggleScanRow(${i})" class="accent-blue-500">
+                    </td>
+                    <td class="p-2.5">
+                        ${r.isNew
+                            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">NUEVO</span>`
+                            : `<span class="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 text-[10px] font-bold">EXISTENTE</span>`}
+                    </td>
+                    <td class="p-2.5 font-bold text-slate-100">${r.name}</td>
+                    <td class="p-2.5">
+                        <span class="${r.type === "TSX" ? "badge-tsx" : "badge-html"} px-2 py-0.5 rounded text-[10px] font-bold">${r.type}</span>
+                    </td>
+                    <td class="p-2.5 font-mono text-slate-400 max-w-[14rem] truncate" title="${r.folder}">${r.folder}</td>
+                    <td class="p-2.5 text-slate-400 whitespace-nowrap">${r.modified}</td>
+                    <td class="p-2.5 text-right whitespace-nowrap">
+                        ${r.isNew ? `
+                            <button onclick="aiClassifyScanRow(${i})" title="Clasificar con IA" class="px-2 py-1 rounded bg-purple-600/20 text-purple-300 border border-purple-500/30 hover:bg-purple-600/40 transition-all"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+                            <a href="${r.codeUrl}" target="_blank" title="Abrir" class="px-2 py-1 rounded bg-blue-600/20 text-blue-300 border border-blue-500/30 hover:bg-blue-600/40 inline-block transition-all"><i class="fa-solid fa-eye"></i></a>` : ""}
+                    </td>
+                </tr>`).join("");
+        }
+
+        window.toggleScanRow = function (idx) {
+            if (scanResults[idx]) scanResults[idx].selected = !scanResults[idx].selected;
+        };
+
+        async function classifyScanItem(r) {
+            let content = "";
+            if ($id("scan-with-content").checked && r.handle) {
+                try {
+                    const file = await r.handle.getFile();
+                    content = await file.text();
+                } catch (e) {}
+            }
+            return geminiClassify({ name: r.name, folder: r.folder, content });
+        }
+
+        window.aiClassifyScanRow = async function (idx) {
+            const r = scanResults[idx];
+            if (!r || !r.isNew) return;
+            const btn = document.querySelector(`tr td`);
+            try {
+                showToast("Clasificando con IA...");
+                const res = await classifyScanItem(r);
+                r.iaFamily = res.family;
+                r.iaTopic = res.topic;
+                r.iaSensitive = res.sensitive;
+                renderScanResults();
+                showToast("Clasificado: " + res.family);
+            } catch (e) {
+                showToast("Fallo IA: " + e.message, "error");
+            }
+        };
+
+        window.aiClassifyScanSelection = async function () {
+            const sel = scanResults.filter(r => r.isNew && r.selected);
+            if (!sel.length) { showToast("Seleccione archivos nuevos primero", "error"); return; }
+            $id("scan-status").textContent = "Clasificando " + sel.length + " archivos con Gemini...";
+            let ok = 0, fail = 0;
+            for (let i = 0; i < sel.length; i++) {
+                try {
+                    const res = await classifyScanItem(sel[i]);
+                    sel[i].iaFamily = res.family;
+                    sel[i].iaTopic = res.topic;
+                    sel[i].iaSensitive = res.sensitive;
+                    ok++;
+                } catch (e) { fail++; }
+                $id("scan-status").textContent = `Clasificando ${i + 1}/${sel.length}... (${ok} OK, ${fail} error)`;
+                await new Promise(r => setTimeout(r, 350));
+            }
+            renderScanResults();
+            $id("scan-status").textContent = `Clasificación finalizada: ${ok} OK, ${fail} con error.`;
+            showToast(`Clasificación IA: ${ok} correctos, ${fail} fallos`);
+        };
+
+        window.addScanSelectionToInventory = function () {
+            const sel = scanResults.filter(r => r.isNew && r.selected);
+            if (!sel.length) { showToast("Seleccione archivos nuevos primero", "error"); return; }
+            const nextId = inventory.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+            let added = 0;
+            sel.forEach((r, i) => {
+                const filePath = r.codeUrl.replace(/^\//, "").replace(/\//g, "\\");
+                inventory.push({
+                    id: nextId + i,
+                    name: r.name.replace(/\.[^.]+$/, ""),
+                    folder: r.folder,
+                    type: r.type,
+                    detectedTopic: r.iaTopic || "Detectado por escaneo",
+                    codeUrl: r.codeUrl,
+                    viewUrl: r.type === "HTML" ? r.codeUrl : null,
+                    vscodeUrl: "vscode://file/" + filePath.replace(/ /g, "%20"),
+                    family: r.iaFamily || "Otros",
+                    isSensitive: Boolean(r.iaSensitive),
+                    modified: r.modified,
+                    source: "scan"
+                });
+                added++;
+            });
+            scanResults = scanResults.filter(r => !(r.isNew && r.selected));
+            afterInventoryChange();
+            renderScanResults();
+            $id("scan-new-badge").textContent = scanResults.filter(r => r.isNew).length + " nuevos";
+            showToast(added + " archivo(s) agregado(s) al inventario");
+        };
+
+        function copyToClipboard(text) {
+            const dummy = document.createElement("textarea");
+            document.body.appendChild(dummy);
+            dummy.value = text;
+            dummy.select();
+            document.execCommand("copy");
+            document.body.removeChild(dummy);
+            showToast("Ruta copiada al portapapeles");
+        }
+
+        window.showToast = function (msg, type) {
+            const toast = $id("toast");
+            $id("toast-msg").textContent = msg;
+            const icon = $id("toast-icon");
+            if (type === "error") {
+                icon.className = "fa-solid fa-circle-exclamation text-rose-400 text-base";
+            } else {
+                icon.className = "fa-solid fa-circle-check text-emerald-400 text-base";
+            }
+            toast.classList.remove("opacity-0", "pointer-events-none", "translate-y-20");
+            toast.classList.add("opacity-100", "translate-y-0");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add("opacity-0", "pointer-events-none", "translate-y-20");
+                toast.classList.remove("opacity-100", "translate-y-0");
+            }, 2500);
+        };
+
+        document.addEventListener("DOMContentLoaded", function () {
+            inventory = loadInventory();
+            loadStatePersist();
+
+            populateScanRoots();
+            updateAiStatusUI();
+            refreshFilterOptionCounts();
+
+            const currentFolder = state.filterFolder;
+            const currentType = state.filterType;
+            const currentFamily = state.filterFamily;
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+                    e.preventDefault();
+                    $id("global-search").focus();
+                }
+                if (e.key === "Escape") closeModal();
+            });
+
+            renderProjects();
+            renderCanonicalMatrix();
+            renderAuditList();
+            $id("subtitle-total").textContent = inventory.length;
+            $id("badge-total-count").textContent = inventory.length;
+            $id("footer-storage-total").textContent = inventory.length;
+            $id("inv-json-count").textContent = inventory.length;
+
+            const folderSel = $id("filter-folder");
+            if (currentFolder !== "ALL" && [...folderSel.options].some(o => o.value === currentFolder)) {
+                folderSel.value = currentFolder;
+            }
+            const typeSel = $id("filter-type");
+            if (currentType !== "ALL" && [...typeSel.options].some(o => o.value === currentType)) {
+                typeSel.value = currentType;
+            }
+            const famSel = $id("filter-family");
+            if (currentFamily !== "ALL" && [...famSel.options].some(o => o.value === currentFamily)) {
+                famSel.value = currentFamily;
+            }
+        });
+
+    })();
+    </script>
+</body>
+</html>

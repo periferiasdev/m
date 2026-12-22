@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cómo utilizar y gestionar las aplicaciones conectadas en Gemini</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gemini: {
+                            50: '#f0f4ff',
+                            100: '#e0e9fe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            gradientStart: '#1a73e8',
+                            gradientEnd: '#8ab4f8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.4);
+            border-radius: 10px;
+        }
+        .gemini-glow {
+            background: linear-gradient(135deg, #1a73e8 0%, #9333ea 50%, #e11d48 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+        }
+        .dark .glass-card {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-50 glass-card border-b border-slate-200 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+                    <i class="fa-solid fa-sparkles text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Gemini Hub</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400 block -mt-1 font-medium">Guía de Aplicaciones Conectadas</span>
+                </div>
+            </div>
+
+            <!-- Actions Bar -->
+            <div class="flex items-center space-x-2 sm:space-x-4">
+                <button id="copyMdBtn" onclick="copyMarkdownGuide()" class="flex items-center space-x-2 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-all border border-blue-200 dark:border-blue-800">
+                    <i class="fa-regular fa-copy"></i>
+                    <span class="hidden sm:inline">Copiar Markdown</span>
+                </button>
+                <button onclick="toggleDarkMode()" class="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Cambiar tema">
+                    <i id="themeIcon" class="fa-solid fa-moon text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 ease-in-out bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 text-sm font-medium">
+        <i class="fa-solid fa-circle-check text-green-400 dark:text-green-600 text-lg"></i>
+        <span id="toastMessage">¡Contenido copiado al portapapeles!</span>
+    </div>
+
+    <!-- Main Content Layout -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="hidden lg:block lg:col-span-3">
+            <div class="sticky top-24 space-y-4">
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 shadow-sm">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 px-2">Tabla de Contenidos</h3>
+                    <nav class="space-y-1 text-sm">
+                        <a href="#que-son" class="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-blue-600 dark:hover:text-blue-400 transition-all font-medium">
+                            <i class="fa-solid fa-shapes text-slate-400 w-4 text-center"></i>
+                            <span>1. ¿Qué son?</span>
+                        </a>
+                        <a href="#requisitos" class="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-blue-600 dark:hover:text-blue-400 transition-all font-medium">
+                            <i class="fa-solid fa-list-check text-slate-400 w-4 text-center"></i>
+                            <span>2. Requisitos previos</span>
+                        </a>
+                        <a href="#pasos" class="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-blue-600 dark:hover:text-blue-400 transition-all font-medium">
+                            <i class="fa-solid fa-sliders text-slate-400 w-4 text-center"></i>
+                            <span>3. Gestión y Conexión</span>
+                        </a>
+                        <a href="#como-usar" class="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-blue-600 dark:hover:text-blue-400 transition-all font-medium">
+                            <i class="fa-solid fa-message text-slate-400 w-4 text-center"></i>
+                            <span>4. Uso en Chat</span>
+                        </a>
+                        <a href="#simulador" class="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 transition-all font-medium">
+                            <i class="fa-solid fa-wand-magic-sparkles w-4 text-center"></i>
+                            <span>Simulador de Chat</span>
+                        </a>
+                        <a href="#recursos" class="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-blue-600 dark:hover:text-blue-400 transition-all font-medium">
+                            <i class="fa-solid fa-link text-slate-400 w-4 text-center"></i>
+                            <span>5. Recursos Oficiales</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Quick info card -->
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/15">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <i class="fa-solid fa-lightbulb text-yellow-300"></i>
+                        <h4 class="font-semibold text-sm">Consejo Pro</h4>
+                    </div>
+                    <p class="text-xs text-indigo-100 leading-relaxed">
+                        Puedes invocar cualquier aplicación conectada en Gemini escribiendo directamente <span class="bg-white/20 px-1.5 py-0.5 rounded font-mono font-bold">@</span> seguido de la aplicación en el cuadro de texto.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="lg:col-span-9 space-y-8">
+
+            <!-- Hero Banner -->
+            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white p-6 sm:p-10 shadow-xl">
+                <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold tracking-wide uppercase mb-4">
+                        <i class="fa-solid fa-plug text-blue-200"></i>
+                        <span>Integraciones e Inteligencia Personal</span>
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-4 leading-tight">
+                        Cómo utilizar y gestionar las aplicaciones conectadas en Gemini
+                    </h1>
+                    <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+                        Las aplicaciones conectadas permiten a Gemini vincularse con tus herramientas cotidianas para realizar tareas de manera automática, resumir información y agilizar tu trabajo diario.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Section 1: ¿Qué son las aplicaciones conectadas? -->
+            <section id="que-son" class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 shadow-sm transition-all hover:shadow-md">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-lg">
+                        1
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold">¿Qué son las aplicaciones conectadas?</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Amplía las capacidades de Gemini con tus herramientas habituales</p>
+                    </div>
+                </div>
+
+                <p class="text-slate-600 dark:text-slate-300 mb-6 text-sm sm:text-base leading-relaxed">
+                    Gemini puede interactuar con diversas aplicaciones para ampliar sus funcionalidades con tu autorización previa. A continuación se presentan las principales categorías integradas:
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Productividad -->
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/40 hover:border-blue-300 dark:hover:border-blue-700 transition-all group">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="p-2.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-briefcase text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-base">Productividad</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
+                            Resume correos en 
+                            <a href="https://support.google.com/gemini/answer/13695044" target="_blank" rel="noopener noreferrer" class="font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
+                                Gmail <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>, 
+                            organiza eventos en 
+                            <a href="https://support.google.com/gemini/answer/13695044" target="_blank" rel="noopener noreferrer" class="font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
+                                Google Calendar <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a> 
+                            o consulta tus archivos guardados en 
+                            <a href="https://support.google.com/gemini/answer/13695044" target="_blank" rel="noopener noreferrer" class="font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
+                                Google Drive <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>.
+                        </p>
+                    </div>
+
+                    <!-- Multimedia -->
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/40 hover:border-red-300 dark:hover:border-red-700 transition-all group">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="p-2.5 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-play text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-base">Multimedia</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Reproduce música en streaming a través de 
+                            <a href="https://support.google.com/gemini/answer/13695044" target="_blank" rel="noopener noreferrer" class="font-medium text-red-600 dark:text-red-400 hover:underline inline-flex items-center gap-1">
+                                YouTube Music <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a> 
+                            o busca directamente en tus fotos, imágenes y videos almacenados.
+                        </p>
+                    </div>
+
+                    <!-- Comunicación y llamadas -->
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/40 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all group">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-comments text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-base">Comunicación y llamadas</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Envía mensajes o realiza llamadas directamente desde tu móvil mediante la app de 
+                            <a href="https://support.google.com/gemini/answer/13695044" target="_blank" rel="noopener noreferrer" class="font-medium text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1">
+                                WhatsApp <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a> 
+                            o la aplicación predeterminada de Teléfono.
+                        </p>
+                    </div>
+
+                    <!-- Hogar inteligente -->
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/40 hover:border-amber-300 dark:hover:border-amber-700 transition-all group">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-house-signal text-lg"></i>
+                            </div>
+                            <h3 class="font-bold text-base">Hogar inteligente</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Gestiona tus dispositivos domóticos en casa mediante la integración profunda con 
+                            <a href="https://support.google.com/gemini/answer/13695044" target="_blank" rel="noopener noreferrer" class="font-medium text-amber-600 dark:text-amber-400 hover:underline inline-flex items-center gap-1">
+                                Google Home <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Requisitos previos -->
+            <section id="requisitos" class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 shadow-sm">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-lg">
+                        2
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold">Requisitos previos antes de comenzar</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Verifica la configuración de tu cuenta para asegurar la compatibilidad</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-700/50">
+                        <div class="w-8 h-8 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-user-check text-sm"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-slate-900 dark:text-white text-base">1. Iniciar sesión</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                                Accede a tu cuenta de Google en la plataforma web de 
+                                <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer" class="font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
+                                    Gemini <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                </a>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-700/50">
+                        <div class="w-8 h-8 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-slate-900 dark:text-white text-base">2. Activar "Mantener actividad"</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                                Verifica en la configuración de tu cuenta que la opción de <strong>Mantener actividad</strong> esté encendida.
+                            </p>
+                            <div class="mt-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 text-xs flex items-center space-x-2">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-600 dark:text-amber-400 text-sm shrink-0"></i>
+                                <span><strong>Importante:</strong> Si esta función está desactivada, las aplicaciones conectadas no estarán disponibles en la web ni en dispositivos iOS.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Pasos para conectar y gestionar -->
+            <section id="pasos" class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 shadow-sm">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 rounded-2xl bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-lg">
+                        3
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold">Pasos para conectar y gestionar tus aplicaciones</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Puedes activar o desactivar el acceso a tus aplicaciones en cualquier momento</p>
+                    </div>
+                </div>
+
+                <!-- Step Wizard Timeline -->
+                <div class="space-y-6 relative before:absolute before:inset-0 before:left-5 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-700/60">
+                    <!-- Step 1 -->
+                    <div class="relative flex items-start space-x-4 pl-2">
+                        <div class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center z-10 shrink-0 ring-4 ring-white dark:ring-slate-800">
+                            1
+                        </div>
+                        <div class="flex-1 bg-slate-50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/50">
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Accede a Gemini</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                                Entra a 
+                                <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
+                                    gemini.google.com <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                </a> 
+                                desde tu ordenador o navegador preferido.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="relative flex items-start space-x-4 pl-2">
+                        <div class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center z-10 shrink-0 ring-4 ring-white dark:ring-slate-800">
+                            2
+                        </div>
+                        <div class="flex-1 bg-slate-50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/50">
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Abre el menú de configuración</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                                En el menú lateral o inferior, dirígete a <strong>Configuración y ayuda</strong> y selecciona <strong>Aplicaciones conectadas</strong> (o entra desde <em>Personal Intelligence</em> si aplica a tu cuenta).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="relative flex items-start space-x-4 pl-2">
+                        <div class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center z-10 shrink-0 ring-4 ring-white dark:ring-slate-800">
+                            3
+                        </div>
+                        <div class="flex-1 bg-slate-50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/50">
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Revisa los permisos</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                                Revisa el listado disponible para ver los permisos requeridos y los detalles específicos de cada aplicación.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="relative flex items-start space-x-4 pl-2">
+                        <div class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center z-10 shrink-0 ring-4 ring-white dark:ring-slate-800">
+                            4
+                        </div>
+                        <div class="flex-1 bg-slate-50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/50">
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Gestiona las conexiones</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                                Utiliza el conmutador (toggle) para <strong>Activar</strong> o <strong>Desactivar</strong> cada aplicación según tus preferencias de privacidad.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Box -->
+                <div class="mt-6 p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/50 flex items-start space-x-3">
+                    <i class="fa-solid fa-circle-info text-blue-600 dark:text-blue-400 text-base mt-0.5 shrink-0"></i>
+                    <p class="text-xs sm:text-sm text-blue-900 dark:text-blue-200">
+                        Para comprobar si la app quedó correctamente vinculada, dirígete al menú de aplicaciones conectadas y verifica que el conmutador correspondiente permanezca activado en verde.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Section 4: Cómo usar una aplicación conectada en un chat -->
+            <section id="como-usar" class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 shadow-sm">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg">
+                        4
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold">Cómo usar una aplicación conectada en un chat</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Dos formas principales de interactuar con tus datos en la conversación</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/50">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-lg mb-3">
+                            @
+                        </div>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white mb-2">Mención directa</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Escribe <code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-mono text-xs font-bold">@</code> en el cuadro de texto para desplegar el menú de aplicaciones, selecciona la que necesitas (por ejemplo, <code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-mono text-xs font-bold">@Gmail</code> o <code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-mono text-xs font-bold">@Drive</code>) e ingresa tu indicación.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/50">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-lg mb-3">
+                            <i class="fa-solid fa-wand-magic"></i>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white mb-2">Uso automático</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Redacta tu consulta de forma natural. Si la tarea requiere datos de un servicio conectado (como buscar un correo o un archivo), Gemini identificará e invocará la app correspondiente automáticamente.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Chat & Apps Simulator Component -->
+            <section id="simulador" class="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white shadow-2xl relative overflow-hidden border border-slate-800">
+                <div class="flex items-center justify-between mb-6 border-b border-slate-800 pb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        <span class="text-xs font-mono text-slate-400 ml-2">Simulador interactivo de Gemini</span>
+                    </div>
+                    <span class="text-xs bg-blue-500/20 text-blue-300 px-2.5 py-1 rounded-full font-medium">Prueba en vivo</span>
+                </div>
+
+                <!-- Simulator Toggle list -->
+                <div class="mb-6">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Aplicaciones Habilitadas en el Simulador:</label>
+                    <div class="flex flex-wrap gap-2" id="appsToggleContainer">
+                        <!-- Dynamic toggles generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Chat Box Output -->
+                <div id="simChatBox" class="h-48 overflow-y-auto custom-scrollbar bg-slate-950/80 rounded-2xl p-4 space-y-3 mb-4 text-sm border border-slate-800">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+                        <div class="bg-slate-800/80 p-3 rounded-2xl rounded-tl-none text-slate-200 text-xs sm:text-sm">
+                            ¡Hola! Prueba a escribir un mensaje con <span class="text-blue-400 font-mono font-bold">@</span> para ver cómo interactúo con tus aplicaciones conectadas.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mention Suggestion Box -->
+                <div id="mentionPopup" class="hidden mb-2 bg-slate-800 border border-slate-700 rounded-xl p-2 shadow-xl space-y-1 text-xs">
+                    <p class="text-[10px] text-slate-400 uppercase font-semibold px-2 py-1">Seleccionar aplicación conectada</p>
+                    <button onclick="insertMention('Gmail')" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-slate-700 flex items-center justify-between">
+                        <span><i class="fa-solid fa-envelope text-red-400 mr-2"></i>@Gmail</span>
+                        <span class="text-[10px] text-slate-400">Buscar correos y resúmenes</span>
+                    </button>
+                    <button onclick="insertMention('Drive')" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-slate-700 flex items-center justify-between">
+                        <span><i class="fa-solid fa-hard-drive text-blue-400 mr-2"></i>@Drive</span>
+                        <span class="text-[10px] text-slate-400">Buscar en documentos y PDF</span>
+                    </button>
+                    <button onclick="insertMention('YouTubeMusic')" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-slate-700 flex items-center justify-between">
+                        <span><i class="fa-solid fa-music text-red-500 mr-2"></i>@YouTubeMusic</span>
+                        <span class="text-[10px] text-slate-400">Reproducir playlists y canciones</span>
+                    </button>
+                </div>
+
+                <!-- Input area -->
+                <form id="simForm" onsubmit="handleSimSubmit(event)" class="relative flex items-center">
+                    <input 
+                        type="text" 
+                        id="simInput" 
+                        oninput="handleSimInput(this.value)"
+                        placeholder="Escribe un mensaje o prueba escribir @..." 
+                        class="w-full bg-slate-800 text-white placeholder-slate-500 text-sm rounded-2xl pl-4 pr-12 py-3.5 focus:outline-none focus:ring-2 focus:ring-blue-500 border border-slate-700"
+                    >
+                    <button type="submit" class="absolute right-2 p-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-colors">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Section 5: Recursos e información adicional -->
+            <section id="recursos" class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 shadow-sm">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg">
+                        5
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold">Recursos e información adicional</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Consulta los enlaces oficiales para resolver dudas y configurar tu cuenta</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <a href="https://support.google.com/gemini/answer/13695044" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 bg-slate-50/50 dark:bg-slate-900/40 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 transition-all flex items-start space-x-3 group">
+                        <div class="p-2.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform mt-0.5">
+                            <i class="fa-solid fa-book-open text-base"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-sm font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors flex items-center justify-between">
+                                Disponibilidad y Requisitos
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-60"></i>
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Revisa la guía detallada sobre la disponibilidad regional y requisitos de apps.</p>
+                        </div>
+                    </a>
+
+                    <a href="https://support.google.com/gemini/answer/13594960" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-purple-500 dark:hover:border-purple-400 bg-slate-50/50 dark:bg-slate-900/40 hover:bg-purple-50/40 dark:hover:bg-purple-950/30 transition-all flex items-start space-x-3 group">
+                        <div class="p-2.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform mt-0.5">
+                            <i class="fa-solid fa-shield-halved text-base"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-sm font-semibold group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex items-center justify-between">
+                                Centro de Privacidad
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-60"></i>
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Consulta las políticas oficiales sobre cómo se gestionan y protegen tus datos.</p>
+                        </div>
+                    </a>
+
+                    <a href="https://support.google.com/gemini/answer/13695044" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-400 bg-slate-50/50 dark:bg-slate-900/40 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/30 transition-all flex items-start space-x-3 group">
+                        <div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform mt-0.5">
+                            <i class="fa-solid fa-building-user text-base"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-sm font-semibold group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors flex items-center justify-between">
+                                Google Workspace
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-60"></i>
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Descubre cómo conectar las extensiones de Google Workspace a Gemini.</p>
+                        </div>
+                    </a>
+
+                    <a href="https://support.google.com/gemini/community" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-400 bg-slate-50/50 dark:bg-slate-900/40 hover:bg-amber-50/40 dark:hover:bg-amber-950/30 transition-all flex items-start space-x-3 group">
+                        <div class="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform mt-0.5">
+                            <i class="fa-solid fa-users text-base"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-sm font-semibold group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors flex items-center justify-between">
+                                Comunidad de Ayuda
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-60"></i>
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Resuelve tus dudas y comparte soluciones con otros usuarios de Gemini.</p>
+                        </div>
+                    </a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 mt-12 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 dark:text-slate-400 space-y-2">
+            <p>Guía interactiva sobre Aplicaciones Conectadas en Gemini • Todos los enlaces externos se abren en ventana nueva.</p>
+            <p>Diseñado para facilitar el aprendizaje y la gestión de extensiones personales.</p>
+        </div>
+    </footer>
+
+    <script>
+        // State for connected apps simulator
+        const connectedApps = {
+            Gmail: true,
+            Drive: true,
+            YouTubeMusic: false,
+            WhatsApp: false,
+            GoogleHome: false
+        };
+
+        // Raw Markdown string to be copied
+        const markdownGuideContent = `# Cómo utilizar y gestionar las aplicaciones conectadas en Gemini
+
+Las aplicaciones conectadas permiten a Gemini vincularse con tus herramientas cotidianas para realizar tareas de manera automática, resumir información y agilizar tu trabajo diario.
+
+## 1. ¿Qué son las aplicaciones conectadas?
+Gemini puede interactuar con diversas aplicaciones para ampliar sus funcionalidades con tu autorización:
+
+* **Productividad:** Resume correos en [Gmail](https://support.google.com/gemini/answer/13695044), organiza eventos en [Google Calendar](https://support.google.com/gemini/answer/13695044) o consulta tus archivos en [Google Drive](https://support.google.com/gemini/answer/13695044).
+* **Multimedia:** Reproduce música en streaming a través de [YouTube Music](https://support.google.com/gemini/answer/13695044) o busca tus imágenes y videos.
+* **Comunicación y llamadas:** Envía mensajes o realiza llamadas desde tu móvil mediante [WhatsApp](https://support.google.com/gemini/answer/13695044) o la app de Teléfono.
+* **Hogar inteligente:** Gestiona dispositivos domóticos mediante la integración con [Google Home](https://support.google.com/gemini/answer/13695044).
+
+## 2. Requisitos previos antes de comenzar
+Para habilitar y hacer uso de estas funciones, asegúrate de cumplir con los siguientes pasos:
+
+1. **Iniciar sesión:** Accede a tu cuenta en la plataforma web de [Gemini](https://gemini.google.com).
+2. **Activar "Mantener actividad":** Verifica en la configuración de tu cuenta que la opción de Mantener actividad esté encendida. Si esta función está desactivada, las aplicaciones conectadas no estarán disponibles en la web ni en dispositivos iOS.
+
+## 3. Pasos para conectar y gestionar tus aplicaciones
+Puedes activar o desactivar el acceso a tus aplicaciones en cualquier momento:
+
+1. Entra a [gemini.google.com](https://gemini.google.com) desde tu ordenador.
+2. En el menú lateral o inferior, dirígete a **Configuración y ayuda** y selecciona **Aplicaciones conectadas** (o entra desde Personal Intelligence si aplica a tu cuenta).
+3. Revisa el listado disponible para ver los permisos y detalles de cada aplicación.
+4. Utiliza el conmutador para **Activar** o **Desactivar** la aplicación según tus preferencias.
+
+*Para comprobar si la app quedó correctamente vinculada, dirígete al menú de aplicaciones conectadas y verifica que el conmutador correspondiente permanezca activado.*
+
+## 4. Cómo usar una aplicación conectada en un chat
+Existen dos formas principales de interactuar con las aplicaciones desde el cuadro de texto:
+
+* **Mención directa:** Escribe \`@\` en el chat para desplegar el menú de aplicaciones, selecciona la que necesitas (por ejemplo, \`@Gmail\` o \`@Drive\`) e ingresa tu indicación.
+* **Uso automático:** Redacta tu consulta de forma natural. Si la tarea requiere datos de un servicio conectado (como buscar un correo o un archivo), Gemini usará la app correspondiente de forma automática.
+
+## 5. Recursos e información adicional
+Para profundizar en la configuración y políticas de privacidad, consulta los siguientes enlaces oficiales:
+
+* Revisa la guía sobre la [disponibilidad y requisitos de las apps conectadas en Gemini](https://support.google.com/gemini/answer/13695044).
+* Consulta las políticas sobre cómo se gestionan tus datos en el [Centro de Privacidad de Gemini](https://support.google.com/gemini/answer/13594960).
+* Descubre cómo conectar la aplicación de [Google Workspace a Gemini](https://support.google.com/gemini/answer/13695044).
+* Resuelve dudas con otros usuarios en la [Comunidad de ayuda de Gemini](https://support.google.com/gemini/community).`;
+
+        // Toggle Dark Mode Function
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon text-lg';
+            } else {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-sun text-lg text-amber-400';
+            }
+        }
+
+        // Copy Markdown Guide to Clipboard
+        function copyMarkdownGuide() {
+            const textarea = document.createElement('textarea');
+            textarea.value = markdownGuideContent;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('¡Markdown copiado al portapapeles!');
+            } catch (err) {
+                showToast('Error al copiar el texto.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Show Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Render App Toggles for Simulator
+        function renderAppToggles() {
+            const container = document.getElementById('appsToggleContainer');
+            container.innerHTML = '';
+            
+            Object.keys(connectedApps).forEach(app => {
+                const isActive = connectedApps[app];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => toggleApp(app);
+                btn.className = `px-3 py-1 rounded-xl text-xs font-medium flex items-center space-x-1.5 transition-all ${
+                    isActive 
+                    ? 'bg-blue-600 text-white shadow-sm' 
+                    : 'bg-slate-800 text-slate-400 border border-slate-700'
+                }`;
+                btn.innerHTML = `
+                    <i class="fa-solid ${isActive ? 'fa-check-circle text-green-300' : 'fa-circle-xmark text-slate-500'}"></i>
+                    <span>@${app}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function toggleApp(app) {
+            connectedApps[app] = !connectedApps[app];
+            renderAppToggles();
+            showToast(`Aplicación @${app} ${connectedApps[app] ? 'activada' : 'desactivada'} en el simulador`);
+        }
+
+        // Handle typing @ in simulator
+        function handleSimInput(val) {
+            const popup = document.getElementById('mentionPopup');
+            if (val.includes('@')) {
+                popup.classList.remove('hidden');
+            } else {
+                popup.classList.add('hidden');
+            }
+        }
+
+        function insertMention(appName) {
+            const input = document.getElementById('simInput');
+            const currentVal = input.value;
+            const atIndex = currentVal.lastIndexOf('@');
+            if (atIndex !== -1) {
+                input.value = currentVal.substring(0, atIndex) + `@${appName} `;
+            } else {
+                input.value += `@${appName} `;
+            }
+            document.getElementById('mentionPopup').classList.add('hidden');
+            input.focus();
+        }
+
+        // Handle Chat Simulator Submit
+        function handleSimSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('simInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const chatBox = document.getElementById('simChatBox');
+
+            // Append User Message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'flex items-start space-x-3 justify-end';
+            userMsg.innerHTML = `
+                <div class="bg-blue-600 p-3 rounded-2xl rounded-tr-none text-white text-xs sm:text-sm max-w-[80%]">
+                    ${escapeHtml(text)}
+                </div>
+                <div class="w-7 h-7 rounded-lg bg-slate-700 flex items-center justify-center text-xs shrink-0">Tú</div>
+            `;
+            chatBox.appendChild(userMsg);
+
+            input.value = '';
+            document.getElementById('mentionPopup').classList.add('hidden');
+
+            // Generate AI Response based on mentions and active toggles
+            setTimeout(() => {
+                let aiText = '';
+                let invokedApp = null;
+
+                if (text.includes('@Gmail')) {
+                    invokedApp = 'Gmail';
+                } else if (text.includes('@Drive')) {
+                    invokedApp = 'Drive';
+                } else if (text.includes('@YouTubeMusic')) {
+                    invokedApp = 'YouTubeMusic';
+                } else if (text.toLowerCase().includes('correo') || text.toLowerCase().includes('gmail')) {
+                    invokedApp = 'Gmail';
+                } else if (text.toLowerCase().includes('archivo') || text.toLowerCase().includes('drive')) {
+                    invokedApp = 'Drive';
+                }
+
+                if (invokedApp) {
+                    if (connectedApps[invokedApp]) {
+                        aiText = `✨ [Extensión de **@${invokedApp}** activada] He accedido a tu cuenta para procesar la solicitud sobre "${text}". Aquí tienes el resultado.`;
+                    } else {
+                        aiText = `⚠️ La extensión de **@${invokedApp}** está desactivada. Para ver este contenido, activa la aplicación en el menú de Aplicaciones Conectadas.`;
+                    }
+                } else {
+                    aiText = `Entendido. He procesado tu solicitud: "${text}". Recuerda que puedes utilizar @Gmail, @Drive o @YouTubeMusic para vincular tus aplicaciones.`;
+                }
+
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'flex items-start space-x-3';
+                aiMsg.innerHTML = `
+                    <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+                    <div class="bg-slate-800 p-3 rounded-2xl rounded-tl-none text-slate-200 text-xs sm:text-sm max-w-[80%]">
+                        ${aiText}
+                    </div>
+                `;
+                chatBox.appendChild(aiMsg);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 600);
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // Initialize Page
+        window.onload = function() {
+            renderAppToggles();
+            // Default dark mode based on system preference
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                toggleDarkMode();
+            }
+        };
+    </script>
+</body>
+</html>

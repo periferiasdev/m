@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Studio - AI Powered SPA v5</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      --bg-dark: #080d1a;
+      --panel-bg: rgba(15, 23, 42, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --accent-purple: #8b5cf6;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-pink: #ec4899;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-glow: 0 0 25px rgba(139, 92, 246, 0.15);
+      --sidebar-width: 270px;
+    }
+
+    body.sidebar-collapsed {
+      --sidebar-width: 76px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-purple);
+    }
+
+    /* Glass Panel Styling */
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-panel:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: rgba(10, 16, 31, 0.95);
+      border-right: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 40;
+      backdrop-filter: blur(20px);
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+
+    .brand-header {
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--glass-border);
+      height: 72px;
+    }
+
+    .brand-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    body.sidebar-collapsed .brand-text-container {
+      display: none;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(to right, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.68rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .sidebar-toggle-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .sidebar-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+    }
+
+    .nav-list {
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .nav-group-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 12px 10px 6px 10px;
+      letter-spacing: 1.2px;
+      white-space: nowrap;
+    }
+
+    body.sidebar-collapsed .nav-group-label {
+      display: none;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn svg {
+      min-width: 20px;
+    }
+
+    body.sidebar-collapsed .nav-btn span {
+      display: none;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.18), rgba(59, 130, 246, 0.05));
+      border-color: rgba(139, 92, 246, 0.3);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .nav-btn.active svg {
+      color: var(--accent-purple);
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .api-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .api-card-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    body.sidebar-collapsed .api-card-status span:first-child {
+      display: none;
+    }
+
+    .workspace {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .topbar {
+      height: 72px;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8, 13, 26, 0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .viewport {
+      padding: 32px;
+      flex: 1;
+    }
+
+    /* Module Views */
+    .module-view {
+      display: none;
+      animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .module-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* UI Components */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-purple), #6d28d9);
+      color: white;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      color: white;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.2px;
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-purple { background: rgba(139, 92, 246, 0.2); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-success { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-cyan { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+
+    /* Hub Dashboard Cards */
+    .hub-hero {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(6, 182, 212, 0.1));
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hub-hero h3 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #ffffff, #a5f3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .hub-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hub-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(139, 92, 246, 0.4);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .hub-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(139, 92, 246, 0.15);
+      color: var(--accent-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Output Box */
+    .output-box {
+      background: rgba(3, 7, 18, 0.7);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      min-height: 280px;
+      max-height: 520px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    /* Kanban Board */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .kanban-col {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 400px;
+    }
+
+    .kanban-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--glass-border);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .task-card {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    /* MicroApps Tabs & Code Subtabs */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: rgba(139, 92, 246, 0.4);
+      color: #ffffff;
+    }
+
+    .filter-pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+    }
+
+    .filter-pill.active {
+      background: rgba(6, 182, 212, 0.18);
+      border-color: rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
+    }
+
+    .preset-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-card:hover {
+      border-color: var(--accent-purple);
+      background: rgba(139, 92, 246, 0.08);
+      transform: translateY(-2px);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-body {
+      background: #0f172a;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 560px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    .modal-runner-body {
+      background: #0f172a;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      width: 90vw;
+      height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--accent-purple);
+      color: white;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-glow);
+      z-index: 200;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .priority-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .priority-alta { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .priority-media { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .priority-baja { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 6px;
+      border: 1px solid var(--glass-border);
+      font-size: 0.82rem;
+      transition: background 0.2s ease;
+    }
+    .subtask-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .subtask-item.done {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-purple), var(--accent-emerald));
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="appSidebar">
+    <div class="brand-header">
+      <div class="brand-info">
+        <div class="brand-logo">
+          <i data-lucide="cpu" style="width:22px; height:22px;"></i>
+        </div>
+        <div class="brand-text-container">
+          <div class="brand-title">NEXUS STUDIO</div>
+          <div class="brand-subtitle">Gemini 3 Flash</div>
+        </div>
+      </div>
+      <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Contraer/Expandir menú">
+        <i data-lucide="chevron-left" id="sidebarToggleIcon" style="width:16px; height:16px;"></i>
+      </button>
+    </div>
+
+    <div class="nav-list">
+      <div class="nav-group-label">Módulos de Trabajo</div>
+      <button class="nav-btn active" id="navBtn-hub" onclick="switchModule('hub')">
+        <i data-lucide="layout-grid"></i>
+        <span>Inicio / Hub</span>
+      </button>
+      <button class="nav-btn" id="navBtn-content" onclick="switchModule('content')">
+        <i data-lucide="pen-tool"></i>
+        <span>Creación Contenido</span>
+      </button>
+      <button class="nav-btn" id="navBtn-code" onclick="switchModule('code')">
+        <i data-lucide="code-2"></i>
+        <span>Código & Prompts Pro</span>
+      </button>
+      <button class="nav-btn" id="navBtn-tasks" onclick="switchModule('tasks')">
+        <i data-lucide="check-square"></i>
+        <span>Gestor de Tareas</span>
+      </button>
+
+      <div class="nav-group-label">Laboratorio & Apps</div>
+      <button class="nav-btn" id="navBtn-microapps" onclick="switchModule('microapps')">
+        <i data-lucide="boxes"></i>
+        <span>MicroApps Studio</span>
+      </button>
+      <button class="nav-btn" id="navBtn-art" onclick="switchModule('art')">
+        <i data-lucide="sparkles"></i>
+        <span>Arte AI Studio</span>
+      </button>
+      <button class="nav-btn" id="navBtn-webbuilder" onclick="switchModule('webbuilder')">
+        <i data-lucide="layout"></i>
+        <span>Web Builder Pro</span>
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="api-card">
+        <div class="api-card-status">
+          <span>Gemini Key</span>
+          <span id="apiKeyBadge" class="badge badge-warning">Sin Key</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle-btn" onclick="toggleSidebar()" style="display:inline-flex;" title="Alternar menú">
+          <i data-lucide="menu" style="width:18px; height:18px;"></i>
+        </button>
+        <div>
+          <h2 id="topbarTitle" style="font-size:1.1rem; font-weight:700;">Hub Principal</h2>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="btn btn-secondary btn-sm" onclick="openApiKeyModal()">
+          <i data-lucide="settings" style="width:14px;"></i> Ajustes Key
+        </button>
+      </div>
+    </header>
+
+    <div class="viewport">
+
+      <!-- MODULE 1: HUB PRINCIPAL -->
+      <div id="mod-hub" class="module-view active">
+        <div class="hub-hero">
+          <h3>Nexus AI Studio Platform</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem; max-width:680px; line-height:1.6; margin-top:8px;">
+            Bienvenido a tu entorno integrado de creación asistida por Inteligencia Artificial. Todos los módulos operan en alta velocidad con motores Gemini optimizados para productividad.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="hub-card" onclick="switchModule('content')">
+            <div class="hub-icon"><i data-lucide="pen-tool"></i></div>
+            <h4 style="font-weight:700;">Creación de Contenido AI</h4>
+            <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">Redacción de artículos, redes sociales, guiones y newsletters con Google Search Grounding.</p>
+          </div>
+
+          <div class="hub-card" onclick="switchModule('code')">
+            <div class="hub-icon"><i data-lucide="code-2"></i></div>
+            <h4 style="font-weight:700;">Código & Prompts Pro</h4>
+            <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">Sintetizador multinivel, Prompt Studio con marcos profesionales y biblioteca de snippets.</p>
+          </div>
+
+          <div class="hub-card" onclick="switchModule('tasks')">
+            <div class="hub-icon"><i data-lucide="check-square"></i></div>
+            <h4 style="font-weight:700;">Gestor de Tareas AI</h4>
+            <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">Desglose interactivo de proyectos en actividades accionables Kanban.</p>
+          </div>
+
+          <div class="hub-card" onclick="switchModule('microapps')">
+            <div class="hub-icon"><i data-lucide="boxes"></i></div>
+            <h4 style="font-weight:700;">MicroApps Studio</h4>
+            <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">Explora plantillas listas, ejecuta e instancía micro-aplicaciones SPA al instante.</p>
+          </div>
+
+          <div class="hub-card" onclick="switchModule('art')">
+            <div class="hub-icon"><i data-lucide="sparkles"></i></div>
+            <h4 style="font-weight:700;">Arte AI Studio</h4>
+            <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">Generador de conceptos visuales, prompts artísticos e imágenes HD.</p>
+          </div>
+
+          <div class="hub-card" onclick="switchModule('webbuilder')">
+            <div class="hub-icon"><i data-lucide="layout"></i></div>
+            <h4 style="font-weight:700;">Web Builder Pro</h4>
+            <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">Prototipado web en tiempo real y especificaciones de código Full-Stack.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 2: CREACIÓN DE CONTENIDO AI -->
+      <div id="mod-content" class="module-view">
+        <div class="grid-2">
+          <div class="glass-panel">
+            <h3 style="margin-bottom:18px; font-weight:700;">Parámetros del Brief</h3>
+            
+            <div class="form-group">
+              <label class="form-label">Tipo de Contenido</label>
+              <select id="cntType">
+                <option value="Artículo de Blog Estructurado con SEO">Artículo de Blog con SEO</option>
+                <option value="Post para Redes Sociales (LinkedIn / Twitter / Instagram)">Post para Redes Sociales (LinkedIn, X, IG)</option>
+                <option value="Guion Dinámico para Video / Reels / TikTok / YouTube">Guion para Video (Reels, TikTok, YouTube)</option>
+                <option value="Newsletter / Boletín Electrónico Persuasivo">Newsletter / Boletín Electrónico</option>
+                <option value="Nota de Prensa / Comunicado de Prensa">Nota / Comunicado de Prensa</option>
+                <option value="Ficha de Producto / Copywriting E-commerce">Ficha de Producto / Copy E-commerce</option>
+                <option value="Caso de Estudio / Caso de Éxito B2B">Caso de Estudio / Caso de Éxito B2B</option>
+                <option value="Email de Ventas / Secuencia de Cold Email">Email de Ventas / Cold Emailing</option>
+                <option value="Propuesta Comercial / Executive Summary">Propuesta Comercial / Resumen Ejecutivo</option>
+                <option value="Guía Paso a Paso / Ebook Corto">Guía Educativa / Ebook Corto</option>
+                <option value="Hilo Explicativo para Redes (Twitter/X Thread)">Hilo de Redes Sociales (Thread)</option>
+                <option value="Comunicado Oficial / Declaración Corporativa">Comunicado Oficial / Corporativo</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tema o Descripción</label>
+              <textarea id="cntTopic" rows="4" placeholder="Ej: Las 5 mejores tendencias de automatización empresarial con IA para el próximo año..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tono de Comunicación</label>
+              <select id="cntTone">
+                <option value="Profesional y Analítico">Profesional & Analítico</option>
+                <option value="Creativo e Inspiracional">Creativo & Inspiracional</option>
+                <option value="Persuasivo y Enfocado a Ventas / Conversión">Persuasivo & Ventas (Conversión)</option>
+                <option value="Educativo e Informativo (Didáctico)">Educativo & Didáctico</option>
+                <option value="Cercano, Empático y Humano">Cercano, Empático & Humano</option>
+                <option value="Humorístico, Sarcástico e Ingenioso">Humorístico & Sarcástico</option>
+                <option value="Formal, Institucional y Riguroso">Formal, Institucional & Riguroso</option>
+                <option value="Disruptivo, Audaz y Provocador">Disruptivo & Audaz</option>
+                <option value="Storytelling / Narrativo y Envolvente">Storytelling & Narrativo</option>
+                <option value="Técnico y Especializado (B2B)">Técnico & Especializado (B2B)</option>
+                <option value="Minimalista, Directo y Conciso">Minimalista & Directo</option>
+                <option value="Técnico-Divulgativo (Sencillo para temas complejos)">Divulgativo / Claro</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="flex-direction:row; align-items:center; gap:10px; margin-top:10px;">
+              <input type="checkbox" id="cntGrounding" style="width:18px; height:18px; cursor:pointer;">
+              <label for="cntGrounding" style="font-size:0.85rem; cursor:pointer; color:var(--text-main);">Activar Google Search Grounding (Web Viva)</label>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="generateAIContent()">
+              <i data-lucide="wand-2"></i> Generar Redacción
+            </button>
+          </div>
+
+          <div class="glass-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <h3 style="font-weight:700;">Resultado Generado</h3>
+              <button class="btn btn-secondary btn-sm" onclick="copyOutput('cntOutput')">
+                <i data-lucide="copy" style="width:14px;"></i> Copiar Texto
+              </button>
+            </div>
+            <div id="cntOutput" class="output-box">El contenido redactado por Gemini aparecerá aquí...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 3: CREAR CÓDIGO & PROMPTS PRO -->
+      <div id="mod-code" class="module-view">
+        <!-- Sub-Navegación Módulo 3 -->
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tabCodeSynth" onclick="switchCodeTab('synth')">
+            <i data-lucide="terminal" style="width:16px;"></i> Sintetizador & Refactor
+          </button>
+          <button class="tab-btn" id="tabCodePrompt" onclick="switchCodeTab('prompt')">
+            <i data-lucide="sparkles" style="width:16px;"></i> Prompt Studio AI
+          </button>
+          <button class="tab-btn" id="tabCodeSnippets" onclick="switchCodeTab('snippets')">
+            <i data-lucide="bookmark" style="width:16px;"></i> Snippets & Presets
+          </button>
+        </div>
+
+        <!-- SUBTAB 1: Sintetizador de Código -->
+        <div id="codePaneSynth" class="code-pane">
+          <div class="grid-2">
+            <div class="glass-panel">
+              <h3 style="margin-bottom:18px; font-weight:700;">Entorno de Generación</h3>
+
+              <div class="form-group">
+                <label class="form-label">Lenguaje / Entorno</label>
+                <select id="codeLang">
+                  <option value="JavaScript (ES6+ / Node.js)">JavaScript (ES6+ / Node.js)</option>
+                  <option value="Google Apps Script + Sheets">Google Apps Script + Sheets</option>
+                  <option value="TypeScript">TypeScript</option>
+                  <option value="Python 3.11">Python 3.11</option>
+                  <option value="HTML5 & Tailwind CSS">HTML5 & Tailwind CSS</option>
+                  <option value="SQL (PostgreSQL / MySQL / SQLite)">SQL Database</option>
+                  <option value="Rust">Rust</option>
+                  <option value="Go (Golang)">Go (Golang)</option>
+                  <option value="C# / .NET">C# / .NET</option>
+                  <option value="Java / Spring Boot">Java / Spring Boot</option>
+                  <option value="Bash / Shell Script">Bash / Shell Script</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Tarea a Realizar</label>
+                <select id="codeTask">
+                  <option value="Crear nueva función o script completo">Crear nuevo código desde cero</option>
+                  <option value="Refactorizar y optimizar rendimiento">Refactorizar y optimizar</option>
+                  <option value="Encontrar y corregir errores (Debugging)">Encontrar y corregir errores (Debug)</option>
+                  <option value="Escribir pruebas unitarias (Unit Tests)">Escribir pruebas unitarias</option>
+                  <option value="Añadir comentarios y documentación JSDoc/Docstring">Generar documentación & comentarios</option>
+                  <option value="Convertir o Traducir desde otro lenguaje">Traducir / Convertir Código</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Descripción o Requerimiento</label>
+                <textarea id="codePrompt" rows="5" placeholder="Ej: Crea un middleware asíncrono en Express.js con JWT, rate-limiting y manejo centralizado de errores..."></textarea>
+              </div>
+
+              <button class="btn btn-primary" style="width:100%;" onclick="generateAICode()">
+                <i data-lucide="code-2"></i> Sintetizar Código
+              </button>
+            </div>
+
+            <div class="glass-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+                <h3 style="font-weight:700;">Código Fuente Resultante</h3>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-secondary btn-sm" onclick="explainAICode()" title="Explicar línea por línea">
+                    <i data-lucide="help-circle" style="width:14px;"></i> Explicar
+                  </button>
+                  <button class="btn btn-emerald btn-sm" onclick="runCodeInSandbox()" id="btnSandboxRun" title="Probar si es HTML/JS">
+                    <i data-lucide="play" style="width:14px;"></i> Probar
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="downloadCodeFile()" title="Descargar como archivo">
+                    <i data-lucide="download" style="width:14px;"></i>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="copyOutput('codeOutput')" title="Copiar código">
+                    <i data-lucide="copy" style="width:14px;"></i>
+                  </button>
+                </div>
+              </div>
+              <pre id="codeOutput" class="output-box" style="font-family:'JetBrains Mono', monospace;">El código generado por Gemini aparecerá aquí...</pre>
+              
+              <!-- Explicación desplegable -->
+              <div id="codeExplanationBox" style="display:none; margin-top:14px; padding:12px; background:rgba(139,92,246,0.08); border:1px solid rgba(139,92,246,0.3); border-radius:var(--radius-md); font-size:0.83rem; line-height:1.5;">
+                <div style="font-weight:700; color:var(--accent-purple); margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+                  <i data-lucide="info" style="width:16px;"></i> Explicación Técnica del Código:
+                </div>
+                <div id="codeExplanationText">Generando explicación...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 2: Prompt Studio AI -->
+        <div id="codePanePrompt" class="code-pane" style="display:none;">
+          <div class="grid-2">
+            <div class="glass-panel">
+              <h3 style="margin-bottom:18px; font-weight:700;">Diseñador de Prompts Pro</h3>
+              
+              <div class="form-group">
+                <label class="form-label">Framework / Estructura de Prompt</label>
+                <select id="promptFramework" onchange="updatePromptTemplateHint()">
+                  <option value="CO-STAR (Context, Objective, Style, Tone, Audience, Response)">CO-STAR (Recomendado)</option>
+                  <option value="RTF (Role, Task, Format)">RTF (Rol, Tarea, Formato)</option>
+                  <option value="Chain of Thought (Paso a Paso)">Chain of Thought (Razonamiento Paso a Paso)</option>
+                  <option value="Few-Shot Prompting (Ejemplos)">Few-Shot (Entrenamiento con Ejemplos)</option>
+                  <option value="System Prompt para Agentes AI">System Prompt para Agente/Asistente</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Modelo Destino</label>
+                <select id="promptTargetModel">
+                  <option value="Gemini 3 Flash / Pro">Google Gemini 3</option>
+                  <option value="Claude 3.5 Sonnet">Anthropic Claude 3.5</option>
+                  <option value="GPT-4o / ChatGPT">OpenAI GPT-4o</option>
+                  <option value="Midjourney / Stable Diffusion">Generador de Imágenes (Midjourney/SD)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Objetivo Principal del Prompt</label>
+                <textarea id="promptObjective" rows="4" placeholder="Ej: Necesito un prompt para que un modelo audite contratos legales en PDF buscando cláusulas de penalización imprevistas..."></textarea>
+              </div>
+
+              <button class="btn btn-primary" style="width:100%;" onclick="generateAIPrompt()">
+                <i data-lucide="wand-2"></i> Generar Prompt Optimizado
+              </button>
+            </div>
+
+            <div class="glass-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="font-weight:700;">Prompt Estructurado Listo</h3>
+                <button class="btn btn-secondary btn-sm" onclick="copyOutput('promptStudioOutput')">
+                  <i data-lucide="copy" style="width:14px;"></i> Copiar Prompt
+                </button>
+              </div>
+              <pre id="promptStudioOutput" class="output-box" style="font-family:'JetBrains Mono', monospace;">El prompt estructurado y optimizado aparecerá aquí...</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 3: Snippets & Presets -->
+        <div id="codePaneSnippets" class="code-pane" style="display:none;">
+          <div class="glass-panel">
+            <h3 style="margin-bottom:8px; font-weight:700;">Biblioteca de Snippets & Presets</h3>
+            <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:20px;">
+              Haz clic en cualquier preset para cargarlo directamente en el generador de código o Prompt Studio.
+            </p>
+
+            <div class="grid-3" id="snippetsGrid">
+              <div class="preset-card" onclick="loadSnippet('api_fetch')">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span style="font-weight:700; font-size:0.9rem;">Fetch API con Reintentos</span>
+                  <span class="badge badge-purple">JS / TS</span>
+                </div>
+                <p style="font-size:0.78rem; color:var(--text-muted);">Función asíncrona con exponencial backoff, timeout y manejo de errores HTTP.</p>
+              </div>
+
+              <div class="preset-card" onclick="loadSnippet('sql_schema')">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span style="font-weight:700; font-size:0.9rem;">Schema PostgreSQL E-commerce</span>
+                  <span class="badge badge-cyan">SQL</span>
+                </div>
+                <p style="font-size:0.78rem; color:var(--text-muted);">Tablas de usuarios, productos, órdenes e índices optimizados con Foreign Keys.</p>
+              </div>
+
+              <div class="preset-card" onclick="loadSnippet('react_hook')">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span style="font-weight:700; font-size:0.9rem;">Custom Hook useLocalStorage</span>
+                  <span class="badge badge-purple">React / TS</span>
+                </div>
+                <p style="font-size:0.78rem; color:var(--text-muted);">Hook reactivo sincronizado con el almacenamiento local y eventos de ventana.</p>
+              </div>
+
+              <div class="preset-card" onclick="loadSnippet('python_scraper')">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span style="font-weight:700; font-size:0.9rem;">Scraper Asíncrono BeautifulSoup</span>
+                  <span class="badge badge-warning">Python</span>
+                </div>
+                <p style="font-size:0.78rem; color:var(--text-muted);">Extracción masiva con aiohttp, BeautifulSoup4 y exportación a JSON.</p>
+              </div>
+
+              <div class="preset-card" onclick="loadSnippet('docker_compose')">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span style="font-weight:700; font-size:0.9rem;">Docker Compose Node + Postgres</span>
+                  <span class="badge badge-success">DevOps</span>
+                </div>
+                <p style="font-size:0.78rem; color:var(--text-muted);">Servicios con variables de entorno, volúmenes persistentes y redes aisladas.</p>
+              </div>
+
+              <div class="preset-card" onclick="loadSnippet('prompt_costar')">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span style="font-weight:700; font-size:0.9rem;">Prompt CO-STAR Auditoría</span>
+                  <span class="badge badge-purple">Prompt</span>
+                </div>
+                <p style="font-size:0.78rem; color:var(--text-muted);">Prompt plantilla para revisar seguridad y vulnerabilidades en código fuente.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 4: GESTOR DE TAREAS (KANBAN AI) -->
+      <div id="mod-tasks" class="module-view">
+        
+        <!-- Metrics & Progress Section -->
+        <div class="glass-panel" style="margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:14px;">
+            <div>
+              <h3 style="font-weight:700; font-size:1.2rem;">Panel de Progreso & Métricas</h3>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">Visualización en tiempo real del estado de cumplimiento del proyecto</p>
+            </div>
+            <div style="display:flex; gap:20px; align-items:center;">
+              <div style="text-align:center;">
+                <div style="font-size:1.3rem; font-weight:800; color:var(--accent-purple);" id="statTotalTasks">0</div>
+                <div style="font-size:0.7rem; color:var(--text-dim); font-weight:600;">TOTAL TAREAS</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:1.3rem; font-weight:800; color:var(--accent-emerald);" id="statCompletedPct">0%</div>
+                <div style="font-size:0.7rem; color:var(--text-dim); font-weight:600;">AVANCE GLOBAL</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:1.3rem; font-weight:800; color:var(--accent-cyan);" id="statProductivityScore">0/100</div>
+                <div style="font-size:0.7rem; color:var(--text-dim); font-weight:600;">PRODUCTIVIDAD</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:600; color:var(--text-muted); margin-bottom:6px;">
+              <span>Progreso Total del Proyecto</span>
+              <span id="statBarText">0 de 0 tareas completadas</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="projectProgressBar" class="progress-bar-fill" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Creation & Generation Bar -->
+        <div class="glass-panel" style="margin-bottom:20px;">
+          <div style="display:flex; gap:12px; border-bottom:1px solid var(--glass-border); padding-bottom:12px; margin-bottom:14px;">
+            <button class="btn btn-primary btn-sm" id="btnModeAICreate" onclick="setTaskCreationMode('ai')">
+              <i data-lucide="sparkles" style="width:14px;"></i> Desglose con IA
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btnModeManualCreate" onclick="setTaskCreationMode('manual')">
+              <i data-lucide="plus-circle" style="width:14px;"></i> Creación Manual
+            </button>
+          </div>
+
+          <!-- Mode AI Breakdown -->
+          <div id="formTaskAI">
+            <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:12px;">
+              Ingresa un objetivo o proyecto. Gemini creará automáticamente tareas con prioridades, estimaciones de tiempo y subtareas.
+            </p>
+            <div style="display:flex; gap:12px;">
+              <input type="text" id="taskProjectInput" placeholder="Ej: Rediseño completo de la plataforma SaaS con módulo de pagos...">
+              <button class="btn btn-primary" style="flex-shrink:0;" onclick="generateAITasks()">
+                <i data-lucide="wand-2"></i> Generar Proyecto IA
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode Manual Creation -->
+          <div id="formTaskManual" style="display:none;">
+            <div style="display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:12px; align-items:end;">
+              <div>
+                <label class="form-label">Título de la Tarea</label>
+                <input type="text" id="manualTaskTitle" placeholder="Ej: Configurar la base de datos PostgreSQL en servidor staging">
+              </div>
+              <div>
+                <label class="form-label">Prioridad</label>
+                <select id="manualTaskPriority">
+                  <option value="Alta">Alta 🔴</option>
+                  <option value="Media" selected>Media 🟡</option>
+                  <option value="Baja">Baja 🟢</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Tiempo Estimado</label>
+                <input type="text" id="manualTaskTime" placeholder="Ej: 2h, 45m, 1 día">
+              </div>
+              <button class="btn btn-emerald" style="height:42px;" onclick="addManualTask()">
+                <i data-lucide="plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:20px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:240px; position:relative;">
+            <input type="text" id="taskSearchInput" placeholder="🔍 Buscar tareas por título o subtarea..." oninput="renderKanban()" style="padding-left:36px;">
+            <i data-lucide="search" style="position:absolute; left:12px; top:12px; width:16px; color:var(--text-dim);"></i>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Filtrar Prioridad:</span>
+            <select id="taskPriorityFilter" onchange="renderKanban()" style="width:140px;">
+              <option value="ALL">Todas</option>
+              <option value="Alta">Alta 🔴</option>
+              <option value="Media">Media 🟡</option>
+              <option value="Baja">Baja 🟢</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Kanban Board Columns -->
+        <div class="kanban-board">
+          <div class="kanban-col">
+            <div class="kanban-header" style="color:var(--accent-amber);">
+              <span>📌 Pendientes</span>
+              <span id="countTodo" class="badge badge-warning">0</span>
+            </div>
+            <div id="colTodo" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+
+          <div class="kanban-col">
+            <div class="kanban-header" style="color:var(--accent-cyan);">
+              <span>⚡ En Proceso</span>
+              <span id="countDoing" class="badge badge-purple">0</span>
+            </div>
+            <div id="colDoing" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+
+          <div class="kanban-col">
+            <div class="kanban-header" style="color:var(--accent-emerald);">
+              <span>✅ Completado</span>
+              <span id="countDone" class="badge badge-success">0</span>
+            </div>
+            <div id="colDone" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 5: MICROAPPS STUDIO -->
+      <div id="mod-microapps" class="module-view">
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tabAppStore" onclick="switchMicroTab('store')">
+            <i data-lucide="shopping-bag" style="width:16px;"></i> Catálogo & Plantillas
+          </button>
+          <button class="tab-btn" id="tabAppInstalled" onclick="switchMicroTab('installed')">
+            <i data-lucide="grid" style="width:16px;"></i> Mis Apps <span id="badgeAppsCount" class="badge badge-purple" style="margin-left:4px;">2</span>
+          </button>
+          <button class="tab-btn" id="tabAppGen" onclick="switchMicroTab('generator')">
+            <i data-lucide="wand-2" style="width:16px;"></i> Creador IA
+          </button>
+          <button class="tab-btn" id="tabAppIDE" onclick="switchMicroTab('ide')">
+            <i data-lucide="code" style="width:16px;"></i> Sandbox / IDE
+          </button>
+        </div>
+
+        <!-- MicroTab 1: Store & Templates -->
+        <div id="microViewStore" class="micro-pane">
+          <div class="glass-panel" style="margin-bottom:20px; padding:18px 22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+              <div>
+                <h3 style="font-weight:700; font-size:1rem;">Plantillas de MicroApps Listas para Ejecutar</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+                  Instala, abre en sandbox o clona cualquier plantilla en el IDE para personalizar su código.
+                </p>
+              </div>
+              <span class="badge badge-cyan" id="catalogCountBadge">0 Plantillas</span>
+            </div>
+
+            <div class="filter-pill-bar" id="microCategoryFilters" style="margin-bottom:0;">
+              <button class="filter-pill active" data-cat="ALL" onclick="filterMicroCategory('ALL')">Todas</button>
+              <button class="filter-pill" data-cat="Productividad" onclick="filterMicroCategory('Productividad')">Productividad</button>
+              <button class="filter-pill" data-cat="Utilidades" onclick="filterMicroCategory('Utilidades')">Utilidades</button>
+              <button class="filter-pill" data-cat="Diseño" onclick="filterMicroCategory('Diseño')">Diseño</button>
+              <button class="filter-pill" data-cat="Juegos" onclick="filterMicroCategory('Juegos')">Juegos</button>
+            </div>
+          </div>
+
+          <div class="grid-3" id="storeAppsGrid"></div>
+        </div>
+
+        <!-- MicroTab 2: Installed -->
+        <div id="microViewInstalled" class="micro-pane" style="display:none;">
+          <div class="grid-3" id="installedAppsGrid"></div>
+        </div>
+
+        <!-- MicroTab 3: AI Generator -->
+        <div id="microViewGen" class="micro-pane" style="display:none;">
+          <div class="glass-panel" style="max-width:650px; margin:0 auto;">
+            <h3 style="margin-bottom:14px; font-weight:700;">Generar Nueva MicroApp con IA</h3>
+            <div class="form-group">
+              <label class="form-label">Nombre de la App</label>
+              <input type="text" id="microGenName" placeholder="Ej: Reloj Pomodoro Focus">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Categoría</label>
+              <select id="microGenCat">
+                <option value="Productividad">Productividad</option>
+                <option value="Utilidades">Utilidades</option>
+                <option value="Juegos">Juegos</option>
+                <option value="Diseño">Diseño</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Descripción / Prompt de Funcionalidad</label>
+              <textarea id="microGenPrompt" rows="4" placeholder="Ej: Crea una calculadora de presupuesto con gráficos estilizados y resumen de ingresos/gastos..."></textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="generateAIMicroApp()">
+              <i data-lucide="sparkles"></i> Generar e Instalar MicroApp
+            </button>
+          </div>
+        </div>
+
+        <!-- MicroTab 4: IDE -->
+        <div id="microViewIDE" class="micro-pane" style="display:none;">
+          <div class="grid-2">
+            <div class="glass-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; color:var(--text-muted);" id="ideFileName">app.html</span>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-emerald btn-sm" onclick="runIDECode()"><i data-lucide="play" style="width:14px;"></i> Ejecutar</button>
+                  <button class="btn btn-primary btn-sm" onclick="saveIDEApp()"><i data-lucide="save" style="width:14px;"></i> Guardar</button>
+                </div>
+              </div>
+              <textarea id="ideCodeText" rows="18" style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; line-height:1.5;"></textarea>
+            </div>
+            <div class="glass-panel" style="padding:0; overflow:hidden; display:flex; flex-direction:column; min-height:450px;">
+              <div style="padding:10px 16px; background:rgba(0,0,0,0.4); border-bottom:1px solid var(--glass-border); font-size:0.75rem; font-weight:700; color:var(--text-muted);">
+                PREVIEW SANDBOX
+              </div>
+              <iframe id="idePreviewFrame" style="flex:1; width:100%; border:none; background:#ffffff;"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 6: ARTE AI STUDIO -->
+      <div id="mod-art" class="module-view">
+        <div class="grid-2">
+          <div class="glass-panel">
+            <h3 style="margin-bottom:18px; font-weight:700;">Estudio de Arte Visual</h3>
+
+            <div class="form-group">
+              <label class="form-label">Prompt Visual</label>
+              <textarea id="artPrompt" rows="3" placeholder="Ej: Paisaje urbano futurista cyberpunk iluminado por neón, lluvia reflejada en el suelo, resolución 8K...">Cyberpunk city with vibrant neon lights, rain reflections, cinematic lighting, ultra detailed</textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Estilo Artístico</label>
+              <select id="artStyle">
+                <option value="Fotorrealismo 8K Cinematic">Fotorrealismo 8K Cinematic</option>
+                <option value="Cyberpunk & Neon Glow">Cyberpunk & Neon Glow</option>
+                <option value="Anime / Manga High Detail">Anime / Manga High Detail</option>
+                <option value="Concept Art Digital Painting">Concept Art Digital Painting</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Relación de Aspecto</label>
+              <select id="artRatio">
+                <option value="1:1">Cuadrado (1:1)</option>
+                <option value="16:9">Panorámico (16:9)</option>
+                <option value="9:16">Vertical / Stories (9:16)</option>
+              </select>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="generateAIArt()">
+              <i data-lucide="sparkles"></i> Renderizar Imagen
+            </button>
+          </div>
+
+          <div class="glass-panel" style="display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:400px; text-align:center;">
+            <div id="artPlaceholder" style="color:var(--text-dim); display:flex; flex-direction:column; align-items:center; gap:12px;">
+              <i data-lucide="image" style="width:56px; height:56px; opacity:0.4;"></i>
+              <p style="font-size:0.85rem;">Ingresa un prompt y haz clic en Renderizar para crear arte asistido por IA.</p>
+            </div>
+            <div id="artLoading" style="display:none; flex-direction:column; align-items:center; gap:12px;">
+              <div style="width:36px; height:36px; border:3px solid var(--accent-purple); border-top-color:transparent; border-radius:50%; animation: spin 1s linear infinite;"></div>
+              <p style="font-size:0.82rem; color:var(--accent-purple); font-weight:600;">Sintetizando imagen con Gemini...</p>
+            </div>
+            <style>@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }</style>
+            <div id="artResult" style="display:none; width:100%; flex-direction:column; align-items:center;">
+              <img id="artImgDisplay" src="" alt="Arte IA" style="max-width:100%; max-height:360px; border-radius:var(--radius-lg); border:1px solid var(--glass-border); box-shadow:var(--shadow-glow);">
+              <a id="artDownloadLink" class="btn btn-secondary btn-sm" style="margin-top:14px;" download="arte_nexus.png" target="_blank">
+                <i data-lucide="download" style="width:14px;"></i> Descargar Imagen
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 7: WEB BUILDER PRO -->
+      <div id="mod-webbuilder" class="module-view">
+        <div class="grid-2">
+          <div class="glass-panel">
+            <h3 style="margin-bottom:18px; font-weight:700;">Chispa Web Builder</h3>
+
+            <div class="form-group">
+              <label class="form-label">Tipo de Prototipo Web</label>
+              <select id="webType">
+                <option value="Landing Page SaaS Moderno">Landing Page SaaS Moderno</option>
+                <option value="Portafolio Creativo Interactivo">Portafolio Creativo Interactivo</option>
+                <option value="E-Commerce Minimalista">E-Commerce Minimalista</option>
+                <option value="Dashboard Admin UI">Dashboard UI / Panel Admin</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Estilo Visual</label>
+              <select id="webStyle">
+                <option value="Dark Glassmorphism UI">Dark Glassmorphism</option>
+                <option value="Cyberpunk Modern Neon">Cyberpunk Neon</option>
+                <option value="Minimalist Clean Light/Dark">Minimalist Clean</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Especificaciones adicionales</label>
+              <textarea id="webPrompt" rows="4" placeholder="Ej: Incluir hero section con botón CTA, grid de servicios, testimonios y footer con newsletter..."></textarea>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%;" onclick="generateAIWebBuilder()">
+              <i data-lucide="layout"></i> Generar Prototipo Web Completo
+            </button>
+          </div>
+
+          <div class="glass-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <h3 style="font-weight:700;">Código HTML/CSS Resultante</h3>
+              <button class="btn btn-secondary btn-sm" onclick="copyOutput('webOutput')">
+                <i data-lucide="copy" style="width:14px;"></i> Copiar Prototipo
+              </button>
+            </div>
+            <pre id="webOutput" class="output-box" style="font-family:'JetBrains Mono', monospace;">El código del prototipo HTML/CSS aparecerá aquí...</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- API Key Modal -->
+  <div id="modalApiKey" class="modal-overlay">
+    <div class="modal-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="font-weight:700; font-size:1.1rem;">Configurar Gemini API Key</h3>
+        <button onclick="closeApiKeyModal()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i data-lucide="x"></i></button>
+      </div>
+      <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:16px;">
+        Ingresa tu Gemini API Key para habilitar la generación de texto, código e imágenes.
+      </p>
+      <div class="form-group">
+        <label class="form-label">Google Gemini API Key</label>
+        <input type="password" id="inputApiKey" placeholder="AIzaSy...">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+        <button class="btn btn-secondary" onclick="closeApiKeyModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveApiKey()">Guardar Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal -->
+  <div id="modalTaskDetail" class="modal-overlay">
+    <div class="modal-body" style="max-width:680px; max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; gap:12px;">
+        <div style="flex:1;">
+          <span id="modalTaskPriorityBadge" class="priority-badge priority-media">Media</span>
+          <h3 id="modalTaskTitle" style="font-weight:700; font-size:1.2rem; margin-top:6px;">Título de la Tarea</h3>
+        </div>
+        <button onclick="closeTaskDetailModal()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i data-lucide="x"></i></button>
+      </div>
+
+      <div style="display:flex; gap:16px; font-size:0.8rem; color:var(--text-muted); border-bottom:1px solid var(--glass-border); padding-bottom:12px; margin-bottom:16px;">
+        <div><strong>Tiempo Est.:</strong> <span id="modalTaskTime">1h</span></div>
+        <div><strong>Estado:</strong> <span id="modalTaskStatus">Pendiente</span></div>
+        <div><strong>Subtareas completadas:</strong> <span id="modalTaskSubtasksRatio">0/0</span></div>
+      </div>
+
+      <!-- Subtasks Interactive Checklist -->
+      <div style="margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="font-weight:700; font-size:0.9rem;">Checklist de Subtareas</h4>
+          <button class="btn btn-secondary btn-sm" onclick="addManualSubtaskFromModal()"><i data-lucide="plus" style="width:12px;"></i> Subtarea</button>
+        </div>
+        <div id="modalSubtasksList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <!-- AI Assistance Dedicated Section inside Modal -->
+      <div style="background:rgba(139, 92, 246, 0.08); border:1px solid rgba(139, 92, 246, 0.25); border-radius:var(--radius-md); padding:16px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-weight:700; font-size:0.88rem; color:var(--accent-purple); display:flex; align-items:center; gap:6px;">
+            <i data-lucide="bot" style="width:16px;"></i> Asistencia Inteligente con Gemini
+          </span>
+          <button class="btn btn-primary btn-sm" onclick="generateTaskAIAssist()"><i data-lucide="sparkles" style="width:12px;"></i> Consultar IA</button>
+        </div>
+        <div id="modalAIAssistBox" style="font-size:0.83rem; color:#e2e8f0; line-height:1.5; white-space:pre-wrap; max-height:180px; overflow-y:auto;">
+          Haz clic en "Consultar IA" para obtener recomendaciones de ejecución paso a paso o solución técnica para esta tarea.
+        </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-danger btn-sm" onclick="deleteCurrentTaskFromModal()"><i data-lucide="trash-2" style="width:14px;"></i> Eliminar Tarea</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="enrichCurrentTaskWithAI()"><i data-lucide="wand-2" style="width:14px;"></i> Re-Enriquecer con IA</button>
+          <button class="btn btn-emerald btn-sm" onclick="closeTaskDetailModal()">Guardar & Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtask Prompt Modal (replaces browser prompt) -->
+  <div id="modalSubtaskInput" class="modal-overlay">
+    <div class="modal-body" style="max-width:420px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-weight:700; font-size:1rem;">Nueva Subtarea</h3>
+        <button onclick="closeSubtaskModal()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i data-lucide="x"></i></button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción de la subtarea</label>
+        <input type="text" id="newSubtaskTextInput" placeholder="Ej: Validar esquema de respuesta JSON">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-secondary btn-sm" onclick="closeSubtaskModal()">Cancelar</button>
+        <button class="btn btn-emerald btn-sm" onclick="confirmSubtaskFromModal()">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Runner Modal (MicroApps Sandbox Executer) -->
+  <div id="modalRunner" class="modal-overlay">
+    <div class="modal-runner-body">
+      <div style="padding:12px 20px; background:rgba(0,0,0,0.5); border-bottom:1px solid var(--glass-border); display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="runnerIcon" style="font-size:1.2rem;">🚀</span>
+          <span id="runnerTitle" style="font-weight:700; font-size:0.95rem;">MicroApp Sandbox</span>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="closeRunner()"><i data-lucide="x" style="width:14px;"></i> Cerrar App</button>
+      </div>
+      <iframe id="runnerFrame" style="flex:1; width:100%; border:none; background:#ffffff;"></iframe>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <i data-lucide="check-circle-2" style="width:18px; color:var(--accent-purple);"></i>
+    <span id="toastText">Notificación</span>
+  </div>
+
+  <!-- JavaScript Application Engine -->
+  <script>
+    // Constants & State
+    const MODEL_NAME = 'gemini-2.5-flash';
+    
+    const MODULE_TITLES = {
+      'hub': 'Inicio / Hub Principal',
+      'content': 'Creación de Contenido AI',
+      'code': 'Código & Prompts Pro Studio',
+      'tasks': 'Gestor de Tareas AI (Kanban)',
+      'microapps': 'MicroApps Studio',
+      'art': 'Arte Visual AI Studio',
+      'webbuilder': 'Chispa Web Builder'
+    };
+
+    // Catalogo base con plantillas listas para usar por categoría
+    const DEFAULT_APPS = [
+      {
+        id: 'app-calc',
+        name: 'Calculadora Estilizada',
+        category: 'Utilidades',
+        icon: '🧮',
+        isTemplate: true,
+        description: 'Calculadora rápida con diseño glassmorphism y evaluación segura de expresiones.',
+        code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{background:#0f172a;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;}.calc{background:#1e293b;padding:20px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.5);width:260px;}#dis{width:100%;height:50px;background:#090d16;border:none;border-radius:8px;color:#00ffcc;font-size:1.4rem;text-align:right;padding:10px;box-sizing:border-box;margin-bottom:15px;}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}button{padding:14px;border:none;border-radius:8px;background:#334155;color:#fff;font-weight:bold;cursor:pointer;font-size:1rem;}button:hover{background:#475569;}.op{background:#8b5cf6;}.op:hover{background:#7c3aed;}</style></head><body><div class="calc"><input type="text" id="dis" readonly><div class="grid"><button onclick="c()">C</button><button onclick="a('/')" class="op">/</button><button onclick="a('*')" class="op">*</button><button onclick="a('-')" class="op">-</button><button onclick="a('7')">7</button><button onclick="a('8')">8</button><button onclick="a('9')">9</button><button onclick="a('+')" class="op">+</button><button onclick="a('4')">4</button><button onclick="a('5')">5</button><button onclick="a('6')">6</button><button onclick="e()" class="op">=</button><button onclick="a('1')">1</button><button onclick="a('2')">2</button><button onclick="a('3')">3</button><button onclick="a('0')">0</button></div></div><script>let d=document.getElementById('dis');function a(v){d.value+=v;}function c(){d.value='';}function e(){try{const expr=d.value.replace(/[^0-9+\-*/(). ]/g,'');if(!expr)return;const res=Function('"use strict";return ('+expr+')')();d.value=Number.isFinite(res)?res:'Error';}catch(x){d.value='Error';}}<\/script></body></html>`
+      },
+      {
+        id: 'app-pomodoro',
+        name: 'Reloj Pomodoro Pro',
+        category: 'Productividad',
+        icon: '⏱️',
+        isTemplate: true,
+        description: 'Temporizador de enfoque de 25 minutos con controles de pausa, reinicio y aviso visual.',
+        code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{background:#0b1329;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;margin:0;}h1{font-size:4rem;margin:20px 0;color:#ec4899;}.btns{display:flex;gap:10px;}button{padding:12px 24px;border:none;border-radius:8px;background:#8b5cf6;color:#fff;font-weight:bold;cursor:pointer;}button:hover{opacity:0.9;}#status{margin-top:14px;font-size:0.9rem;color:#34d399;min-height:20px;}</style></head><body><h2>Pomodoro Timer</h2><h1 id="t">25:00</h1><div class="btns"><button onclick="s()">Iniciar</button><button onclick="p()">Pausar</button><button onclick="r()">Reiniciar</button></div><div id="status"></div><script>let sec=1500,tm=null;function u(){let m=Math.floor(sec/60),s=sec%60;document.getElementById('t').innerText=\`\${m.toString().padStart(2,'0')}:\${s.toString().padStart(2,'0')}\`;}function s(){document.getElementById('status').innerText='';if(!tm)tm=setInterval(()=>{if(sec>0){sec--;u();}else{clearInterval(tm);tm=null;document.getElementById('status').innerText='¡Sesión completada! Tómate un descanso.';}},1000);}function p(){clearInterval(tm);tm=null;}function r(){p();sec=1500;u();document.getElementById('status').innerText='';}<\/script></body></html>`
+      },
+      {
+        id: 'tpl-kanban-sprint',
+        name: 'Plantilla Tablero Sprint',
+        category: 'Productividad',
+        icon: '📋',
+        isTemplate: true,
+        description: 'Plantilla lista para gestionar tareas rápidas del día con estado pendiente/hecho y contador.',
+        code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{background:#0b1120;color:#f8fafc;font-family:sans-serif;padding:24px;margin:0;}.box{max-width:480px;margin:0 auto;background:#1e293b;padding:20px;border-radius:14px;border:1px solid rgba(255,255,255,0.1);}.row{display:flex;gap:8px;margin-bottom:16px;}input{flex:1;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;}button{padding:10px 16px;border:none;border-radius:8px;background:#8b5cf6;color:#fff;font-weight:bold;cursor:pointer;}.item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#0f172a;border-radius:8px;margin-bottom:8px;cursor:pointer;}.done{text-decoration:line-through;opacity:0.55;}</style></head><body><div class="box"><h2 style="margin-bottom:4px;">Sprint Focus List</h2><p id="cnt" style="font-size:0.82rem;color:#94a3b8;margin-bottom:14px;">0 / 0 completadas</p><div class="row"><input id="inp" placeholder="Nueva tarea de sprint..."><button onclick="add()">Añadir</button></div><div id="list"></div></div><script>let items=[{t:'Revisar pull requests',d:true},{t:'Preparar demo semanal',d:false}];function render(){const l=document.getElementById('list');l.innerHTML='';let done=0;items.forEach((it,i)=>{if(it.d)done++;const div=document.createElement('div');div.className='item '+(it.d?'done':'');div.innerHTML='<span>'+it.t+'</span><span>'+(it.d?'✅':'⬜')+'</span>';div.onclick=()=>{items[i].d=!items[i].d;render();};l.appendChild(div);});document.getElementById('cnt').innerText=done+' / '+items.length+' completadas';}function add(){const el=document.getElementById('inp');if(!el.value.trim())return;items.push({t:el.value.trim(),d:false});el.value='';render();}render();<\/script></body></html>`
+      },
+      {
+        id: 'tpl-palette-studio',
+        name: 'Plantilla Paleta UI',
+        category: 'Diseño',
+        icon: '🎨',
+        isTemplate: true,
+        description: 'Generador de paletas cromáticas armónicas con vista previa de tarjetas y copia rápida de HEX.',
+        code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{background:#090d16;color:#f8fafc;font-family:sans-serif;padding:24px;margin:0;text-align:center;}.wrap{max-width:560px;margin:0 auto;}.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0;}.swatch{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);cursor:pointer;background:#1e293b;}.color{height:90px;}.hex{padding:10px;font-family:monospace;font-size:0.85rem;}button{padding:11px 22px;border:none;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;font-weight:bold;cursor:pointer;}#msg{margin-top:12px;font-size:0.82rem;color:#34d399;min-height:20px;}</style></head><body><div class="wrap"><h2>Paleta Cromática UI</h2><p style="font-size:0.85rem;color:#94a3b8;">Haz clic en un color para ver o copiar su código HEX</p><div class="swatches" id="sw"></div><button onclick="gen()">Generar Paleta</button><div id="msg"></div></div><script>function rndHex(){return '#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0').toUpperCase();}function gen(){const sw=document.getElementById('sw');sw.innerHTML='';for(let i=0;i<4;i++){const c=rndHex();const d=document.createElement('div');d.className='swatch';d.innerHTML='<div class="color" style="background:'+c+'"></div><div class="hex">'+c+'</div>';d.onclick=()=>{navigator.clipboard?.writeText(c);document.getElementById('msg').innerText='Seleccionado: '+c;};sw.appendChild(d);}}gen();<\/script></body></html>`
+      },
+      {
+        id: 'tpl-unit-converter',
+        name: 'Plantilla Conversor PX/REM',
+        category: 'Utilidades',
+        icon: '📐',
+        isTemplate: true,
+        description: 'Conversor instantáneo entre píxeles y unidades REM con base tipográfica ajustable.',
+        code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{background:#0f172a;color:#f8fafc;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;}.card{background:#1e293b;padding:24px;border-radius:16px;width:320px;border:1px solid rgba(255,255,255,0.1);}.field{margin-bottom:14px;}label{display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:6px;}input{width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:1rem;box-sizing:border-box;}.res{background:#090d16;padding:14px;border-radius:10px;text-align:center;font-family:monospace;font-size:1.2rem;color:#22d3ee;}</style></head><body><div class="card"><h3 style="margin-bottom:16px;">Conversor PX ↔ REM</h3><div class="field"><label>Base root (px)</label><input type="number" id="base" value="16" oninput="calc()"></div><div class="field"><label>Valor en PX</label><input type="number" id="px" value="24" oninput="calc()"></div><div class="res" id="out">1.500rem</div></div><script>function calc(){const b=parseFloat(document.getElementById('base').value)||16;const p=parseFloat(document.getElementById('px').value)||0;document.getElementById('out').innerText=(p/b).toFixed(3)+'rem';}calc();<\/script></body></html>`
+      },
+      {
+        id: 'tpl-memory-game',
+        name: 'Plantilla Juego Memoria',
+        category: 'Juegos',
+        icon: '🃏',
+        isTemplate: true,
+        description: 'Mini juego de parejas con emojis, contador de movimientos y reinicio rápido.',
+        code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{background:#080d1a;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;}.grid{display:grid;grid-template-columns:repeat(4,72px);gap:10px;margin:16px 0;}.tile{width:72px;height:72px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:#1e293b;color:#fff;font-size:1.7rem;cursor:pointer;}.tile.open,.tile.matched{background:#312e81;border-color:#8b5cf6;}button.rst{padding:9px 18px;border:none;border-radius:8px;background:#10b981;color:#fff;font-weight:bold;cursor:pointer;}</style></head><body><h3>Memory Cards</h3><p id="moves" style="font-size:0.85rem;color:#94a3b8;">Movimientos: 0</p><div class="grid" id="g"></div><button class="rst" onclick="init()">Reiniciar</button><script>const syms=['🚀','⚡','🎯','💎'];let deck=[],openIdx=[],matched=[],moves=0,lock=false;function init(){deck=[...syms,...syms].sort(()=>Math.random()-0.5);openIdx=[];matched=[];moves=0;lock=false;document.getElementById('moves').innerText='Movimientos: 0';draw();}function draw(){const g=document.getElementById('g');g.innerHTML='';deck.forEach((s,i)=>{const b=document.createElement('button');b.className='tile'+(openIdx.includes(i)?' open':'')+(matched.includes(i)?' matched':'');b.innerText=(openIdx.includes(i)||matched.includes(i))?s:'?';b.onclick=()=>pick(i);g.appendChild(b);});}function pick(i){if(lock||openIdx.includes(i)||matched.includes(i))return;openIdx.push(i);draw();if(openIdx.length===2){moves++;document.getElementById('moves').innerText='Movimientos: '+moves;const[a,b]=openIdx;if(deck[a]===deck[b]){matched.push(a,b);openIdx=[];draw();}else{lock=true;setTimeout(()=>{openIdx=[];lock=false;draw();},650);}}}init();<\/script></body></html>`
+      }
+    ];
+
+    let storeApps = [...DEFAULT_APPS];
+    let installedAppIds = ['app-calc', 'app-pomodoro'];
+    let activeMicroCategory = 'ALL';
+    let activeIdeAppId = null;
+
+    let tasksList = [
+      {
+        id: 101,
+        title: 'Diseñar arquitectura del backend en Node.js',
+        priority: 'Alta',
+        estimatedTime: '3h',
+        status: 'todo',
+        subtasks: [
+          { id: 1, text: 'Definir endpoints REST principales', done: true },
+          { id: 2, text: 'Estructurar middleware de autenticación JWT', done: false },
+          { id: 3, text: 'Crear diagramas de esquemas SQL', done: false }
+        ],
+        aiAdvice: ''
+      },
+      {
+        id: 102,
+        title: 'Crear componentes UI del Dashboard',
+        priority: 'Media',
+        estimatedTime: '2h',
+        status: 'doing',
+        subtasks: [
+          { id: 1, text: 'Diseñar badges de estado', done: true },
+          { id: 2, text: 'Configurar animaciones de entrada', done: true }
+        ],
+        aiAdvice: ''
+      }
+    ];
+
+    let currentTaskDetailId = null;
+    let taskCreationMode = 'ai';
+
+    // API Key Management & Gemini Integration
+    function getApiKey() {
+      return localStorage.getItem('nexus_gemini_key') || '';
+    }
+
+    function checkApiKey() {
+      const key = getApiKey();
+      const badge = document.getElementById('apiKeyBadge');
+      if (key) {
+        badge.textContent = 'Key Activa';
+        badge.className = 'badge badge-success';
+      } else {
+        badge.textContent = 'Sin Key';
+        badge.className = 'badge badge-warning';
+      }
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('inputApiKey').value = getApiKey();
+      document.getElementById('modalApiKey').classList.add('open');
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('modalApiKey').classList.remove('open');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('inputApiKey').value.trim();
+      if (val) {
+        localStorage.setItem('nexus_gemini_key', val);
+        showToast('Gemini API Key guardada correctamente');
+      } else {
+        localStorage.removeItem('nexus_gemini_key');
+        showToast('API Key eliminada');
+      }
+      checkApiKey();
+      closeApiKeyModal();
+    }
+
+    async function callGemini(promptText, systemInstruction = '', useGrounding = false) {
+      const key = getApiKey();
+      if (!key) {
+        openApiKeyModal();
+        throw new Error('Por favor configura tu Gemini API Key para continuar.');
+      }
+
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }]
+      };
+
+      if (systemInstruction) {
+        payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+      }
+
+      if (useGrounding) {
+        payload.tools = [{ googleSearch: {} }];
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${key}`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson?.error?.message || `Error HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const candidate = data?.candidates?.[0];
+      const text = candidate?.content?.parts?.map(p => p.text).join('\n') || '';
+      return text;
+    }
+
+    // Navigation & Layout Logic
+    function toggleSidebar() {
+      document.body.classList.toggle('sidebar-collapsed');
+      const isCollapsed = document.body.classList.contains('sidebar-collapsed');
+      localStorage.setItem('nexus_sidebar_collapsed', isCollapsed ? 'true' : 'false');
+      
+      const icon = document.getElementById('sidebarToggleIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', isCollapsed ? 'chevron-right' : 'chevron-left');
+        lucide.createIcons();
+      }
+    }
+
+    function initSidebarState() {
+      if (localStorage.getItem('nexus_sidebar_collapsed') === 'true') {
+        document.body.classList.add('sidebar-collapsed');
+      }
+    }
+
+    function switchModule(modId) {
+      document.querySelectorAll('.module-view').forEach(m => m.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      const activeMod = document.getElementById(`mod-${modId}`);
+      const activeNav = document.getElementById(`navBtn-${modId}`);
+
+      if (activeMod) activeMod.classList.add('active');
+      if (activeNav) activeNav.classList.add('active');
+
+      document.getElementById('topbarTitle').textContent = MODULE_TITLES[modId] || 'Nexus Studio';
+      
+      if (modId === 'tasks') {
+        renderKanban();
+      } else if (modId === 'microapps') {
+        renderStoreApps();
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    function copyOutput(elemId) {
+      const elem = document.getElementById(elemId);
+      if (!elem) return;
+      const text = elem.innerText || elem.value;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Texto copiado al portapapeles');
+      }).catch(() => {
+        showToast('Error al copiar el texto');
+      });
+    }
+
+    // Code & Prompt Studio Logic
+    function switchCodeTab(tab) {
+      document.getElementById('tabCodeSynth').classList.remove('active');
+      document.getElementById('tabCodePrompt').classList.remove('active');
+      document.getElementById('tabCodeSnippets').classList.remove('active');
+
+      document.getElementById('codePaneSynth').style.display = 'none';
+      document.getElementById('codePanePrompt').style.display = 'none';
+      document.getElementById('codePaneSnippets').style.display = 'none';
+
+      if (tab === 'synth') {
+        document.getElementById('tabCodeSynth').classList.add('active');
+        document.getElementById('codePaneSynth').style.display = 'block';
+      } else if (tab === 'prompt') {
+        document.getElementById('tabCodePrompt').classList.add('active');
+        document.getElementById('codePanePrompt').style.display = 'block';
+      } else if (tab === 'snippets') {
+        document.getElementById('tabCodeSnippets').classList.add('active');
+        document.getElementById('codePaneSnippets').style.display = 'block';
+      }
+    }
+
+    async function generateAICode() {
+      const lang = document.getElementById('codeLang').value;
+      const task = document.getElementById('codeTask').value;
+      const prompt = document.getElementById('codePrompt').value.trim();
+      const out = document.getElementById('codeOutput');
+
+      if (!prompt) {
+        showToast('Ingresa la descripción del código requerida.');
+        return;
+      }
+
+      out.textContent = '// Sintetizando código con Gemini 2.5 Flash...\n// Por favor espera...';
+
+      try {
+        const sys = `Eres un Desarrollador Principal y Arquitecto de Software Experto. Genera código limpio, bien documentado y listo para producción en ${lang}.`;
+        const reqPrompt = `Tarea: ${task}\nLenguaje: ${lang}\nRequerimiento: ${prompt}\n\nDevuelve únicamente el bloque de código bien formateado.`;
+        const result = await callGemini(reqPrompt, sys);
+        out.textContent = result;
+        showToast('Código sintetizado con éxito');
+      } catch (e) {
+        out.textContent = `// Error: ${e.message}`;
+      }
+    }
+
+    async function explainAICode() {
+      const code = document.getElementById('codeOutput').textContent;
+      if (!code || code.startsWith('// Error') || code.startsWith('El código')) {
+        showToast('Primero genera código para poder explicarlo.');
+        return;
+      }
+
+      const box = document.getElementById('codeExplanationBox');
+      const textElem = document.getElementById('codeExplanationText');
+      box.style.display = 'block';
+      textElem.textContent = 'Analizando código y generando desglose explicativo...';
+
+      try {
+        const prompt = `Explica brevemente y paso a paso el siguiente código fuente, destacando su lógica principal y algoritmos usados:\n\n${code}`;
+        const explanation = await callGemini(prompt, 'Eres un profesor de desarrollo de software claro y didáctico.');
+        textElem.textContent = explanation;
+      } catch (e) {
+        textElem.textContent = `Error al explicar: ${e.message}`;
+      }
+    }
+
+    function runCodeInSandbox() {
+      const code = document.getElementById('codeOutput').textContent;
+      if (!code || code.startsWith('// Error') || code.startsWith('El código')) {
+        showToast('No hay código para ejecutar.');
+        return;
+      }
+
+      document.getElementById('runnerIcon').textContent = '⚡';
+      document.getElementById('runnerTitle').textContent = 'Sandbox de Pruebas Rápidas';
+      const modal = document.getElementById('modalRunner');
+      const frame = document.getElementById('runnerFrame');
+
+      modal.classList.add('open');
+      const doc = frame.contentWindow.document;
+      doc.open();
+      
+      if (code.includes('<html') || code.includes('<div') || code.includes('<script')) {
+        doc.write(code);
+      } else {
+        doc.write(`<!DOCTYPE html><html><head><style>body{background:#0d1527;color:#00ffcc;font-family:monospace;padding:20px;}</style></head><body><h3>Consola Sandbox JavaScript</h3><pre id="out"></pre><script>const log=console.log;console.log=(...a)=>{log(...a);document.getElementById('out').innerText+=a.join(' ')+'\\n';};try{ ${code} }catch(e){console.log('Error de ejecución: '+e.message);}<\/script></body></html>`);
+      }
+      doc.close();
+    }
+
+    function downloadCodeFile() {
+      const code = document.getElementById('codeOutput').textContent;
+      if (!code) return;
+      const blob = new Blob([code], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'nexus_generated_code.txt';
+      a.click();
+      showToast('Archivo de código descargado');
+    }
+
+    function updatePromptTemplateHint() {
+      const framework = document.getElementById('promptFramework').value;
+      const objArea = document.getElementById('promptObjective');
+      if (framework.startsWith('CO-STAR')) {
+        objArea.placeholder = 'Contexto: Somos una startup B2B...\nObjetivo: Crear un email de prospección...\nEstilo: Directo...\nTono: Profesional...\nAudiencia: Directores de IT...';
+      } else {
+        objArea.placeholder = 'Ingresa los detalles clave para estructurar el prompt perfecto...';
+      }
+    }
+
+    async function generateAIPrompt() {
+      const framework = document.getElementById('promptFramework').value;
+      const targetModel = document.getElementById('promptTargetModel').value;
+      const objective = document.getElementById('promptObjective').value.trim();
+      const out = document.getElementById('promptStudioOutput');
+
+      if (!objective) {
+        showToast('Describe el objetivo de tu prompt.');
+        return;
+      }
+
+      out.textContent = '// Diseñando prompt optimizado...';
+
+      try {
+        const sys = `Eres un Prompt Engineer Senior experto en crear prompts de alto rendimiento para ${targetModel} utilizando la metodología ${framework}.`;
+        const prompt = `Diseña un prompt highly efectivo utilizando el framework ${framework} para el siguiente requerimiento:\n"${objective}"\n\nOptimizado específicamente para: ${targetModel}.`;
+        const res = await callGemini(prompt, sys);
+        out.textContent = res;
+        showToast('Prompt estructurado generado');
+      } catch (e) {
+        out.textContent = `// Error: ${e.message}`;
+      }
+    }
+
+    const SNIPPETS_PRESETS = {
+      'api_fetch': `// Fetch API con Exponential Backoff y Timeouts\nasync function fetchWithRetry(url, options = {}, retries = 3, backoff = 500) {\n  try {\n    const controller = new AbortController();\n    const timeoutId = setTimeout(() => controller.abort(), 8000);\n    const res = await fetch(url, { ...options, signal: controller.signal });\n    clearTimeout(timeoutId);\n    if (!res.ok) throw new Error(\`HTTP \${res.status}\`);\n    return await res.json();\n  } catch (err) {\n    if (retries <= 0) throw err;\n    await new Promise(r => setTimeout(r, backoff));\n    return fetchWithRetry(url, options, retries - 1, backoff * 2);\n  }\n}`,
+      'sql_schema': `-- Schema Relacional PostgreSQL para E-Commerce\nCREATE TABLE users (\n    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n    email VARCHAR(255) UNIQUE NOT NULL,\n    full_name VARCHAR(100) NOT NULL,\n    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()\n);\n\nCREATE TABLE products (\n    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n    title VARCHAR(200) NOT NULL,\n    price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),\n    stock INT NOT NULL DEFAULT 0\n);`,
+      'react_hook': `// Custom Hook useLocalStorage en React con TypeScript\nimport { useState, useEffect } from 'react';\n\nexport function useLocalStorage<T>(key: string, initialValue: T) {\n  const [storedValue, setStoredValue] = useState<T>(() => {\n    try {\n      const item = window.localStorage.getItem(key);\n      return item ? JSON.parse(item) : initialValue;\n    } catch (error) {\n      return initialValue;\n    }\n  });\n\n  useEffect(() => {\n    window.localStorage.setItem(key, JSON.stringify(storedValue));\n  }, [key, storedValue]);\n\n  return [storedValue, setStoredValue] as const;\n}`,
+      'python_scraper': `# Scraper Asíncrono con aiohttp y BeautifulSoup\nimport asyncio\nimport aiohttp\nfrom bs4 import BeautifulSoup\n\nasync def fetch_page(session, url):\n    async with session.get(url) as response:\n        return await response.text()\n\nasync def main(urls):\n    async with aiohttp.ClientSession() as session:\n        tasks = [fetch_page(session, url) for url in urls]\n        pages = await asyncio.gather(*tasks)\n        for page in pages:\n            soup = BeautifulSoup(page, 'html.parser')\n            print("Título:", soup.title.string if soup.title else "N/A")\n\n# asyncio.run(main(['https://news.ycombinator.com']))`,
+      'docker_compose': `# Docker Compose Full-Stack Node.js & PostgreSQL\nversion: '3.8'\nservices:\n  app:\n    build: .\n    ports:\n      - "3000:3000"\n    environment:\n      - DATABASE_URL=postgres://user:pass@db:5432/myapp\n    depends_on:\n      - db\n  db:\n    image: postgres:15-alpine\n    environment:\n      POSTGRES_USER: user\n      POSTGRES_PASSWORD: pass\n      POSTGRES_DB: myapp\n    volumes:\n      - pgdata:/var/lib/postgresql/data\nvolumes:\n  pgdata:`,
+      'prompt_costar': `# PROMPT CO-STAR: AUDITORÍA DE CÓDIGO FUENTE\nCONTEXT: Eres un auditor de ciberseguridad y desarrollador senior especializado en aplicaciones web.\nOBJECTIVE: Auditar el código adjunto buscando vulnerabilidades OWASP Top 10 y fugas de memoria.\nSTYLE: Informe técnico estructurado con ejemplos de corrección en código.\nTONE: Riguroso, analítico y preventivo.\nAUDIENCE: Equipo de ingeniería de software.`
+    };
+
+    function loadSnippet(key) {
+      const code = SNIPPETS_PRESETS[key];
+      if (code) {
+        if (key === 'prompt_costar') {
+          switchCodeTab('prompt');
+          document.getElementById('promptObjective').value = code;
+        } else {
+          switchCodeTab('synth');
+          document.getElementById('codeOutput').textContent = code;
+        }
+        showToast('Preset cargado correctamente');
+      }
+    }
+
+    // Task / Kanban Management Logic
+    function setTaskCreationMode(mode) {
+      taskCreationMode = mode;
+      const btnAI = document.getElementById('btnModeAICreate');
+      const btnManual = document.getElementById('btnModeManualCreate');
+      const formAI = document.getElementById('formTaskAI');
+      const formManual = document.getElementById('formTaskManual');
+
+      if (mode === 'ai') {
+        btnAI.className = 'btn btn-primary btn-sm';
+        btnManual.className = 'btn btn-secondary btn-sm';
+        formAI.style.display = 'block';
+        formManual.style.display = 'none';
+      } else {
+        btnAI.className = 'btn btn-secondary btn-sm';
+        btnManual.className = 'btn btn-primary btn-sm';
+        formAI.style.display = 'none';
+        formManual.style.display = 'block';
+      }
+    }
+
+    function addManualTask() {
+      const title = document.getElementById('manualTaskTitle').value.trim();
+      const priority = document.getElementById('manualTaskPriority').value;
+      const time = document.getElementById('manualTaskTime').value.trim() || '1h';
+
+      if (!title) {
+        showToast('Por favor escribe un título para la tarea.');
+        return;
+      }
+
+      const newTask = {
+        id: Date.now(),
+        title: title,
+        priority: priority,
+        estimatedTime: time,
+        status: 'todo',
+        subtasks: [],
+        aiAdvice: ''
+      };
+
+      tasksList.push(newTask);
+      document.getElementById('manualTaskTitle').value = '';
+      document.getElementById('manualTaskTime').value = '';
+
+      renderKanban();
+      showToast('Tarea creada manualmente');
+    }
+
+    async function generateAITasks() {
+      const project = document.getElementById('taskProjectInput').value.trim();
+      if (!project) {
+        showToast('Ingresa el nombre u objetivo del proyecto.');
+        return;
+      }
+
+      showToast('Generando desglose inteligente...');
+
+      try {
+        const prompt = `Desglosa el siguiente proyecto en 5 tareas ejecutables: "${project}". 
+Devuelve ÚNICAMENTE un JSON array con objetos de la siguiente estructura exacta:
+[
+  {
+    "title": "Título descriptivo corto",
+    "priority": "Alta" | "Media" | "Baja",
+    "estimatedTime": "ej. 2h, 45m, 1 día",
+    "subtasks": ["Subtarea 1", "Subtarea 2", "Subtarea 3"]
+  }
+]
+No añadas formato Markdown extra fuera del array JSON.`;
+
+        const res = await callGemini(prompt, 'Eres un Lead Technical Product Manager experto en desglosar software.');
+        let parsed = [];
+        try {
+          const cleanJson = res.replace(/```json/g, '').replace(/```/g, '').trim();
+          parsed = JSON.parse(cleanJson);
+        } catch(e) {
+          const lines = res.split('\n').map(l => l.replace(/^[0-9*.-]+\s*/, '').trim()).filter(l => l.length > 2);
+          parsed = lines.map(t => ({
+            title: t,
+            priority: 'Media',
+            estimatedTime: '2h',
+            subtasks: ['Revisar requerimientos', 'Ejecutar implementación', 'Probar funcionamiento']
+          }));
+        }
+
+        const newTasks = parsed.map((item, idx) => ({
+          id: Date.now() + idx,
+          title: item.title || 'Nueva Tarea IA',
+          priority: ['Alta', 'Media', 'Baja'].includes(item.priority) ? item.priority : 'Media',
+          estimatedTime: item.estimatedTime || '1h',
+          status: 'todo',
+          subtasks: Array.isArray(item.subtasks) ? item.subtasks.map((st, i) => ({ id: i + 1, text: st, done: false })) : [],
+          aiAdvice: ''
+        }));
+
+        tasksList.push(...newTasks);
+        renderKanban();
+        showToast(`Se agregaron ${newTasks.length} tareas al Kanban`);
+      } catch (e) {
+        showToast(`Error al generar: ${e.message}`);
+      }
+    }
+
+    function renderKanban() {
+      const searchKeyword = (document.getElementById('taskSearchInput')?.value || '').toLowerCase();
+      const priorityFilter = document.getElementById('taskPriorityFilter')?.value || 'ALL';
+
+      const colTodo = document.getElementById('colTodo');
+      const colDoing = document.getElementById('colDoing');
+      const colDone = document.getElementById('colDone');
+
+      if (!colTodo || !colDoing || !colDone) return;
+
+      colTodo.innerHTML = '';
+      colDoing.innerHTML = '';
+      colDone.innerHTML = '';
+
+      let cTodo = 0, cDoing = 0, cDone = 0;
+
+      const filteredTasks = tasksList.filter(t => {
+        const matchesSearch = t.title.toLowerCase().includes(searchKeyword) || 
+                              (t.subtasks && t.subtasks.some(st => st.text.toLowerCase().includes(searchKeyword)));
+        const matchesPriority = (priorityFilter === 'ALL') || (t.priority === priorityFilter);
+        return matchesSearch && matchesPriority;
+      });
+
+      filteredTasks.forEach(t => {
+        const doneSubtasks = t.subtasks ? t.subtasks.filter(st => st.done).length : 0;
+        const totalSubtasks = t.subtasks ? t.subtasks.length : 0;
+        const subPct = totalSubtasks > 0 ? Math.round((doneSubtasks / totalSubtasks) * 100) : 0;
+        const prioClass = t.priority === 'Alta' ? 'priority-alta' : (t.priority === 'Baja' ? 'priority-baja' : 'priority-media');
+
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        card.style.cursor = 'pointer';
+        card.onclick = (e) => {
+          if (!e.target.closest('button')) {
+            openTaskDetailModal(t.id);
+          }
+        };
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="priority-badge ${prioClass}">${t.priority || 'Media'}</span>
+            <span style="font-size:0.72rem; color:var(--text-dim); font-weight:600;">⏱️ ${t.estimatedTime || '1h'}</span>
+          </div>
+          <div style="font-weight:700; font-size:0.88rem; color:#f8fafc; margin-top:2px;">${t.title}</div>
+          ${totalSubtasks > 0 ? `
+            <div style="margin-top:6px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-bottom:3px;">
+                <span>Subtareas (${doneSubtasks}/${totalSubtasks})</span>
+                <span>${subPct}%</span>
+              </div>
+              <div class="progress-bar-bg" style="height:5px;">
+                <div class="progress-bar-fill" style="width:${subPct}%;"></div>
+              </div>
+            </div>
+          ` : ''}
+          <div style="display:flex; justify-content:space-between; margin-top:10px; align-items:center; border-top:1px solid rgba(255,255,255,0.06); padding-top:8px;">
+            <div style="display:flex; gap:4px;">
+              ${t.status !== 'todo' ? `<button class="btn btn-secondary btn-sm" style="padding:2px 6px; font-size:0.7rem;" onclick="changeTaskStatus(${t.id}, 'todo')">⬅️</button>` : ''}
+              ${t.status !== 'doing' ? `<button class="btn btn-secondary btn-sm" style="padding:2px 6px; font-size:0.7rem;" onclick="changeTaskStatus(${t.id}, 'doing')">⚡</button>` : ''}
+              ${t.status !== 'done' ? `<button class="btn btn-emerald btn-sm" style="padding:2px 6px; font-size:0.7rem;" onclick="changeTaskStatus(${t.id}, 'done')">✅</button>` : ''}
+            </div>
+            <button class="btn btn-secondary btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="openTaskDetailModal(${t.id})">Detalles ➔</button>
+          </div>
+        `;
+
+        if (t.status === 'todo') { colTodo.appendChild(card); cTodo++; }
+        else if (t.status === 'doing') { colDoing.appendChild(card); cDoing++; }
+        else { colDone.appendChild(card); cDone++; }
+      });
+
+      document.getElementById('countTodo').textContent = cTodo;
+      document.getElementById('countDoing').textContent = cDoing;
+      document.getElementById('countDone').textContent = cDone;
+
+      updateTaskMetrics();
+      lucide.createIcons();
+    }
+
+    function changeTaskStatus(id, newStatus) {
+      const task = tasksList.find(t => t.id === id);
+      if (task) {
+        task.status = newStatus;
+        renderKanban();
+      }
+    }
+
+    function updateTaskMetrics() {
+      const total = tasksList.length;
+      const completed = tasksList.filter(t => t.status === 'done').length;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('statTotalTasks').textContent = total;
+      document.getElementById('statCompletedPct').textContent = `${pct}%`;
+      document.getElementById('projectProgressBar').style.width = `${pct}%`;
+      document.getElementById('statBarText').textContent = `${completed} de ${total} tareas completadas`;
+      document.getElementById('statProductivityScore').textContent = `${pct}/100`;
+    }
+
+    function openTaskDetailModal(id) {
+      currentTaskDetailId = id;
+      const task = tasksList.find(t => t.id === id);
+      if (!task) return;
+
+      const modal = document.getElementById('modalTaskDetail');
+      document.getElementById('modalTaskTitle').textContent = task.title;
+      document.getElementById('modalTaskTime').textContent = task.estimatedTime || '1h';
+      document.getElementById('modalTaskStatus').textContent = task.status === 'todo' ? '📌 Pendiente' : (task.status === 'doing' ? '⚡ En Proceso' : '✅ Completado');
+      
+      const badge = document.getElementById('modalTaskPriorityBadge');
+      badge.textContent = task.priority || 'Media';
+      badge.className = `priority-badge ${task.priority === 'Alta' ? 'priority-alta' : (task.priority === 'Baja' ? 'priority-baja' : 'priority-media')}`;
+
+      document.getElementById('modalAIAssistBox').textContent = task.aiAdvice || 'Haz clic en "Consultar IA" para obtener recomendaciones de ejecución paso a paso.';
+
+      renderModalSubtasks(task);
+      modal.classList.add('open');
+    }
+
+    function renderModalSubtasks(task) {
+      const list = document.getElementById('modalSubtasksList');
+      if (!task.subtasks) task.subtasks = [];
+      const doneCount = task.subtasks.filter(st => st.done).length;
+      document.getElementById('modalTaskSubtasksRatio').textContent = `${doneCount}/${task.subtasks.length}`;
+
+      if (task.subtasks.length === 0) {
+        list.innerHTML = `<p style="font-size:0.8rem; color:var(--text-dim);">No hay subtareas registradas.</p>`;
+        return;
+      }
+
+      list.innerHTML = task.subtasks.map((st) => `
+        <div class="subtask-item ${st.done ? 'done' : ''}">
+          <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleSubtaskDone(${task.id}, ${st.id})" style="width:16px; height:16px; cursor:pointer;">
+          <span style="flex:1;">${st.text}</span>
+          <button style="background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:0.8rem;" onclick="deleteSubtask(${task.id}, ${st.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleSubtaskDone(taskId, subtaskId) {
+      const task = tasksList.find(t => t.id === taskId);
+      if (!task) return;
+      const sub = task.subtasks.find(s => s.id === subtaskId);
+      if (sub) {
+        sub.done = !sub.done;
+        renderModalSubtasks(task);
+        renderKanban();
+      }
+    }
+
+    function deleteSubtask(taskId, subtaskId) {
+      const task = tasksList.find(t => t.id === taskId);
+      if (!task) return;
+      task.subtasks = task.subtasks.filter(s => s.id !== subtaskId);
+      renderModalSubtasks(task);
+      renderKanban();
+    }
+
+    function addManualSubtaskFromModal() {
+      if (!currentTaskDetailId) return;
+      document.getElementById('newSubtaskTextInput').value = '';
+      document.getElementById('modalSubtaskInput').classList.add('open');
+    }
+
+    function closeSubtaskModal() {
+      document.getElementById('modalSubtaskInput').classList.remove('open');
+    }
+
+    function confirmSubtaskFromModal() {
+      if (!currentTaskDetailId) return;
+      const task = tasksList.find(t => t.id === currentTaskDetailId);
+      const val = document.getElementById('newSubtaskTextInput').value.trim();
+      if (task && val) {
+        if (!task.subtasks) task.subtasks = [];
+        task.subtasks.push({ id: Date.now(), text: val, done: false });
+        renderModalSubtasks(task);
+        renderKanban();
+        showToast('Subtarea añadida');
+      }
+      closeSubtaskModal();
+    }
+
+    function closeTaskDetailModal() {
+      document.getElementById('modalTaskDetail').classList.remove('open');
+      currentTaskDetailId = null;
+    }
+
+    function deleteCurrentTaskFromModal() {
+      if (!currentTaskDetailId) return;
+      tasksList = tasksList.filter(t => t.id !== currentTaskDetailId);
+      closeTaskDetailModal();
+      renderKanban();
+      showToast('Tarea eliminada');
+    }
+
+    async function generateTaskAIAssist() {
+      if (!currentTaskDetailId) return;
+      const task = tasksList.find(t => t.id === currentTaskDetailId);
+      if (!task) return;
+
+      const box = document.getElementById('modalAIAssistBox');
+      box.textContent = 'Consultando a Gemini para obtener recomendaciones...';
+
+      try {
+        const prompt = `Ofrece un plan de acción conciso (3 a 5 puntos clave) y mejores prácticas técnicas para llevar a cabo la siguiente tarea de software:\n"${task.title}"`;
+        const res = await callGemini(prompt, 'Eres un Senior Engineering Manager ofreciendo mentoría técnica clara y directa.');
+        task.aiAdvice = res;
+        box.textContent = res;
+        showToast('Asistencia técnica generada');
+      } catch (e) {
+        box.textContent = `Error al consultar IA: ${e.message}`;
+      }
+    }
+
+    async function enrichCurrentTaskWithAI() {
+      if (!currentTaskDetailId) return;
+      const task = tasksList.find(t => t.id === currentTaskDetailId);
+      if (!task) return;
+
+      showToast('Enriqueciendo subtareas con IA...');
+
+      try {
+        const prompt = `Para la tarea "${task.title}", genera entre 3 y 5 subtareas técnicas concretas en formato de lista JSON:\n["Subtarea 1", "Subtarea 2", "Subtarea 3"]\nDevuelve únicamente el array JSON sin markdown.`;
+        const res = await callGemini(prompt);
+        const cleanJson = res.replace(/```json/g, '').replace(/```/g, '').trim();
+        const items = JSON.parse(cleanJson);
+
+        if (Array.isArray(items)) {
+          task.subtasks = items.map((st, idx) => ({ id: Date.now() + idx, text: st, done: false }));
+          renderModalSubtasks(task);
+          renderKanban();
+          showToast('Subtareas re-generadas por IA');
+        }
+      } catch (e) {
+        showToast(`Error al enriquecer: ${e.message}`);
+      }
+    }
+
+    // Content Generation Module
+    async function generateAIContent() {
+      const type = document.getElementById('cntType').value;
+      const topic = document.getElementById('cntTopic').value.trim();
+      const tone = document.getElementById('cntTone').value;
+      const grounding = document.getElementById('cntGrounding').checked;
+      const out = document.getElementById('cntOutput');
+
+      if (!topic) {
+        showToast('Por favor escribe el tema o descripción del contenido.');
+        return;
+      }
+
+      out.textContent = 'Redactando contenido con Gemini 2.5 Flash...\nPor favor espera...';
+
+      try {
+        const sys = `Eres un Copywriter Profesional y Especialista en Estrategia de Contenidos. Tu tarea es redactar textos excepcionales en tono ${tone}.`;
+        const prompt = `Tipo de Contenido: ${type}\nTema/Brief: ${topic}\nTono: ${tone}\n\nEscribe el contenido completo optimizado y estructurado.`;
+        const result = await callGemini(prompt, sys, grounding);
+        out.textContent = result;
+        showToast('Contenido redactado exitosamente');
+      } catch (e) {
+        out.textContent = `Error: ${e.message}`;
+      }
+    }
+
+    // MicroApps Studio Logic
+    function switchMicroTab(tab) {
+      document.getElementById('tabAppStore').classList.remove('active');
+      document.getElementById('tabAppInstalled').classList.remove('active');
+      document.getElementById('tabAppGen').classList.remove('active');
+      document.getElementById('tabAppIDE').classList.remove('active');
+
+      document.getElementById('microViewStore').style.display = 'none';
+      document.getElementById('microViewInstalled').style.display = 'none';
+      document.getElementById('microViewGen').style.display = 'none';
+      document.getElementById('microViewIDE').style.display = 'none';
+
+      if (tab === 'store') {
+        document.getElementById('tabAppStore').classList.add('active');
+        document.getElementById('microViewStore').style.display = 'block';
+        renderStoreApps();
+      } else if (tab === 'installed') {
+        document.getElementById('tabAppInstalled').classList.add('active');
+        document.getElementById('microViewInstalled').style.display = 'block';
+        renderInstalledApps();
+      } else if (tab === 'generator') {
+        document.getElementById('tabAppGen').classList.add('active');
+        document.getElementById('microViewGen').style.display = 'block';
+      } else if (tab === 'ide') {
+        document.getElementById('tabAppIDE').classList.add('active');
+        document.getElementById('microViewIDE').style.display = 'block';
+      }
+    }
+
+    function filterMicroCategory(cat) {
+      activeMicroCategory = cat;
+      document.querySelectorAll('#microCategoryFilters .filter-pill').forEach(pill => {
+        pill.classList.toggle('active', pill.dataset.cat === cat);
+      });
+      renderStoreApps();
+    }
+
+    function renderStoreApps() {
+      const grid = document.getElementById('storeAppsGrid');
+      if (!grid) return;
+
+      const filtered = activeMicroCategory === 'ALL'
+        ? storeApps
+        : storeApps.filter(a => a.category === activeMicroCategory);
+
+      const countBadge = document.getElementById('catalogCountBadge');
+      if (countBadge) {
+        countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'Plantilla' : 'Plantillas'}`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="glass-panel" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">No hay plantillas en esta categoría.</div>`;
+      } else {
+        grid.innerHTML = filtered.map(app => {
+          const isInstalled = installedAppIds.includes(app.id);
+          return `
+            <div class="hub-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div style="font-size:2rem;">${app.icon || '📱'}</div>
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  ${app.isTemplate ? `<span class="badge badge-cyan">Plantilla</span>` : ''}
+                  <span class="badge badge-purple">${app.category}</span>
+                </div>
+              </div>
+              <h4 style="font-weight:700; margin-top:6px;">${app.name}</h4>
+              <p style="font-size:0.8rem; color:var(--text-muted); flex:1;">${app.description}</p>
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                ${isInstalled ? 
+                  `<button class="btn btn-emerald btn-sm" style="flex:1;" onclick="runMicroApp('${app.id}')"><i data-lucide="play" style="width:14px;"></i> Abrir</button>` :
+                  `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="installMicroApp('${app.id}')"><i data-lucide="download" style="width:14px;"></i> Instalar</button>`
+                }
+                <button class="btn btn-secondary btn-sm" onclick="editInIDE('${app.id}')" title="Editar en Sandbox"><i data-lucide="code" style="width:14px;"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('badgeAppsCount').textContent = installedAppIds.length;
+      lucide.createIcons();
+    }
+
+    function renderInstalledApps() {
+      const grid = document.getElementById('installedAppsGrid');
+      if (!grid) return;
+      const myApps = storeApps.filter(a => installedAppIds.includes(a.id));
+
+      if (myApps.length === 0) {
+        grid.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1;">No tienes aplicaciones instaladas todavía.</p>`;
+        return;
+      }
+
+      grid.innerHTML = myApps.map(app => `
+        <div class="hub-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:2rem;">${app.icon || '⚡'}</div>
+            <span class="badge badge-cyan">Instalada</span>
+          </div>
+          <h4 style="font-weight:700; margin-top:6px;">${app.name}</h4>
+          <p style="font-size:0.8rem; color:var(--text-muted); flex:1;">${app.description}</p>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button class="btn btn-emerald btn-sm" style="flex:1;" onclick="runMicroApp('${app.id}')"><i data-lucide="play" style="width:14px;"></i> Ejecutar</button>
+            <button class="btn btn-secondary btn-sm" onclick="editInIDE('${app.id}')" title="Editar código"><i data-lucide="code" style="width:14px;"></i></button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function installMicroApp(id) {
+      if (!installedAppIds.includes(id)) {
+        installedAppIds.push(id);
+        showToast('Plantilla / MicroApp instalada con éxito');
+        renderStoreApps();
+      }
+    }
+
+    function runMicroApp(id) {
+      const app = storeApps.find(a => a.id === id);
+      if (!app) return;
+
+      document.getElementById('runnerIcon').textContent = app.icon || '📱';
+      document.getElementById('runnerTitle').textContent = app.name;
+      const modal = document.getElementById('modalRunner');
+      const frame = document.getElementById('runnerFrame');
+
+      modal.classList.add('open');
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(app.code);
+      doc.close();
+    }
+
+    function closeRunner() {
+      document.getElementById('modalRunner').classList.remove('open');
+      document.getElementById('runnerFrame').src = 'about:blank';
+    }
+
+    function editInIDE(id) {
+      const app = storeApps.find(a => a.id === id);
+      if (!app) return;
+
+      activeIdeAppId = app.id;
+      switchMicroTab('ide');
+      document.getElementById('ideFileName').textContent = `${app.name.toLowerCase().replace(/[^a-z0-9]+/gi, '_')}.html`;
+      document.getElementById('ideCodeText').value = app.code;
+      runIDECode();
+    }
+
+    function runIDECode() {
+      const code = document.getElementById('ideCodeText').value;
+      const frame = document.getElementById('idePreviewFrame');
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(code);
+      doc.close();
+    }
+
+    function saveIDEApp() {
+      const code = document.getElementById('ideCodeText').value;
+      if (activeIdeAppId) {
+        const target = storeApps.find(a => a.id === activeIdeAppId);
+        if (target) {
+          target.code = code;
+          if (!installedAppIds.includes(target.id)) {
+            installedAppIds.push(target.id);
+          }
+          renderStoreApps();
+          showToast(`Cambios guardados en "${target.name}"`);
+          return;
+        }
+      }
+      showToast('Cambios guardados en la sesión del Sandbox');
+    }
+
+    async function generateAIMicroApp() {
+      const name = document.getElementById('microGenName').value.trim();
+      const cat = document.getElementById('microGenCat').value;
+      const promptText = document.getElementById('microGenPrompt').value.trim();
+
+      if (!name || !promptText) {
+        showToast('Por favor completa el nombre y la descripción.');
+        return;
+      }
+
+      showToast('Generando MicroApp completa con Gemini...');
+
+      try {
+        const sys = `Eres un Desarrollador Web Frontend Senior. Tu objetivo es generar una aplicación SPA completa en un único documento HTML funcional con CSS incrustado (<style>) y JavaScript (<script>). Incluye diseño moderno y reactivo.`;
+        const reqPrompt = `Crea una micro-aplicación SPA titulada "${name}". Categoría: ${cat}.\nRequerimientos de Funcionalidad: ${promptText}.\nDevuelve ÚNICAMENTE el código HTML completo válido sin explicaciones adicionales.`;
+        
+        const code = await callGemini(reqPrompt, sys);
+        const cleanCode = code.replace(/```html/g, '').replace(/```/g, '').trim();
+
+        const newApp = {
+          id: `app-ai-${Date.now()}`,
+          name: name,
+          category: cat,
+          icon: '✨',
+          isTemplate: false,
+          description: promptText.slice(0, 80) + '...',
+          code: cleanCode
+        };
+
+        storeApps.push(newApp);
+        installedAppIds.push(newApp.id);
+        
+        switchMicroTab('installed');
+        showToast('¡MicroApp creada e instalada!');
+      } catch (e) {
+        showToast(`Error al generar App: ${e.message}`);
+      }
+    }
+
+    // AI Art Generator Module
+    async function generateAIArt() {
+      const prompt = document.getElementById('artPrompt').value.trim();
+      const style = document.getElementById('artStyle').value;
+      const ratio = document.getElementById('artRatio').value;
+
+      if (!prompt) {
+        showToast('Escribe un prompt visual para generar la imagen.');
+        return;
+      }
+
+      const placeholder = document.getElementById('artPlaceholder');
+      const loading = document.getElementById('artLoading');
+      const result = document.getElementById('artResult');
+      const imgDisplay = document.getElementById('artImgDisplay');
+      const downloadBtn = document.getElementById('artDownloadLink');
+
+      placeholder.style.display = 'none';
+      result.style.display = 'none';
+      loading.style.display = 'flex';
+
+      try {
+        const fullPrompt = `Genera un SVG artístico vectorial estilizado, con resolución HD, estética visual "${style}" y aspect ratio ${ratio}. El concepto es: ${prompt}. Devuelve ÚNICAMENTE el marcado <svg>...</svg> bien formateado.`;
+        const svgCode = await callGemini(fullPrompt, 'Eres un Artista Digital e Ingeniero SVG de vanguardia.');
+        
+        const cleanSvg = svgCode.replace(/```xml/g, '').replace(/```svg/g, '').replace(/```/g, '').trim();
+        const encodedSvg = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cleanSvg);
+
+        imgDisplay.src = encodedSvg;
+        downloadBtn.href = encodedSvg;
+        loading.style.display = 'none';
+        result.style.display = 'flex';
+        showToast('Arte visual sintetizado con éxito');
+      } catch (e) {
+        loading.style.display = 'none';
+        placeholder.style.display = 'flex';
+        showToast(`Error al generar imagen: ${e.message}`);
+      }
+    }
+
+    // Web Builder Module
+    async function generateAIWebBuilder() {
+      const type = document.getElementById('webType').value;
+      const style = document.getElementById('webStyle').value;
+      const promptText = document.getElementById('webPrompt').value.trim();
+      const out = document.getElementById('webOutput');
+
+      out.textContent = 'Diseñando y sintetizando prototipo Web con Gemini 2.5 Flash...\nPor favor espera...';
+
+      try {
+        const sys = `Eres un Diseñador UI/UX y Desarrollador Web Full-Stack experto en Tailwind CSS y HTML5 moderno.`;
+        const req = `Genera un prototipo completo de sitio web HTML5 con Tailwind CSS (vía CDN) y Lucide Icons.\nTipo: ${type}\nEstilo Visual: ${style}\nDetalles adicionales: ${promptText || 'Diseño vanguardista y totalmente responsivo.'}\nDevuelve el código HTML completo estructurado.`;
+        
+        const code = await callGemini(req, sys);
+        out.textContent = code;
+        showToast('Prototipo Web generado con éxito');
+      } catch (e) {
+        out.textContent = `Error: ${e.message}`;
+      }
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      initSidebarState();
+      checkApiKey();
+      lucide.createIcons();
+      renderKanban();
+      renderStoreApps();
+    });
+  </script>
+</body>
+</html>

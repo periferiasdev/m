@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es" class="dark h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Studio SPA V5 - Plataforma de Producción Multimedia & IA</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+              accent: '#06b6d4'
+            },
+            darkbg: {
+              900: '#0b0f19',
+              800: '#111827',
+              700: '#1f2937',
+              600: '#374151'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & Lucide Icons & Chart.js -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* Custom Scrollbars and Glassmorphic Utilities */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.8);
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card {
+      background: rgba(31, 41, 55, 0.5);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .timeline-grid {
+      background-size: 20px 100%;
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="bg-darkbg-900 text-slate-100 font-sans h-full overflow-hidden antialiased">
+
+  <div id="app" class="flex h-screen w-screen overflow-hidden">
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="w-72 bg-darkbg-800 border-r border-slate-800 flex flex-col justify-between transition-all duration-300 z-30 shrink-0">
+      
+      <!-- Logo & Branding -->
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-brand-500 to-brand-accent flex items-center justify-center shadow-lg shadow-brand-500/20">
+            <i data-lucide="layers" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg tracking-wider text-white flex items-center space-x-2">
+              <span>NEXUS</span>
+              <span class="text-xs bg-brand-500/20 text-brand-400 border border-brand-500/30 px-1.5 py-0.5 rounded font-mono">V5</span>
+            </h1>
+            <p class="text-xs text-slate-400 font-medium">Studio Creative Suite</p>
+          </div>
+        </div>
+        <button id="toggleSidebarBtn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 lg:hidden">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Module Navigation List -->
+      <div class="flex-1 overflow-y-auto p-3 space-y-1" id="moduleNavList">
+        <!-- Dynamic Navigation Items Populated by JS -->
+      </div>
+
+      <!-- Active Workspace Status Footer -->
+      <div class="p-3 border-t border-slate-800 bg-slate-900/50">
+        <div class="p-2.5 rounded-lg glass-card flex items-center justify-between">
+          <div class="flex items-center space-x-2.5 overflow-hidden">
+            <div class="relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 block"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 block absolute top-0 animate-ping opacity-75"></span>
+            </div>
+            <div class="truncate">
+              <p class="text-xs font-semibold text-slate-200 truncate">GPU Cluster Alpha</p>
+              <p class="text-[10px] text-slate-400">Render Pipeline Active</p>
+            </div>
+          </div>
+          <span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-mono">98.4%</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative">
+      
+      <!-- TOP HEADER BAR -->
+      <header class="h-16 border-b border-slate-800 bg-darkbg-800/80 backdrop-blur px-4 flex items-center justify-between z-20 shrink-0">
+        
+        <div class="flex items-center space-x-3">
+          <button id="openSidebarBtn" class="text-slate-400 hover:text-white p-2 rounded-lg bg-slate-800/60 border border-slate-700 md:hidden">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          
+          <div class="flex items-center space-x-2">
+            <span id="currentModuleBadge" class="px-2.5 py-1 text-xs font-bold rounded-md bg-brand-500/20 text-brand-400 border border-brand-500/30 font-mono">MOD 01</span>
+            <h2 id="currentModuleTitle" class="text-base font-bold text-white tracking-wide">Panel Principal & Analíticas</h2>
+          </div>
+        </div>
+
+        <!-- Header Actions & Quick Selector -->
+        <div class="flex items-center space-x-3">
+          
+          <!-- Quick Selector Dropdown -->
+          <div class="relative hidden sm:block">
+            <select id="quickModuleSelect" class="bg-slate-900 text-xs font-medium text-slate-300 border border-slate-700 rounded-lg px-3 py-1.5 focus:outline-none focus:border-brand-500 cursor-pointer">
+              <!-- Dynamic Options -->
+            </select>
+          </div>
+
+          <!-- Notification Trigger -->
+          <div class="relative">
+            <button id="notificationsBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 relative transition-colors">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-brand-500"></span>
+            </button>
+          </div>
+
+          <!-- Quick Action Render Engine Modal Trigger -->
+          <button onclick="triggerQuickRender()" class="hidden md:flex items-center space-x-2 bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-md transition-all active:scale-95">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Render Rápido</span>
+          </button>
+
+          <!-- User Avatar -->
+          <div class="flex items-center space-x-2 pl-2 border-l border-slate-800">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="w-8 h-8 rounded-full border border-brand-500/50 object-cover">
+            <div class="hidden lg:block text-left">
+              <p class="text-xs font-semibold text-slate-200">Elena Rostova</p>
+              <p class="text-[10px] text-slate-400">Lead Producer</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- MODULE VIEW CONTAINER -->
+      <main id="moduleContainer" class="flex-1 overflow-y-auto p-4 md:p-6 bg-darkbg-900/90 relative">
+        <!-- Content will be injected dynamically per module number -->
+      </main>
+
+      <!-- BOTTOM GLOBAL STATUS BAR -->
+      <footer class="h-8 border-t border-slate-800 bg-darkbg-800/90 px-4 text-xs text-slate-400 flex items-center justify-between shrink-0 font-mono">
+        <div class="flex items-center space-x-4">
+          <span class="flex items-center space-x-1.5"><i data-lucide="cpu" class="w-3.5 h-3.5 text-brand-400"></i> <span>Engine: v5.4-Stable</span></span>
+          <span class="hidden sm:inline border-l border-slate-800 pl-4">Latency: <span class="text-emerald-400">18ms</span></span>
+          <span class="hidden md:inline border-l border-slate-800 pl-4">FPS: <span class="text-emerald-400">60.0</span></span>
+        </div>
+        <div>
+          <span>Nexus Studio SPA V5 &copy; 2026</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- GLOBAL NOTIFICATION TOAST FEEDBACK -->
+  <div id="toastContainer" class="fixed bottom-12 right-6 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <script>
+    const MODULES = [
+      {
+        id: 1,
+        code: "M01",
+        title: "Panel Principal & Analíticas",
+        desc: "Resumen de rendimiento, KPIs, renders activos y métricas globales.",
+        icon: "layout-dashboard",
+        category: "General"
+      },
+      {
+        id: 2,
+        code: "M02",
+        title: "Biblioteca de Medios (Asset Hub)",
+        desc: "Gestión centralizada de imágenes, videos, modelos 3D y audios.",
+        icon: "folder-kanban",
+        category: "Gestión"
+      },
+      {
+        id: 3,
+        code: "M03",
+        title: "Estudio Generativo IA",
+        desc: "Generador visual con prompts avanzadas, estilos y lienzo interactivo.",
+        icon: "wand-2",
+        category: "Creación"
+      },
+      {
+        id: 4,
+        code: "M04",
+        title: "Gestión de Proyectos Kanban",
+        desc: "Tablero de tareas, sprints de producción y workflows de entrega.",
+        icon: "kanban",
+        category: "Gestión"
+      },
+      {
+        id: 5,
+        code: "M05",
+        title: "Editor de Video & Timeline",
+        desc: "Edición multipista interactiva, capas, keyframes y efectos FX.",
+        icon: "film",
+        category: "Producción"
+      },
+      {
+        id: 6,
+        code: "M06",
+        title: "Automatización & Pipelines",
+        desc: "Constructor visual de flujos de renderizado, conectores y Webhooks.",
+        icon: "workflow",
+        category: "Producción"
+      },
+      {
+        id: 7,
+        code: "M07",
+        title: "Brand Kit & Design System",
+        desc: "Guías de estilo, paletas de color, tipografías y logos del estudio.",
+        icon: "palette",
+        category: "Diseño"
+      },
+      {
+        id: 8,
+        code: "M08",
+        title: "Colaboración & Feedback Cliente",
+        desc: "Revisión interactiva con pines de comentarios sobre piezas multimedia.",
+        icon: "message-square-heart",
+        category: "Revisión"
+      },
+      {
+        id: 9,
+        code: "M09",
+        title: "Multi-Publicación & Social Hub",
+        desc: "Programación de contenidos multimedia en redes sociales y canales.",
+        icon: "share-2",
+        category: "Distribución"
+      },
+      {
+        id: 10,
+        code: "M10",
+        title: "Configuración, Equipo & APIs",
+        desc: "Ajustes de espacio de trabajo, roles, almacenamiento e integraciones.",
+        icon: "settings",
+        category: "Ajustes"
+      }
+    ];
+
+    let currentModuleId = 1;
+
+    // Toast Alert Helper
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      
+      const colors = {
+        info: 'bg-slate-800 text-slate-100 border-brand-500',
+        success: 'bg-emerald-950 text-emerald-200 border-emerald-500',
+        warning: 'bg-amber-950 text-amber-200 border-amber-500'
+      };
+
+      toast.className = `px-4 py-3 rounded-lg border-l-4 shadow-xl text-xs font-medium flex items-center space-x-3 pointer-events-auto transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4 shrink-0"></i>
+        <span>${message}</span>
+      `;
+      
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 50);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Render Navigation Links
+    function renderNavigation() {
+      const navContainer = document.getElementById('moduleNavList');
+      const selectContainer = document.getElementById('quickModuleSelect');
+      
+      navContainer.innerHTML = '';
+      selectContainer.innerHTML = '';
+
+      MODULES.forEach(mod => {
+        const isActive = mod.id === currentModuleId;
+        
+        // Sidebar item
+        const navBtn = document.createElement('button');
+        navBtn.onclick = () => switchModule(mod.id);
+        navBtn.className = `w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all ${
+          isActive 
+            ? 'bg-gradient-to-r from-brand-600/30 to-brand-500/10 text-white border-l-4 border-brand-500 shadow-md font-semibold' 
+            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+        }`;
+        
+        navBtn.innerHTML = `
+          <div class="flex items-center space-x-3 truncate">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${isActive ? 'bg-brand-500 text-white' : 'bg-slate-800 text-slate-400'}">${mod.code}</span>
+            <i data-lucide="${mod.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-brand-400' : 'text-slate-400'}"></i>
+            <span class="truncate">${mod.title}</span>
+          </div>
+          ${isActive ? '<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-brand-400"></i>' : ''}
+        `;
+        navContainer.appendChild(navBtn);
+
+        // Select Option
+        const opt = document.createElement('option');
+        opt.value = mod.id;
+        opt.selected = isActive;
+        opt.textContent = `${mod.code} - ${mod.title}`;
+        selectContainer.appendChild(opt);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Switch Module Handler
+    function switchModule(id) {
+      currentModuleId = Number(id);
+      const mod = MODULES.find(m => m.id === currentModuleId);
+      if (!mod) return;
+
+      document.getElementById('currentModuleBadge').textContent = mod.code;
+      document.getElementById('currentModuleTitle').textContent = mod.title;
+
+      renderNavigation();
+      renderModuleContent(currentModuleId);
+      
+      // Close mobile sidebar if open
+      document.getElementById('sidebar').classList.add('-translate-x-full', 'md:translate-x-0');
+    }
+
+    // Trigger Quick Render Modal simulation
+    function triggerQuickRender() {
+      showToast("Iniciando secuencia de Renderizado Ultra-Fast en GPU Cluster...", "info");
+      setTimeout(() => {
+        showToast("¡Renderizado V5 completado con éxito! Guardado en M02 - Asset Hub", "success");
+      }, 2000);
+    }
+
+    function renderModuleContent(id) {
+      const main = document.getElementById('moduleContainer');
+      main.innerHTML = '';
+
+      switch (id) {
+        case 1:
+          renderModule01(main);
+          break;
+        case 2:
+          renderModule02(main);
+          break;
+        case 3:
+          renderModule03(main);
+          break;
+        case 4:
+          renderModule04(main);
+          break;
+        case 5:
+          renderModule05(main);
+          break;
+        case 6:
+          renderModule06(main);
+          break;
+        case 7:
+          renderModule07(main);
+          break;
+        case 8:
+          renderModule08(main);
+          break;
+        case 9:
+          renderModule09(main);
+          break;
+        case 10:
+          renderModule10(main);
+          break;
+        default:
+          main.innerHTML = `<p class="text-slate-400">Módulo en construcción...</p>`;
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderModule01(container) {
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Top KPI Stats -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card p-4 rounded-xl border border-slate-800">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-xs text-slate-400 font-medium">Proyectos Activos</p>
+                  <h3 class="text-2xl font-bold text-white mt-1">24</h3>
+                  <span class="inline-block text-[11px] text-emerald-400 font-medium mt-1">↑ +12% este mes</span>
+                </div>
+                <div class="p-2.5 bg-brand-500/10 text-brand-400 rounded-lg">
+                  <i data-lucide="folder" class="w-5 h-5"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card p-4 rounded-xl border border-slate-800">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-xs text-slate-400 font-medium">Horas de GPU Usadas</p>
+                  <h3 class="text-2xl font-bold text-white mt-1">1,420 hrs</h3>
+                  <span class="inline-block text-[11px] text-emerald-400 font-medium mt-1">↑ Eficiencia 94%</span>
+                </div>
+                <div class="p-2.5 bg-purple-500/10 text-purple-400 rounded-lg">
+                  <i data-lucide="cpu" class="w-5 h-5"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card p-4 rounded-xl border border-slate-800">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-xs text-slate-400 font-medium">Assets Generados (IA)</p>
+                  <h3 class="text-2xl font-bold text-white mt-1">8,950</h3>
+                  <span class="inline-block text-[11px] text-brand-400 font-medium mt-1">+340 hoy</span>
+                </div>
+                <div class="p-2.5 bg-cyan-500/10 text-cyan-400 rounded-lg">
+                  <i data-lucide="wand-2" class="w-5 h-5"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card p-4 rounded-xl border border-slate-800">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-xs text-slate-400 font-medium">Publicaciones programadas</p>
+                  <h3 class="text-2xl font-bold text-white mt-1">18</h3>
+                  <span class="inline-block text-[11px] text-amber-400 font-medium mt-1">3 pendientes revisión</span>
+                </div>
+                <div class="p-2.5 bg-amber-500/10 text-amber-400 rounded-lg">
+                  <i data-lucide="share-2" class="w-5 h-5"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart & Feed Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Main Chart Card -->
+            <div class="lg:col-span-2 glass-card p-5 rounded-xl border border-slate-800">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                  <i data-lucide="trending-up" class="w-4 h-4 text-brand-400"></i>
+                  <span>Rendimiento de Producción & Renders V5</span>
+                </h3>
+                <span class="text-xs text-slate-400 bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">Últimos 7 días</span>
+              </div>
+              <div class="h-64 relative">
+                <canvas id="dashboardChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Recent Activity Feed -->
+            <div class="glass-card p-5 rounded-xl border border-slate-800 flex flex-col">
+              <h3 class="text-sm font-bold text-white mb-4 flex items-center space-x-2">
+                <i data-lucide="activity" class="w-4 h-4 text-brand-accent"></i>
+                <span>Actividad Reciente del Equipo</span>
+              </h3>
+              <div class="space-y-3 flex-1 overflow-y-auto pr-1">
+                <div class="flex items-start space-x-3 p-2 rounded-lg bg-slate-900/50">
+                  <div class="w-2 h-2 mt-1.5 rounded-full bg-brand-500 shrink-0"></div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-200">Lucas M. completó M05 Video FX</p>
+                    <p class="text-[10px] text-slate-400">Spot Comercial Cyberpunk 4K • Hace 12m</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-3 p-2 rounded-lg bg-slate-900/50">
+                  <div class="w-2 h-2 mt-1.5 rounded-full bg-emerald-500 shrink-0"></div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-200">Cliente 'Aura Tech' aprobó Asset #882</p>
+                    <p class="text-[10px] text-slate-400">Modulo M08 • Hace 45m</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-3 p-2 rounded-lg bg-slate-900/50">
+                  <div class="w-2 h-2 mt-1.5 rounded-full bg-cyan-500 shrink-0"></div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-200">Pipeline IA en paralelo finalizado</p>
+                    <p class="text-[10px] text-slate-400">120 iteraciones generadas • Hace 2h</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Initialize Chart.js
+      setTimeout(() => {
+        const ctx = document.getElementById('dashboardChart')?.getContext('2d');
+        if (ctx) {
+          new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+              datasets: [{
+                label: 'Renders IA',
+                data: [120, 190, 300, 250, 420, 380, 510],
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                fill: true,
+                tension: 0.4
+              }, {
+                label: 'Exportaciones de Video',
+                data: [40, 80, 60, 110, 95, 140, 180],
+                borderColor: '#06b6d4',
+                backgroundColor: 'transparent',
+                tension: 0.4
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+              scales: {
+                x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+              }
+            }
+          });
+        }
+      }, 50);
+    }
+
+    function renderModule02(container) {
+      const assets = [
+        { id: 1, name: "Neon_City_Concept_4K.jpg", type: "Imagen", size: "12.4 MB", tag: "3D Visual", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&auto=format&fit=crop&q=80" },
+        { id: 2, name: "Cyberpunk_BGM_Loop.wav", type: "Audio", size: "45.1 MB", tag: "Audio", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop&q=80" },
+        { id: 3, name: "Character_Rig_v5.fbx", type: "3D", size: "112.0 MB", tag: "3D Model", img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&auto=format&fit=crop&q=80" },
+        { id: 4, name: "Promo_Commercial_Trailer.mp4", type: "Video", size: "320.5 MB", tag: "Video", img: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=500&auto=format&fit=crop&q=80" }
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Filter Header -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-card p-4 rounded-xl border border-slate-800">
+            <div class="flex items-center space-x-2">
+              <input type="text" placeholder="Buscar assets multimedia..." class="bg-slate-900 text-xs text-slate-200 px-3 py-2 rounded-lg border border-slate-700 w-64 focus:outline-none focus:border-brand-500">
+              <button class="bg-brand-600 hover:bg-brand-500 text-white text-xs px-3 py-2 rounded-lg font-medium">Buscar</button>
+            </div>
+            
+            <div class="flex items-center space-x-2 overflow-x-auto">
+              <button class="bg-brand-500 text-white text-xs px-3 py-1.5 rounded-lg font-medium">Todos (142)</button>
+              <button class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg">Imágenes</button>
+              <button class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg">Videos</button>
+              <button class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg">Modelos 3D</button>
+              <button class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg">Audios</button>
+              <button onclick="showToast('Abriendo gestor de carga...', 'info')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Subir</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Asset Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${assets.map(a => `
+              <div class="glass-card rounded-xl overflow-hidden border border-slate-800 hover:border-brand-500/50 transition-all group">
+                <div class="h-40 relative overflow-hidden bg-slate-950">
+                  <img src="${a.img}" alt="${a.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90">
+                  <span class="absolute top-2 left-2 bg-slate-900/80 backdrop-blur text-[10px] text-brand-400 border border-slate-700 px-2 py-0.5 rounded font-mono">${a.type}</span>
+                </div>
+                <div class="p-3">
+                  <h4 class="text-xs font-semibold text-slate-100 truncate">${a.name}</h4>
+                  <div class="flex items-center justify-between mt-2 text-[11px] text-slate-400">
+                    <span>${a.size}</span>
+                    <button onclick="showToast('Descargando ${a.name}...', 'success')" class="text-brand-400 hover:text-white flex items-center space-x-1">
+                      <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                      <span>Bajar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModule03(container) {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full">
+          <!-- Controls Panel -->
+          <div class="glass-card p-5 rounded-xl border border-slate-800 flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-brand-400"></i>
+                <span>Generador Visual IA V5</span>
+              </h3>
+
+              <div>
+                <label class="text-xs font-medium text-slate-300 block mb-1">Prompt Creativo</label>
+                <textarea id="aiPrompt" rows="4" class="w-full bg-slate-900 text-xs text-slate-200 p-3 rounded-lg border border-slate-700 focus:outline-none focus:border-brand-500" placeholder="Ej: Futuristic cybernetic city at twilight, volumetric neon lighting, octane render 8k detail..."></textarea>
+              </div>
+
+              <div>
+                <label class="text-xs font-medium text-slate-300 block mb-1">Modelo de Generación</label>
+                <select class="w-full bg-slate-900 text-xs text-slate-200 p-2.5 rounded-lg border border-slate-700">
+                  <option>Nexus Turbo Studio v5.2 (Recomendado)</option>
+                  <option>Photoreal Ultra V5</option>
+                  <option>3D Stylized Engine</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-xs font-medium text-slate-300 block mb-1">Relación Aspecto</label>
+                  <select class="w-full bg-slate-900 text-xs text-slate-200 p-2 rounded-lg border border-slate-700">
+                    <option>16:9 Cinema</option>
+                    <option>1:1 Square</option>
+                    <option>9:16 Vertical</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-300 block mb-1">Pasos de Render</label>
+                  <input type="number" value="50" class="w-full bg-slate-900 text-xs text-slate-200 p-2 rounded-lg border border-slate-700">
+                </div>
+              </div>
+            </div>
+
+            <button onclick="simulateAIGeneration()" class="w-full bg-gradient-to-r from-brand-600 to-cyan-600 hover:from-brand-500 hover:to-cyan-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg flex items-center justify-center space-x-2 transition-all">
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              <span>Generar Imagen IA</span>
+            </button>
+          </div>
+
+          <!-- Canvas Preview Output -->
+          <div class="lg:col-span-2 glass-card p-5 rounded-xl border border-slate-800 flex flex-col items-center justify-center relative min-h-[350px] overflow-hidden bg-slate-950/80">
+            <div id="aiOutputContainer" class="w-full h-full flex flex-col items-center justify-center text-center p-6">
+              <img id="aiResultImg" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1000&auto=format&fit=crop&q=80" alt="Generated Artwork" class="max-h-[380px] w-auto rounded-lg shadow-2xl border border-slate-800 object-cover">
+              <p class="text-xs text-slate-400 mt-3 font-mono">Render ID: #NEXUS-AI-9942 • Resolution: 3840x2160</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function simulateAIGeneration() {
+      showToast("Procesando prompt en GPU Cluster...", "info");
+      const img = document.getElementById('aiResultImg');
+      if (img) {
+        img.classList.add('opacity-40', 'blur-sm');
+        setTimeout(() => {
+          img.src = `https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=1000&auto=format&fit=crop&q=80`;
+          img.classList.remove('opacity-40', 'blur-sm');
+          showToast("¡Arte generado con éxito!", "success");
+        }, 1500);
+      }
+    }
+
+    function renderModule04(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex justify-between items-center glass-card p-3 rounded-xl border border-slate-800">
+            <h3 class="text-sm font-bold text-white">Sprint de Producción Q3 - Nexus Studio</h3>
+            <button onclick="showToast('Añadir nueva tarea Kanban', 'info')" class="bg-brand-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center space-x-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Nueva Tarea</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Backlog / To Do -->
+            <div class="glass-card p-3 rounded-xl border border-slate-800 space-y-3">
+              <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <span class="text-xs font-bold text-slate-300">Pendiente (2)</span>
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              </div>
+
+              <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 space-y-2">
+                <span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded font-mono">Audio FX</span>
+                <h5 class="text-xs font-semibold text-white">Masterización de Banda Sonora</h5>
+                <p class="text-[11px] text-slate-400">Ajustar ecualización surround 7.1 para video M05.</p>
+              </div>
+            </div>
+
+            <!-- In Progress -->
+            <div class="glass-card p-3 rounded-xl border border-slate-800 space-y-3">
+              <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <span class="text-xs font-bold text-slate-300">En Proceso (1)</span>
+                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+              </div>
+
+              <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 space-y-2">
+                <span class="text-[10px] bg-brand-500/20 text-brand-300 px-2 py-0.5 rounded font-mono">Render 3D</span>
+                <h5 class="text-xs font-semibold text-white">Modelado de Robot Humanoide V5</h5>
+                <p class="text-[11px] text-slate-400">Aplicar texturizado PBR y rig de animación.</p>
+              </div>
+            </div>
+
+            <!-- Done -->
+            <div class="glass-card p-3 rounded-xl border border-slate-800 space-y-3">
+              <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <span class="text-xs font-bold text-slate-300">Completado (2)</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              </div>
+
+              <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 space-y-2">
+                <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-mono">UI/UX</span>
+                <h5 class="text-xs font-semibold text-white">Diseño de Interfaz Nexus V5</h5>
+                <p class="text-[11px] text-slate-400">Aprobado por el director de arte.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModule05(container) {
+      container.innerHTML = `
+        <div class="flex flex-col h-full space-y-4">
+          <!-- Video Player Preview -->
+          <div class="glass-card p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-center bg-slate-950">
+            <div class="relative w-full max-w-xl aspect-video bg-black rounded-lg overflow-hidden border border-slate-800 flex items-center justify-center group">
+              <img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?w=800&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+              <button onclick="showToast('Reproduciendo timeline...', 'info')" class="absolute p-4 rounded-full bg-brand-600/80 hover:bg-brand-500 text-white backdrop-blur shadow-2xl transition-all scale-100 group-hover:scale-110">
+                <i data-lucide="play" class="w-8 h-8 fill-current"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Multitrack Timeline UI -->
+          <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-mono">
+              <div class="flex items-center space-x-2">
+                <button class="p-1.5 bg-slate-800 rounded hover:text-white"><i data-lucide="play" class="w-4 h-4"></i></button>
+                <button class="p-1.5 bg-slate-800 rounded hover:text-white"><i data-lucide="pause" class="w-4 h-4"></i></button>
+                <span>00:01:24:12 / 00:03:00:00</span>
+              </div>
+              <span>FPS: 24.00</span>
+            </div>
+
+            <!-- Tracks -->
+            <div class="space-y-2 relative timeline-grid p-2 rounded-lg bg-slate-950 border border-slate-800">
+              <!-- Track 1: Video -->
+              <div class="flex items-center space-x-2">
+                <span class="w-20 text-[10px] font-mono text-slate-400 shrink-0">Track 1 [VID]</span>
+                <div class="flex-1 h-8 bg-brand-600/40 border border-brand-500/50 rounded flex items-center px-2 text-xs font-medium text-white truncate">
+                  Clip_Main_Cyberpunk_4K.mp4
+                </div>
+              </div>
+
+              <!-- Track 2: Audio -->
+              <div class="flex items-center space-x-2">
+                <span class="w-20 text-[10px] font-mono text-slate-400 shrink-0">Track 2 [AUD]</span>
+                <div class="flex-1 h-8 bg-cyan-600/40 border border-cyan-500/50 rounded flex items-center px-2 text-xs font-medium text-white truncate">
+                  Synthwave_Background_Music.wav
+                </div>
+              </div>
+
+              <!-- Track 3: FX -->
+              <div class="flex items-center space-x-2">
+                <span class="w-20 text-[10px] font-mono text-slate-400 shrink-0">Track 3 [FX]</span>
+                <div class="w-1/2 h-8 bg-purple-600/40 border border-purple-500/50 rounded flex items-center px-2 text-xs font-medium text-white truncate">
+                  Color Grading & Bloom FX
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModule06(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex justify-between items-center glass-card p-4 rounded-xl border border-slate-800">
+            <div>
+              <h3 class="text-sm font-bold text-white">Flujos de Trabajo de Renderizado Automatizado</h3>
+              <p class="text-xs text-slate-400">Conecta nodos de IA, conversión de archivos y Webhooks de salida.</p>
+            </div>
+            <button onclick="showToast('Añadir nuevo nodo de procesamiento', 'info')" class="bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center space-x-1">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Añadir Nodo</span>
+            </button>
+          </div>
+
+          <!-- Pipeline Nodes Diagram -->
+          <div class="glass-card p-6 rounded-xl border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-950/60 overflow-x-auto">
+            <!-- Node 1 -->
+            <div class="w-56 p-4 rounded-xl bg-slate-900 border border-brand-500/50 shadow-lg shrink-0">
+              <span class="text-[10px] bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded font-mono">Disparador</span>
+              <h4 class="text-xs font-bold text-white mt-2">1. Webhook Input</h4>
+              <p class="text-[11px] text-slate-400 mt-1">Recibe imágenes raw desde la app móvil.</p>
+            </div>
+
+            <i data-lucide="arrow-right" class="w-6 h-6 text-brand-400 shrink-0 hidden md:block"></i>
+
+            <!-- Node 2 -->
+            <div class="w-56 p-4 rounded-xl bg-slate-900 border border-purple-500/50 shadow-lg shrink-0">
+              <span class="text-[10px] bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded font-mono">IA Process</span>
+              <h4 class="text-xs font-bold text-white mt-2">2. Upscale 4K Engine</h4>
+              <p class="text-[11px] text-slate-400 mt-1">Aumenta resolución y elimina ruido con IA.</p>
+            </div>
+
+            <i data-lucide="arrow-right" class="w-6 h-6 text-purple-400 shrink-0 hidden md:block"></i>
+
+            <!-- Node 3 -->
+            <div class="w-56 p-4 rounded-xl bg-slate-900 border border-emerald-500/50 shadow-lg shrink-0">
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-mono">Salida</span>
+              <h4 class="text-xs font-bold text-white mt-2">3. S3 Bucket Storage</h4>
+              <p class="text-[11px] text-slate-400 mt-1">Almacena y notifica al canal de Slack.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModule07(container) {
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="glass-card p-4 rounded-xl border border-slate-800">
+            <h3 class="text-sm font-bold text-white">Sistema de Diseño & Assets de Marca</h3>
+            <p class="text-xs text-slate-400">Tokens oficiales de Nexus Studio V5.</p>
+          </div>
+
+          <!-- Color Swatches -->
+          <div class="glass-card p-5 rounded-xl border border-slate-800 space-y-3">
+            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Paleta Primaria de Color</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3 bg-indigo-600 rounded-lg text-white font-mono text-xs">
+                <p class="font-bold">Indigo Brand</p>
+                <p class="text-[10px] opacity-80">#4F46E5</p>
+              </div>
+              <div class="p-3 bg-cyan-500 rounded-lg text-slate-950 font-mono text-xs">
+                <p class="font-bold">Cyan Accent</p>
+                <p class="text-[10px] opacity-80">#06B6D4</p>
+              </div>
+              <div class="p-3 bg-slate-900 rounded-lg text-white font-mono text-xs border border-slate-700">
+                <p class="font-bold">Dark Slate</p>
+                <p class="text-[10px] opacity-80">#0F172A</p>
+              </div>
+              <div class="p-3 bg-purple-600 rounded-lg text-white font-mono text-xs">
+                <p class="font-bold">Purple Vibe</p>
+                <p class="text-[10px] opacity-80">#9333EA</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModule08(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="glass-card p-4 rounded-xl border border-slate-800 flex justify-between items-center">
+            <div>
+              <h3 class="text-sm font-bold text-white">Portal de Revisión e Interacción</h3>
+              <p class="text-xs text-slate-400">Cliente: Aura Tech Corp • Pieza: Concept Art V5</p>
+            </div>
+            <span class="px-2.5 py-1 bg-amber-500/20 text-amber-400 text-xs rounded font-medium">Revisión Pendiente</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 glass-card p-4 rounded-xl border border-slate-800 relative bg-slate-950 flex items-center justify-center">
+              <img src="https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=800&auto=format&fit=crop&q=80" class="rounded-lg object-cover max-h-80">
+              <!-- Pin Marker -->
+              <button onclick="showToast('Pin #1: Ajustar brillo en la torre izquierda', 'info')" class="absolute top-1/3 left-1/2 w-6 h-6 rounded-full bg-brand-500 text-white flex items-center justify-center font-bold text-xs ring-4 ring-brand-500/40 animate-pulse">
+                1
+              </button>
+            </div>
+
+            <!-- Comment Feed -->
+            <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-3">
+              <h4 class="text-xs font-bold text-slate-200">Comentarios del Cliente</h4>
+              <div class="space-y-2 text-xs">
+                <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                  <div class="flex justify-between font-semibold text-slate-300">
+                    <span>Carlos (Aura Tech)</span>
+                    <span class="text-[10px] text-slate-500">Pin #1</span>
+                  </div>
+                  <p class="text-slate-400 mt-1">¿Podemos intensificar las luces de neón en esta sección?</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModule09(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="glass-card p-4 rounded-xl border border-slate-800 flex justify-between items-center">
+            <h3 class="text-sm font-bold text-white">Programador & Publicador Social Hub</h3>
+            <button onclick="showToast('Nuevo post programado con éxito', 'success')" class="bg-brand-600 hover:bg-brand-500 text-white text-xs px-3 py-1.5 rounded-lg font-medium">Programar Post</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="glass-card p-4 rounded-xl border border-slate-800">
+              <span class="text-xs font-bold text-brand-400">Instagram</span>
+              <p class="text-xs text-white mt-2 font-medium">Lanzamiento Trailer Cyberpunk V5</p>
+              <p class="text-[10px] text-slate-400 mt-1">Programado: Mañana 18:00 hrs</p>
+            </div>
+            <div class="glass-card p-4 rounded-xl border border-slate-800">
+              <span class="text-xs font-bold text-cyan-400">YouTube</span>
+              <p class="text-xs text-white mt-2 font-medium">Making Of - Nexus Studio V5</p>
+              <p class="text-[10px] text-slate-400 mt-1">Programado: Viernes 12:00 hrs</p>
+            </div>
+            <div class="glass-card p-4 rounded-xl border border-slate-800">
+              <span class="text-xs font-bold text-purple-400">LinkedIn</span>
+              <p class="text-xs text-white mt-2 font-medium">Artículo: Caso de Éxito Producción IA</p>
+              <p class="text-[10px] text-slate-400 mt-1">Publicado ayer</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModule10(container) {
+      container.innerHTML = `
+        <div class="space-y-6 max-w-4xl">
+          <div class="glass-card p-5 rounded-xl border border-slate-800 space-y-4">
+            <h3 class="text-sm font-bold text-white">Ajustes del Espacio de Trabajo Nexus</h3>
+            
+            <div class="space-y-3">
+              <div>
+                <label class="text-xs text-slate-300 block mb-1">Nombre del Estudio</label>
+                <input type="text" value="Nexus Studio Cybernetics V5" class="w-full bg-slate-900 text-xs text-white p-2.5 rounded-lg border border-slate-700">
+              </div>
+
+              <div>
+                <label class="text-xs text-slate-300 block mb-1">Clave de API Global (OpenAI / Nexus Render)</label>
+                <div class="flex space-x-2">
+                  <input type="password" value="sk-nexus-v5-prod-994827103984" class="flex-1 bg-slate-900 text-xs text-white p-2.5 rounded-lg border border-slate-700 font-mono">
+                  <button onclick="showToast('Clave de API copiada', 'info')" class="bg-slate-800 text-xs text-slate-200 px-3 py-2 rounded-lg border border-slate-700">Copiar</button>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button onclick="showToast('Ajustes guardados correctamente', 'success')" class="bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold px-4 py-2 rounded-lg">Guardar Cambios</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNavigation();
+      renderModuleContent(1);
+
+      // Event Listeners for Mobile Sidebar
+      document.getElementById('toggleSidebarBtn')?.addEventListener('click', () => {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+      });
+      document.getElementById('openSidebarBtn')?.addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+      });
+
+      // Quick Module Selector
+      document.getElementById('quickModuleSelect')?.addEventListener('change', (e) => {
+        switchModule(e.target.value);
+      });
+    });
+  </script>
+</body>
+</html>

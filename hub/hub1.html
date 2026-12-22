@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevFlow Studio — Entorno de Desarrollo Web Guiado</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        code, pre { font-family: 'JetBrains Mono', monospace; }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="h-full flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Notificaciones Toast (Contenedor) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- HEADER / NAVBAR -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="App.navigateTo('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-code text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent">DevFlow Studio</h1>
+                    <p class="text-xs text-slate-400">Del Brief al Producto Final</p>
+                </div>
+            </div>
+            
+            <div id="header-actions" class="flex items-center space-x-3">
+                <button onclick="App.openNewProjectModal()" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-lg shadow-indigo-600/20 transition-all transform active:scale-95">
+                    <i class="fa-solid fa-plus mr-2"></i> Nuevo Proyecto
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- APP CONTAINER -->
+    <main class="flex-1 flex flex-col overflow-hidden relative">
+
+        <!-- VISTA 1: DASHBOARD (Listado de Proyectos) -->
+        <section id="view-dashboard" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <div class="max-w-7xl mx-auto space-y-8">
+                <!-- Dashboard Header -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/50 border border-slate-800/80 p-6 rounded-2xl backdrop-blur-sm">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight text-white">Panel de Proyectos</h2>
+                        <p class="text-sm text-slate-400 mt-1">Gestiona los brief, arquitecturas y generación de código IA para tus clientes.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="relative flex-1 md:w-64">
+                            <i class="fa-solid fa-search absolute left-3.5 top-3 text-slate-500 text-sm"></i>
+                            <input type="text" id="search-input" oninput="App.handleSearch(this.value)" placeholder="Buscar proyectos..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projects Grid -->
+                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Renderizado dinámico vía JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden flex flex-col items-center justify-center p-12 text-center bg-slate-900/20 border border-dashed border-slate-800 rounded-3xl">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-900 flex items-center justify-center text-slate-600 mb-4 text-2xl">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-white">No hay proyectos encontrados</h3>
+                    <p class="text-sm text-slate-400 max-w-sm mt-1 mb-6">Comienza creando un nuevo proyecto guiado para tu cliente o ajusta tu búsqueda.</p>
+                    <button onclick="App.openNewProjectModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl transition-all">
+                        Crear Primer Proyecto
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 2: WIZARD / ENTORNO GUIADO (Paso a Paso) -->
+        <section id="view-wizard" class="flex-1 flex flex-col overflow-hidden hidden bg-slate-950">
+            <!-- Wizard Header con Pasos -->
+            <div class="bg-slate-900 border-b border-slate-800 px-4 py-3 shrink-0">
+                <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <button onclick="App.navigateTo('dashboard')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors" title="Volver al Dashboard">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <div>
+                            <span id="wizard-client-badge" class="text-xs px-2 py-0.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-md font-medium">Cliente</span>
+                            <h3 id="wizard-project-title" class="text-lg font-bold text-white mt-0.5">Título del Proyecto</h3>
+                        </div>
+                    </div>
+
+                    <!-- Step Indicators -->
+                    <div class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto max-w-full pb-2 md:pb-0">
+                        <button onclick="App.setStep(1)" class="wizard-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-2 transition-all" data-step="1">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center text-[10px] step-num">1</span>
+                            <span class="hidden sm:inline">Brief Inicial</span>
+                        </button>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-700"></i>
+                        <button onclick="App.setStep(2)" class="wizard-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-2 transition-all" data-step="2">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center text-[10px] step-num">2</span>
+                            <span class="hidden sm:inline">Arquitectura</span>
+                        </button>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-700"></i>
+                        <button onclick="App.setStep(3)" class="wizard-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-2 transition-all" data-step="3">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center text-[10px] step-num">3</span>
+                            <span class="hidden sm:inline">Stack & Estilos</span>
+                        </button>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-700"></i>
+                        <button onclick="App.setStep(4)" class="wizard-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-2 transition-all" data-step="4">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center text-[10px] step-num">4</span>
+                            <span class="hidden sm:inline">Generador IA</span>
+                        </button>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-700"></i>
+                        <button onclick="App.setStep(5)" class="wizard-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-2 transition-all" data-step="5">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center text-[10px] step-num">5</span>
+                            <span class="hidden sm:inline">Visualizador Web</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wizard Content Body -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-8">
+                <div class="max-w-4xl mx-auto">
+
+                    <!-- PASO 1: BRIEF INICIAL -->
+                    <div id="step-content-1" class="wizard-panel space-y-6">
+                        <div class="border-b border-slate-800 pb-4">
+                            <h3 class="text-xl font-bold text-white">Paso 1: Brief Inicial del Cliente</h3>
+                            <p class="text-sm text-slate-400 mt-1">Define los requerimientos esenciales proporcionados por el cliente para alinear el desarrollo.</p>
+                        </div>
+                        <form id="form-brief" onsubmit="App.saveStep1(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Nombre del Proyecto / App</label>
+                                    <input type="text" name="title" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Nombre del Cliente / Empresa</label>
+                                    <input type="text" name="client" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Ej. Artesanías del Sur S.A.">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Nicho / Industria</label>
+                                    <input type="text" name="niche" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Ej. E-commerce, Salud, Fintech">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Estilo Visual Deseado</label>
+                                    <select name="style" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                        <option value="minimalista">Minimalista & Limpio</option>
+                                        <option value="corporativo">Corporativo & Serio</option>
+                                        <option value="vibrante">Vibrante & Moderno (Startup)</option>
+                                        <option value="oscuro">Cyberpunk / Dark Neon</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Objetivo Principal del Sitio Web</label>
+                                <textarea name="objective" rows="3" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Ej. Incrementar la conversión de ventas online y mostrar catálogo destacado..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Paleta de Colores / Referencias (Opcional)</label>
+                                <input type="text" name="colors" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Ej. Tonos índigo, slate oscuro y acentos naranjas. Inspirado en Stripe.">
+                            </div>
+                            <div class="flex justify-end pt-4">
+                                <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition-all">
+                                    Guardar y Continuar <i class="fa-solid fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- PASO 2: ARQUITECTURA Y SITEMAP -->
+                    <div id="step-content-2" class="wizard-panel space-y-6 hidden">
+                        <div class="border-b border-slate-800 pb-4 flex items-center justify-between">
+                            <div>
+                                <h3 class="text-xl font-bold text-white">Paso 2: Arquitectura y Sitemap</h3>
+                                <p class="text-sm text-slate-400 mt-1">Estructura las páginas y secciones que compondrán la SPA del cliente.</p>
+                            </div>
+                            <button onclick="App.addPageToSitemap()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white rounded-lg transition-colors">
+                                <i class="fa-solid fa-plus mr-1"></i> Añadir Página
+                            </button>
+                        </div>
+                        
+                        <div id="sitemap-container" class="space-y-4">
+                            <!-- Render dinámico de páginas -->
+                        </div>
+
+                        <div class="flex justify-between pt-4">
+                            <button onclick="App.setStep(1)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-xl transition-all">
+                                <i class="fa-solid fa-arrow-left mr-2"></i> Anterior
+                            </button>
+                            <button onclick="App.saveStep2()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition-all">
+                                Guardar Arquitectura <i class="fa-solid fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PASO 3: STACK TECNOLÓGICO Y CONFIGURACIÓN -->
+                    <div id="step-content-3" class="wizard-panel space-y-6 hidden">
+                        <div class="border-b border-slate-800 pb-4">
+                            <h3 class="text-xl font-bold text-white">Paso 3: Stack Tecnológico y Configuración</h3>
+                            <p class="text-sm text-slate-400 mt-1">Selecciona las librerías, tipografías y recursos para la construcción frontend.</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="bg-slate-900 border border-slate-800/80 p-5 rounded-2xl space-y-4">
+                                <h4 class="text-sm font-semibold text-white flex items-center">
+                                    <i class="fa-solid fa-layer-group text-indigo-400 mr-2"></i> Framework CSS & Librerías
+                                </h4>
+                                <div class="space-y-3">
+                                    <label class="flex items-center space-x-3 text-sm text-slate-300 cursor-pointer">
+                                        <input type="checkbox" checked disabled class="rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-0">
+                                        <span>Tailwind CSS 3.x (Vía CDN)</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 text-sm text-slate-300 cursor-pointer">
+                                        <input type="checkbox" id="stack-fa" checked class="rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500">
+                                        <span>FontAwesome 6 (Iconografía)</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 text-sm text-slate-300 cursor-pointer">
+                                        <input type="checkbox" id="stack-animate" checked class="rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500">
+                                        <span>Animaciones CSS Fluido / Interactivity</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 border border-slate-800/80 p-5 rounded-2xl space-y-4">
+                                <h4 class="text-sm font-semibold text-white flex items-center">
+                                    <i class="fa-solid fa-font text-indigo-400 mr-2"></i> Tipografía Principal
+                                </h4>
+                                <select id="stack-font" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    <option value="Inter">Inter (Sans Serif Moderna)</option>
+                                    <option value="Poppins">Poppins (Geométrica)</option>
+                                    <option value="Plus Jakarta Sans">Plus Jakarta Sans (Tech / Startup)</option>
+                                    <option value="Roboto">Roboto (Clásica Google)</option>
+                                </select>
+                                <p class="text-xs text-slate-500 mt-2">La tipografía se cargará automáticamente en la SPA generada mediante Google Fonts.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between pt-4">
+                            <button onclick="App.setStep(2)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-xl transition-all">
+                                <i class="fa-solid fa-arrow-left mr-2"></i> Anterior
+                            </button>
+                            <button onclick="App.saveStep3()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition-all">
+                                Guardar Stack <i class="fa-solid fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PASO 4: GENERADOR IA INTEGRADO -->
+                    <div id="step-content-4" class="wizard-panel space-y-6 hidden">
+                        <div class="border-b border-slate-800 pb-4">
+                            <h3 class="text-xl font-bold text-white">Paso 4: Generador IA Integrado</h3>
+                            <p class="text-sm text-slate-400 mt-1">Sintetiza el brief, la arquitectura y el stack para generar el código HTML/CSS completo y funcional de la SPA.</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-indigo-950/40 via-slate-900 to-slate-900 border border-indigo-500/20 p-6 rounded-3xl relative overflow-hidden">
+                            <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                            <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+                                <div class="space-y-2">
+                                    <div class="inline-flex items-center space-x-2 px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-medium border border-indigo-500/20">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                        <span>Motor IA DevFlow LLM Simulator</span>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-white">Listo para compilar el sitio web del cliente</h4>
+                                    <p class="text-xs text-slate-400 max-w-lg">El generador creará un diseño responsivo con Hero section, características, sitemap integrado, testimonios y formulario interactivo.</p>
+                                </div>
+                                <button onclick="App.generateAIWebsite()" id="btn-generate-ai" class="px-6 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm rounded-2xl shadow-xl shadow-indigo-600/30 transition-all transform active:scale-95 shrink-0 flex items-center space-x-2">
+                                    <i class="fa-solid fa-microchip text-lg"></i>
+                                    <span>Generar SPA con IA</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Estado de Carga IA Simulada -->
+                        <div id="ai-loading" class="hidden py-12 flex flex-col items-center justify-center space-y-4">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 text-xl animate-spin">
+                                <i class="fa-solid fa-spinner"></i>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-sm font-medium text-white" id="ai-loading-text">Analizando brief del cliente...</p>
+                                <p class="text-xs text-slate-500 mt-1">Escribiendo componentes y optimizando estilos Tailwind...</p>
+                            </div>
+                        </div>
+
+                        <!-- Vista previa rápida del código generado -->
+                        <div id="ai-result-preview" class="space-y-3 hidden">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-medium text-slate-400 flex items-center">
+                                    <i class="fa-solid fa-code text-indigo-400 mr-2"></i> Código fuente generado (HTML/CSS Autocontenido)
+                                </span>
+                                <button onclick="App.copyGeneratedCode()" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">
+                                    <i class="fa-regular fa-copy mr-1"></i> Copiar Código
+                                </button>
+                            </div>
+                            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 max-h-60 overflow-y-auto">
+                                <pre id="code-output-preview" class="text-xs text-slate-300"></pre>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between pt-4">
+                            <button onclick="App.setStep(3)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-xl transition-all">
+                                <i class="fa-solid fa-arrow-left mr-2"></i> Anterior
+                            </button>
+                            <button onclick="App.setStep(5)" id="btn-goto-step5" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition-all">
+                                Ver Visualizador en Vivo <i class="fa-solid fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PASO 5: VISUALIZADOR EN VIVO E IFRAME FINAL -->
+                    <div id="step-content-5" class="wizard-panel space-y-6 hidden">
+                        <div class="border-b border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-white">Paso 5: Visualizador en Vivo e Iframe Final</h3>
+                                <p class="text-sm text-slate-400 mt-1">Prueba el sitio web generado interactuando con él en diferentes resoluciones.</p>
+                            </div>
+                            <!-- Controles de Responsividad -->
+                            <div class="flex items-center space-x-1 bg-slate-900 border border-slate-800 p-1 rounded-xl self-start sm:self-auto">
+                                <button onclick="App.setPreviewDevice('mobile')" id="btn-device-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">
+                                    <i class="fa-solid fa-mobile-screen mr-1"></i> Móvil
+                                </button>
+                                <button onclick="App.setPreviewDevice('tablet')" id="btn-device-tablet" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">
+                                    <i class="fa-solid fa-tablet-screen-button mr-1"></i> Tablet
+                                </button>
+                                <button onclick="App.setPreviewDevice('desktop')" id="btn-device-desktop" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all bg-indigo-600 text-white">
+                                    <i class="fa-solid fa-desktop mr-1"></i> Escritorio
+                                </button>
+                                <div class="w-px h-4 bg-slate-800 mx-1"></div>
+                                <button onclick="App.openFullscreenModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-all" title="Pantalla Completa">
+                                    <i class="fa-solid fa-expand"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Contenedor del Iframe con marco de dispositivo -->
+                        <div class="flex justify-center bg-slate-900/40 border border-slate-800 p-4 sm:p-8 rounded-3xl min-h-[550px] items-center">
+                            <div id="iframe-wrapper" class="w-full transition-all duration-300 ease-in-out shadow-2xl rounded-2xl overflow-hidden border border-slate-700 bg-white" style="max-width: 100%; height: 500px;">
+                                <iframe id="live-preview-iframe" class="w-full h-full border-0"></iframe>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between pt-4">
+                            <button onclick="App.setStep(4)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-xl transition-all">
+                                <i class="fa-solid fa-arrow-left mr-2"></i> Anterior
+                            </button>
+                            <button onclick="App.navigateTo('dashboard')" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-emerald-600/20 transition-all">
+                                <i class="fa-solid fa-check mr-2"></i> Finalizar y Guardar Proyecto
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL NUEVO / EDITAR PROYECTO -->
+    <div id="modal-project" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 sm:p-8 space-y-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <h3 id="modal-project-title" class="text-lg font-bold text-white">Nuevo Proyecto</h3>
+                <button onclick="App.closeProjectModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="form-project-modal" onsubmit="App.handleProjectFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="modal-project-id">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Título del Proyecto</label>
+                    <input type="text" id="modal-title-input" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Ej. Tienda Online de Muebles">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Cliente / Empresa</label>
+                    <input type="text" id="modal-client-input" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Ej. Muebles Nordic S.A.">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Nicho / Industria</label>
+                    <input type="text" id="modal-niche-input" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Ej. E-commerce / Diseño">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="App.closeProjectModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-xl transition-all">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition-all">
+                        Guardar Proyecto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PANTALLA COMPLETA IFRAME -->
+    <div id="modal-fullscreen" class="fixed inset-0 z-50 flex flex-col bg-slate-950 hidden">
+        <div class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex items-center justify-between shrink-0">
+            <div class="flex items-center space-x-3">
+                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                <span id="fullscreen-title" class="text-sm font-medium text-slate-300 ml-2">Vista Previa Pantalla Completa</span>
+            </div>
+            <button onclick="App.closeFullscreenModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors">
+                <i class="fa-solid fa-xmark mr-1"></i> Cerrar Vista Previa
+            </button>
+        </div>
+        <div class="flex-1 bg-white">
+            <iframe id="fullscreen-iframe" class="w-full h-full border-0"></iframe>
+        </div>
+    </div>
+
+    <!-- MODAL ELIMINAR CONFIRMACIÓN -->
+    <div id="modal-delete" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-6 space-y-5 text-center shadow-2xl">
+            <div class="w-12 h-12 rounded-2xl bg-red-500/10 text-red-400 border border-red-500/20 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-white">¿Eliminar Proyecto?</h3>
+                <p class="text-xs text-slate-400 mt-1">Esta acción no se puede deshacer. Se borrará toda la arquitectura y código generado.</p>
+            </div>
+            <input type="hidden" id="delete-project-id">
+            <div class="flex space-x-3 pt-2">
+                <button type="button" onclick="App.closeDeleteModal()" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-xl transition-all">
+                    Cancelar
+                </button>
+                <button type="button" onclick="App.confirmDeleteProject()" class="flex-1 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-red-600/20 transition-all">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LÓGICA JAVASCRIPT VANILLA Y ARQUITECTURA SPA -->
+    <script>
+        /**
+         * Estado Centralizado de la Aplicación
+         */
+        const STORAGE_KEY = 'devflow_projects_v1';
+
+        const INITIAL_PROJECTS = [
+            {
+                id: 'proj_ecommerce_artesanal',
+                title: 'Portal de E-commerce Artesanal',
+                client: 'Manos Nativas SPA',
+                niche: 'E-commerce / Artesanía',
+                style: 'minimalista',
+                objective: 'Vender productos hechos a mano por artesanos locales con pasarela de pago y catálogo filtrable.',
+                colors: 'Tonos terracota, arena y blanco cálido',
+                sitemap: [
+                    { name: 'Inicio', sections: ['Hero Banner', 'Productos Destacados', 'Nuestra Historia', 'Testimonios'] },
+                    { name: 'Catálogo', sections: ['Filtros por Categoría', 'Grid de Productos', 'Paginación'] },
+                    { name: 'Sobre Nosotros', sections: ['Misión', 'Comunidad de Artesanos', 'Impacto Social'] },
+                    { name: 'Contacto', sections: ['Formulario de Consultas', 'Ubicación y Redes'] }
+                ],
+                stack: {
+                    font: 'Inter',
+                    fa: true,
+                    animate: true
+                },
+                generatedCode: `<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manos Nativas — Artesanía Auténtica</title>
+    <script src="https://cdn.tailwindcss.com"><\\/script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="w-10 h-10 rounded-xl bg-amber-700 text-white flex items-center justify-center font-bold text-lg">MN</span>
+                <span class="font-bold text-xl tracking-tight text-stone-900">Manos Nativas</span>
+            </div>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-stone-600">
+                <a href="#inicio" class="hover:text-amber-700 transition-colors">Inicio</a>
+                <a href="#catalogo" class="hover:text-amber-700 transition-colors">Catálogo</a>
+                <a href="#historia" class="hover:text-amber-700 transition-colors">Nuestra Historia</a>
+                <a href="#contacto" class="hover:text-amber-700 transition-colors">Contacto</a>
+            </div>
+            <a href="#catalogo" class="px-5 py-2.5 bg-amber-800 hover:bg-amber-700 text-white text-sm font-medium rounded-full shadow-md transition-all">Ver Colección</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="relative py-24 lg:py-32 bg-stone-900 text-white overflow-hidden">
+        <div class="absolute inset-0 opacity-45 bg-[radial-gradient(#d97706_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center max-w-3xl space-y-6">
+            <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-semibold uppercase tracking-wider">Artesanía 100% Auténtica</span>
+            <h1 class="text-4xl sm:text-6xl font-bold tracking-tight">Piezas únicas tejidas con historia y tradición</h1>
+            <p class="text-base sm:text-lg text-stone-300">Descubre nuestra colección exclusiva de cerámica, textiles y maderas elaboradas por manos de maestros artesanos locales.</p>
+            <div class="flex justify-center gap-4 pt-4">
+                <a href="#catalogo" class="px-8 py-3.5 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-full shadow-lg transition-all">Explorar Catálogo</a>
+                <a href="#historia" class="px-8 py-3.5 bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold rounded-full border border-stone-700 transition-all">Conocer Más</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catálogo Destacado -->
+    <section id="catalogo" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-xl mx-auto space-y-3 mb-16">
+            <h2 class="text-3xl font-bold text-stone-900">Catálogo Destacado</h2>
+            <p class="text-sm text-stone-600">Cada producto cuenta una historia única de dedicación y herencia cultural.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm hover:shadow-md transition-all group">
+                <div class="w-full h-56 bg-stone-200 rounded-2xl mb-4 overflow-hidden flex items-center justify-center text-stone-400 font-medium">Vasija de Greda</div>
+                <h3 class="font-bold text-lg text-stone-900">Vasija Ceremonial Andina</h3>
+                <p class="text-xs text-stone-500 mt-1 mb-4">Moldeada a mano con arcilla natural de valles cordilleranos.</p>
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-amber-800 text-lg">$85.00</span>
+                    <button onclick="alert('¡Producto agregado al carrito con éxito!')" class="px-4 py-2 bg-stone-900 text-white text-xs font-semibold rounded-xl hover:bg-amber-800 transition-colors">Añadir</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm hover:shadow-md transition-all group">
+                <div class="w-full h-56 bg-stone-200 rounded-2xl mb-4 overflow-hidden flex items-center justify-center text-stone-400 font-medium">Poncho de Lana</div>
+                <h3 class="font-bold text-lg text-stone-900">Poncho Tejido en Telar</h3>
+                <p class="text-xs text-stone-500 mt-1 mb-4">Lana virgen de oveja teñida con tintes naturales de raíces.</p>
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-amber-800 text-lg">$140.00</span>
+                    <button onclick="alert('¡Producto agregado al carrito con éxito!')" class="px-4 py-2 bg-stone-900 text-white text-xs font-semibold rounded-xl hover:bg-amber-800 transition-colors">Añadir</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm hover:shadow-md transition-all group">
+                <div class="w-full h-56 bg-stone-200 rounded-2xl mb-4 overflow-hidden flex items-center justify-center text-stone-400 font-medium">Tabla de Roble</div>
+                <h3 class="font-bold text-lg text-stone-900">Tabla Rústica de Cocina</h3>
+                <p class="text-xs text-stone-500 mt-1 mb-4">Tallada en madera noble de roble antiguo recuperado.</p>
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-amber-800 text-lg">$65.00</span>
+                    <button onclick="alert('¡Producto agregado al carrito con éxito!')" class="px-4 py-2 bg-stone-900 text-white text-xs font-semibold rounded-xl hover:bg-amber-800 transition-colors">Añadir</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 py-12 border-t border-stone-800 text-center text-xs">
+        <p>&copy; 2025 Manos Nativas SPA. Todos los derechos reservados. Desarrollado con DevFlow Studio.</p>
+    </footer>
+</body>
+</html>`
+            },
+            {
+                id: 'proj_centro_salud',
+                title: 'Web Institucional para Centro de Salud',
+                client: 'Clínica Integral del Valle',
+                niche: 'Salud / Bienestar',
+                style: 'corporativo',
+                objective: 'Informar sobre especialidades médicas, permitir solicitud de citas online y mostrar staff de profesionales.',
+                colors: 'Azul corporativo, cian y blanco clínico',
+                sitemap: [
+                    { name: 'Inicio', sections: ['Hero Banner de Urgencias', 'Especialidades', 'Doctores Destacados', 'Citas Online'] },
+                    { name: 'Especialidades', sections: ['Pediatría', 'Cardiología', 'Medicina General', 'Odontología'] },
+                    { name: 'Staff Médico', sections: ['Directorio de Doctores', 'Credenciales'] },
+                    { name: 'Contacto', sections: ['Dirección', 'Horarios', 'Teléfonos de Urgencia'] }
+                ],
+                stack: {
+                    font: 'Poppins',
+                    fa: true,
+                    animate: true
+                },
+                generatedCode: `<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Integral del Valle — Salud de Excelencia</title>
+    <script src="https://cdn.tailwindcss.com"><\\/script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Poppins', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-600 text-white flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-hospital"></i></div>
+                <div>
+                    <span class="font-bold text-lg tracking-tight text-slate-900 block leading-tight">Clínica Integral</span>
+                    <span class="text-xs text-cyan-600 font-medium">Centro de Salud del Valle</span>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
+                <a href="#inicio" class="hover:text-cyan-600 transition-colors">Inicio</a>
+                <a href="#especialidades" class="hover:text-cyan-600 transition-colors">Especialidades</a>
+                <a href="#doctores" class="hover:text-cyan-600 transition-colors">Staff Médico</a>
+                <a href="#citas" class="hover:text-cyan-600 transition-colors">Agendar Cita</a>
+            </div>
+            <a href="#citas" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-cyan-600/20 transition-all">Pedir Cita Online</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section id="inicio" class="py-20 lg:py-28 bg-gradient-to-br from-cyan-900 via-slate-900 to-blue-950 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+                <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-semibold uppercase tracking-wider">Atención 24/7</span>
+                <h1 class="text-4xl sm:text-5xl font-bold tracking-tight">Cuidamos de ti y de tu familia con excelencia médica</h1>
+                <p class="text-base text-slate-300">Contamos con tecnología de punta, especialistas certificados y un equipo humano comprometido con tu bienestar integral.</p>
+                <div class="flex gap-4 pt-2">
+                    <a href="#citas" class="px-7 py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl shadow-lg transition-all">Agendar Cita</a>
+                    <a href="#especialidades" class="px-7 py-3 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl border border-slate-700 transition-all">Ver Especialidades</a>
+                </div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md p-8 rounded-3xl border border-white/10 space-y-4">
+                <h3 class="text-xl font-bold text-white">¿Necesitas una urgencia?</h3>
+                <p class="text-sm text-slate-300">Nuestro servicio de urgencias médicas está disponible las 24 horas del año sin interrupciones.</p>
+                <div class="p-4 bg-cyan-950/80 rounded-2xl border border-cyan-500/30 flex items-center space-x-4">
+                    <i class="fa-solid fa-phone-volume text-cyan-400 text-2xl"></i>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Línea de Emergencias</span>
+                        <span class="text-lg font-bold text-white">+1 (800) 555-SALUD</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Especialidades -->
+    <section id="especialidades" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-xl mx-auto space-y-3 mb-16">
+            <h2 class="text-3xl font-bold text-slate-900">Especialidades Médicas</h2>
+            <p class="text-sm text-slate-600">Áreas clínicas con profesionales altamente cualificados para tu diagnóstico y tratamiento.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-3">
+                <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-heart-pulse"></i></div>
+                <h3 class="font-bold text-lg text-slate-900">Cardiología</h3>
+                <p class="text-xs text-slate-500">Evaluación cardiovascular avanzada, ecocardiogramas y prevención.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-3">
+                <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-child"></i></div>
+                <h3 class="font-bold text-lg text-slate-900">Pediatría</h3>
+                <p class="text-xs text-slate-500">Cuidado integral del desarrollo infantil, vacunas y controles.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-3">
+                <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-tooth"></i></div>
+                <h3 class="font-bold text-lg text-slate-900">Odontología</h3>
+                <p class="text-xs text-slate-500">Salud oral integral, ortodoncia y estética dental avanzada.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-3">
+                <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-brain"></i></div>
+                <h3 class="font-bold text-lg text-slate-900">Neurología</h3>
+                <p class="text-xs text-slate-500">Diagnóstico de trastornos neurológicos y seguimiento especializado.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800 text-center text-xs">
+        <p>&copy; 2025 Clínica Integral del Valle. Todos los derechos reservados. Desarrollado con DevFlow Studio.</p>
+    </footer>
+</body>
+</html>`
+            }
+        ];
+
+        let state = {
+            currentView: 'dashboard', // 'dashboard' | 'wizard'
+            currentStep: 1,
+            activeProjectId: null,
+            searchQuery: '',
+            projects: []
+        };
+
+        /**
+         * Inicialización robusta con LocalStorage y esquemas por defecto
+         */
+        function initApp() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        state.projects = parsed.map(p => ({
+                            id: p.id || 'proj_' + Math.random().toString(36).substr(2, 9),
+                            title: p.title || 'Proyecto sin título',
+                            client: p.client || 'Cliente General',
+                            niche: p.niche || 'General',
+                            style: p.style || 'minimalista',
+                            objective: p.objective || '',
+                            colors: p.colors || '',
+                            sitemap: Array.isArray(p.sitemap) ? p.sitemap : [{ name: 'Inicio', sections: ['Hero', 'Contacto'] }],
+                            stack: p.stack || { font: 'Inter', fa: true, animate: true },
+                            generatedCode: p.generatedCode || '<h1 class="p-8">Sitio en blanco</h1>'
+                        }));
+                    } else {
+                        state.projects = INITIAL_PROJECTS;
+                    }
+                } else {
+                    state.projects = INITIAL_PROJECTS;
+                    saveToLocalStorage();
+                }
+            } catch (e) {
+                console.error("Error al cargar localStorage, restaurando por defecto:", e);
+                state.projects = INITIAL_PROJECTS;
+                saveToLocalStorage();
+            }
+
+            renderDashboard();
+        }
+
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.projects));
+            } catch (e) {
+                console.error("Error guardando en localStorage:", e);
+                showToast("Error al guardar en el almacenamiento local", "error");
+            }
+        }
+
+        /**
+         * Sistema de Notificaciones Toast
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColors = type === 'success' ? 'bg-emerald-950/90 border-emerald-500/30 text-emerald-200' : 'bg-red-950/90 border-red-500/30 text-red-200';
+            const icon = type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-exclamation text-red-450';
+
+            toast.className = `pointer-events-auto flex items-center space-x-3 px-4 py-3 rounded-2xl border ${bgColors} backdrop-blur-md shadow-2xl transition-all transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-base"></i>
+                <span class="text-xs font-medium">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        /**
+         * Navegación SPA
+         */
+        const App = {
+            navigateTo(viewName) {
+                state.currentView = viewName;
+                const dash = document.getElementById('view-dashboard');
+                const wiz = document.getElementById('view-wizard');
+                
+                if (viewName === 'dashboard') {
+                    dash.classList.remove('hidden');
+                    wiz.classList.add('hidden');
+                    state.activeProjectId = null;
+                    renderDashboard();
+                } else if (viewName === 'wizard') {
+                    dash.classList.add('hidden');
+                    wiz.classList.remove('hidden');
+                    this.loadActiveProjectData();
+                    this.setStep(state.currentStep);
+                }
+            },
+
+            handleSearch(query) {
+                state.searchQuery = query.toLowerCase();
+                renderDashboard();
+            },
+
+            setStep(stepNum) {
+                state.currentStep = stepNum;
+                
+                // Ocultar todos los paneles
+                document.querySelectorAll('.wizard-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`step-content-${stepNum}`).classList.remove('hidden');
+
+                // Actualizar estilos de pestañas de navegación
+                document.querySelectorAll('.wizard-tab').forEach(tab => {
+                    const step = parseInt(tab.getAttribute('data-step'));
+                    const numSpan = tab.querySelector('.step-num');
+                    
+                    if (step === stepNum) {
+                        tab.classList.add('bg-indigo-600/20', 'text-indigo-300', 'border', 'border-indigo-500/30');
+                        tab.classList.remove('text-slate-400', 'hover:bg-slate-900');
+                        numSpan.classList.add('bg-indigo-600', 'text-white');
+                        numSpan.classList.remove('bg-slate-800', 'text-slate-300');
+                    } else if (step < stepNum) {
+                        tab.classList.remove('bg-indigo-600/20', 'text-indigo-300', 'border', 'border-indigo-500/30');
+                        tab.classList.add('text-slate-300', 'hover:bg-slate-900');
+                        numSpan.classList.add('bg-emerald-600', 'text-white');
+                        numSpan.classList.remove('bg-slate-800', 'text-slate-300', 'bg-indigo-600');
+                        numSpan.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>';
+                    } else {
+                        tab.classList.remove('bg-indigo-600/20', 'text-indigo-300', 'border', 'border-indigo-500/30');
+                        tab.classList.add('text-slate-500', 'hover:bg-slate-900');
+                        numSpan.classList.add('bg-slate-800', 'text-slate-400');
+                        numSpan.classList.remove('bg-indigo-600', 'text-white', 'bg-emerald-600');
+                        numSpan.textContent = step;
+                    }
+                });
+
+                if (stepNum === 2) this.renderSitemap();
+                if (stepNum === 5) this.updateLivePreview();
+            },
+
+            openProject(id) {
+                state.activeProjectId = id;
+                state.currentStep = 1;
+                this.navigateTo('wizard');
+            },
+
+            loadActiveProjectData() {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj) return;
+
+                document.getElementById('wizard-project-title').textContent = proj.title;
+                document.getElementById('wizard-client-badge').textContent = proj.client;
+
+                // Cargar datos en Paso 1
+                const form1 = document.getElementById('form-brief');
+                form1.elements['title'].value = proj.title;
+                form1.elements['client'].value = proj.client;
+                form1.elements['niche'].value = proj.niche;
+                form1.elements['style'].value = proj.style || 'minimalista';
+                form1.elements['objective'].value = proj.objective || '';
+                form1.elements['colors'].value = proj.colors || '';
+
+                // Cargar Stack
+                if (proj.stack) {
+                    document.getElementById('stack-font').value = proj.stack.font || 'Inter';
+                    document.getElementById('stack-fa').checked = proj.stack.fa ?? true;
+                    document.getElementById('stack-animate').checked = proj.stack.animate ?? true;
+                }
+
+                // Vista previa código IA si existe
+                if (proj.generatedCode) {
+                    document.getElementById('code-output-preview').textContent = proj.generatedCode;
+                    document.getElementById('ai-result-preview').classList.remove('hidden');
+                } else {
+                    document.getElementById('ai-result-preview').classList.add('hidden');
+                }
+            },
+
+            // CRUD de Proyectos
+            openNewProjectModal() {
+                document.getElementById('modal-project-title').textContent = 'Nuevo Proyecto de Cliente';
+                document.getElementById('modal-project-id').value = '';
+                document.getElementById('modal-title-input').value = '';
+                document.getElementById('modal-client-input').value = '';
+                document.getElementById('modal-niche-input').value = '';
+                document.getElementById('modal-project').classList.remove('hidden');
+            },
+
+            openEditProjectModal(id) {
+                const proj = state.projects.find(p => p.id === id);
+                if (!proj) return;
+
+                document.getElementById('modal-project-title').textContent = 'Editar Proyecto';
+                document.getElementById('modal-project-id').value = proj.id;
+                document.getElementById('modal-title-input').value = proj.title;
+                document.getElementById('modal-client-input').value = proj.client;
+                document.getElementById('modal-niche-input').value = proj.niche;
+                document.getElementById('modal-project').classList.remove('hidden');
+            },
+
+            closeProjectModal() {
+                document.getElementById('modal-project').classList.add('hidden');
+            },
+
+            handleProjectFormSubmit(e) {
+                e.preventDefault();
+                const id = document.getElementById('modal-project-id').value;
+                const title = document.getElementById('modal-title-input').value;
+                const client = document.getElementById('modal-client-input').value;
+                const niche = document.getElementById('modal-niche-input').value;
+
+                if (id) {
+                    // Actualizar
+                    const proj = state.projects.find(p => p.id === id);
+                    if (proj) {
+                        proj.title = title;
+                        proj.client = client;
+                        proj.niche = niche;
+                    }
+                    showToast("Proyecto actualizado con éxito");
+                } else {
+                    // Crear
+                    const newProj = {
+                        id: 'proj_' + Math.random().toString(36).substr(2, 9),
+                        title,
+                        client,
+                        niche,
+                        style: 'minimalista',
+                        objective: 'Definir objetivo del proyecto web...',
+                        colors: 'Tonos neutros y corporativos',
+                        sitemap: [
+                            { name: 'Inicio', sections: ['Hero Banner', 'Servicios', 'Contacto'] }
+                        ],
+                        stack: { font: 'Inter', fa: true, animate: true },
+                        generatedCode: '<div class="p-8 text-center"><h1 class="text-2xl font-bold">Sitio en desarrollo</h1></div>'
+                    };
+                    state.projects.unshift(newProj);
+                    showToast("Proyecto creado con éxito");
+                }
+
+                saveToLocalStorage();
+                this.closeProjectModal();
+                renderDashboard();
+            },
+
+            promptDeleteProject(id) {
+                document.getElementById('delete-project-id').value = id;
+                document.getElementById('modal-delete').classList.remove('hidden');
+            },
+
+            closeDeleteModal() {
+                document.getElementById('modal-delete').classList.add('hidden');
+            },
+
+            confirmDeleteProject() {
+                const id = document.getElementById('delete-project-id').value;
+                state.projects = state.projects.filter(p => p.id !== id);
+                saveToLocalStorage();
+                this.closeDeleteModal();
+                showToast("Proyecto eliminado correctamente", "error");
+                renderDashboard();
+            },
+
+            // Wizard Pass Steps Actions
+            saveStep1(e) {
+                e.preventDefault();
+                const form = e.target;
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj) return;
+
+                proj.title = form.elements['title'].value;
+                proj.client = form.elements['client'].value;
+                proj.niche = form.elements['niche'].value;
+                proj.style = form.elements['style'].value;
+                proj.objective = form.elements['objective'].value;
+                proj.colors = form.elements['colors'].value;
+
+                saveToLocalStorage();
+                document.getElementById('wizard-project-title').textContent = proj.title;
+                document.getElementById('wizard-client-badge').textContent = proj.client;
+                showToast("Brief inicial guardado");
+                this.setStep(2);
+            },
+
+            renderSitemap() {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj) return;
+
+                const container = document.getElementById('sitemap-container');
+                container.innerHTML = '';
+
+                proj.sitemap.forEach((page, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-3';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3 flex-1 mr-4">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600/20 text-indigo-400 text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                                <input type="text" value="${page.name}" onchange="App.updatePageName(${idx}, this.value)" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-indigo-500 w-full max-w-xs">
+                            </div>
+                            <button onclick="App.removePage(${idx})" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Secciones Clave (separadas por comas)</label>
+                            <input type="text" value="${page.sections.join(', ')}" onchange="App.updatePageSections(${idx}, this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-indigo-500" placeholder="Ej. Hero, Servicios, FAQ, Contacto">
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            },
+
+            addPageToSitemap() {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj) return;
+                proj.sitemap.push({ name: 'Nueva Página', sections: ['Hero', 'Contenido'] });
+                saveToLocalStorage();
+                this.renderSitemap();
+            },
+
+            updatePageName(idx, val) {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj || !proj.sitemap[idx]) return;
+                proj.sitemap[idx].name = val;
+                saveToLocalStorage();
+            },
+
+            updatePageSections(idx, val) {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj || !proj.sitemap[idx]) return;
+                proj.sitemap[idx].sections = val.split(',').map(s => s.trim()).filter(Boolean);
+                saveToLocalStorage();
+            },
+
+            removePage(idx) {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj || proj.sitemap.length <= 1) {
+                    showToast("El sitemap debe tener al menos una página", "error");
+                    return;
+                }
+                proj.sitemap.splice(idx, 1);
+                saveToLocalStorage();
+                this.renderSitemap();
+            },
+
+            saveStep2() {
+                saveToLocalStorage();
+                showToast("Arquitectura y Sitemap guardados");
+                this.setStep(3);
+            },
+
+            saveStep3() {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj) return;
+
+                proj.stack = {
+                    font: document.getElementById('stack-font').value,
+                    fa: document.getElementById('stack-fa').checked,
+                    animate: document.getElementById('stack-animate').checked
+                };
+
+                saveToLocalStorage();
+                showToast("Stack tecnológico guardado");
+                this.setStep(4);
+            },
+
+            generateAIWebsite() {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj) return;
+
+                const loading = document.getElementById('ai-loading');
+                const loadingText = document.getElementById('ai-loading-text');
+                const previewResult = document.getElementById('ai-result-preview');
+                
+                loading.classList.remove('hidden');
+                previewResult.classList.add('hidden');
+
+                const stepsText = [
+                    "Analizando brief del cliente y objetivo...",
+                    "Estructurando páginas del sitemap con Tailwind...",
+                    "Aplicando paleta de colores y tipografía " + proj.stack.font + "...",
+                    "Generando interactividad y formularios funcionales..."
+                ];
+
+                let i = 0;
+                const interval = setInterval(() => {
+                    i++;
+                    if (i < stepsText.length) {
+                        loadingText.textContent = stepsText[i];
+                    }
+                }, 600);
+
+                setTimeout(() => {
+                    clearInterval(interval);
+                    loading.classList.add('hidden');
+
+                    // Generar código HTML SPA basado en el proyecto
+                    const code = `<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${proj.title} — ${proj.client}</title>
+    <script src="https://cdn.tailwindcss.com"><\\/script>
+    ${proj.stack.fa ? '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">' : ''}
+    <link href="https://fonts.googleapis.com/css2?family=${proj.stack.font.replace(/ /g, '+')}:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: '${proj.stack.font}', sans-serif; }</style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+    <!-- Navbar Responsivo -->
+    <nav class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center font-bold text-white shadow-lg">
+                    ${proj.title.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase()}
+                </div>
+                <div>
+                    <span class="font-bold text-base tracking-tight text-white block leading-tight">${proj.title}</span>
+                    <span class="text-xs text-indigo-400 font-medium">${proj.client}</span>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-300">
+                ${proj.sitemap.map(p => `<a href="#${p.name.toLowerCase().replace(/ /g, '-')}" class="hover:text-indigo-400 transition-colors">${p.name}</a>`).join('')}
+            </div>
+            <a href="#contacto" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition-all">Contacto</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="relative py-24 lg:py-32 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 overflow-hidden">
+        <div class="absolute inset-0 opacity-30 bg-[radial-gradient(#6366f1_1px,transparent_1px)] [background-size:24px_24px]"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center max-w-3xl space-y-6">
+            <span class="px-3.5 py-1.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-semibold uppercase tracking-wider">${proj.niche}</span>
+            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white">${proj.objective}</h1>
+            <p class="text-base sm:text-lg text-slate-400">Solución digital desarrollada a medida con diseño ${proj.style} y altos estándares de rendimiento.</p>
+            <div class="flex justify-center gap-4 pt-4">
+                <a href="#contacto" class="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl shadow-xl shadow-indigo-600/30 transition-all">Iniciar Consulta</a>
+                <a href="#servicios" class="px-8 py-3.5 bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-800 transition-all">Ver Secciones</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Secciones Sitemap -->
+    ${proj.sitemap.map((page, idx) => `
+    <section id="${page.name.toLowerCase().replace(/ /g, '-')}" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-900">
+        <div class="text-center max-w-xl mx-auto space-y-3 mb-16">
+            <h2 class="text-3xl font-bold text-white">${page.name}</h2>
+            <p class="text-sm text-slate-400">Sección principal enfocada en la experiencia de usuario y conversión.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-${Math.min(page.sections.length, 3)} gap-6">
+            ${page.sections.map(sec => `
+                <div class="bg-slate-900/60 border border-slate-800/80 p-6 rounded-2xl backdrop-blur-sm space-y-3 hover:border-indigo-500/50 transition-all">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600/10 text-indigo-400 border border-indigo-500/20 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-check text-sm"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-white">${sec}</h3>
+                    <p class="text-xs text-slate-400">Contenido optimizado para ${proj.client} en el sector de ${proj.niche}.</p>
+                </div>
+            `).join('')}
+        </div>
+    </section>
+    `).join('')}
+
+    <!-- Contacto Interactivo -->
+    <section id="contacto" class="py-20 bg-slate-900/40 border-t border-slate-900">
+        <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="text-center space-y-2">
+                <h2 class="text-3xl font-bold text-white">Contáctanos</h2>
+                <p class="text-sm text-slate-400">Envíanos un mensaje y nos pondremos en contacto contigo a la brevedad.</p>
+            </div>
+            <form onsubmit="event.preventDefault(); alert('¡Mensaje enviado con éxito a ' + '${proj.client}' + '!'); this.reset();" class="bg-slate-900 border border-slate-800 p-8 rounded-3xl space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Nombre Completo</label>
+                    <input type="text" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Tu nombre">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Correo Electrónico</label>
+                    <input type="email" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="tu@correo.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Mensaje</label>
+                    <textarea rows="4" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="¿Cómo podemos ayudarte?"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl shadow-lg shadow-indigo-600/20 transition-all">Enviar Mensaje</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-500 py-12 border-t border-slate-900 text-center text-xs">
+        <p>&copy; 2025 ${proj.client}. Todos los derechos reservados. Desarrollado con DevFlow Studio IA.</p>
+    </footer>
+</body>
+</html>`;
+
+                    proj.generatedCode = code;
+                    saveToLocalStorage();
+
+                    document.getElementById('code-output-preview').textContent = code;
+                    previewResult.classList.remove('hidden');
+                    showToast("¡SPA generada con éxito mediante IA!");
+                }, 2200);
+            },
+
+            copyGeneratedCode() {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj || !proj.generatedCode) return;
+                
+                navigator.clipboard.writeText(proj.generatedCode).then(() => {
+                    showToast("Código copiado al portapapeles");
+                });
+            },
+
+            setPreviewDevice(device) {
+                const wrapper = document.getElementById('iframe-wrapper');
+                const btnM = document.getElementById('btn-device-mobile');
+                const btnT = document.getElementById('btn-device-tablet');
+                const btnD = document.getElementById('btn-device-desktop');
+
+                [btnM, btnT, btnD].forEach(b => {
+                    b.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all';
+                });
+
+                if (device === 'mobile') {
+                    wrapper.style.maxWidth = '380px';
+                    wrapper.style.height = '600px';
+                    btnM.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white transition-all';
+                } else if (device === 'tablet') {
+                    wrapper.style.maxWidth = '768px';
+                    wrapper.style.height = '600px';
+                    btnT.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white transition-all';
+                } else {
+                    wrapper.style.maxWidth = '100%';
+                    wrapper.style.height = '600px';
+                    btnD.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white transition-all';
+                }
+            },
+
+            updateLivePreview() {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj || !proj.generatedCode) return;
+
+                const iframe = document.getElementById('live-preview-iframe');
+                iframe.srcdoc = proj.generatedCode;
+            },
+
+            openFullscreenModal() {
+                const proj = state.projects.find(p => p.id === state.activeProjectId);
+                if (!proj || !proj.generatedCode) return;
+
+                document.getElementById('fullscreen-title').textContent = `Vista Previa: ${proj.title} (${proj.client})`;
+                document.getElementById('fullscreen-iframe').srcdoc = proj.generatedCode;
+                document.getElementById('modal-fullscreen').classList.remove('hidden');
+            },
+
+            closeFullscreenModal() {
+                document.getElementById('modal-fullscreen').classList.add('hidden');
+            }
+        };
+
+        /**
+         * Renderizado del Dashboard Principal
+         */
+        function renderDashboard() {
+            const grid = document.getElementById('projects-grid');
+            const emptyState = document.getElementById('empty-state');
+            
+            const filtered = state.projects.filter(p => 
+                p.title.toLowerCase().includes(state.searchQuery) || 
+                p.client.toLowerCase().includes(state.searchQuery) ||
+                p.niche.toLowerCase().includes(state.searchQuery)
+            );
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(proj => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900 border border-slate-800/80 hover:border-indigo-500/40 rounded-3xl p-6 flex flex-col justify-between shadow-lg hover:shadow-xl transition-all group';
+                card.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between">
+                            <span class="text-xs px-2.5 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-lg font-medium">${proj.niche}</span>
+                            <div class="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="event.stopPropagation(); App.openEditProjectModal('${proj.id}')" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors" title="Editar proyecto">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="event.stopPropagation(); App.promptDeleteProject('${proj.id}')" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 flex items-center justify-center transition-colors" title="Eliminar proyecto">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-white group-hover:text-indigo-300 transition-colors">${proj.title}</h3>
+                            <p class="text-xs text-slate-400 font-medium mt-0.5"><i class="fa-regular fa-building mr-1"></i> ${proj.client}</p>
+                        </div>
+                        <p class="text-xs text-slate-400 line-clamp-2">${proj.objective || 'Sin objetivo definido...'}</p>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-800/80 flex items-center justify-between">
+                        <div class="flex items-center space-x-2 text-xs text-slate-500">
+                            <i class="fa-solid fa-sitemap"></i>
+                            <span>${proj.sitemap?.length || 1} Páginas</span>
+                        </div>
+                        <button onclick="App.openProject('${proj.id}')" class="px-4 py-2 bg-indigo-600/10 hover:bg-indigo-600 text-indigo-400 hover:text-white border border-indigo-500/20 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5">
+                            <span>Abrir Entorno</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Inicializar al cargar el DOM
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
