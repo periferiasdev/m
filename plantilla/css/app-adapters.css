@@ -52,3 +52,16 @@ body[data-madre-app="audio-child"] button:focus-visible,body[data-madre-app="aud
 body[data-madre-app="audio-child"] textarea:focus-visible,body[data-madre-app="audio-child"] select:focus-visible{
   outline:2px solid #fb7185!important;outline-offset:2px
 }
+
+/* Monitor: soporte visual cuando se abre dentro del portal MADRE. */
+body[data-madre-app="monitor"]{background:#080b16!important;color:#edf0f8!important;color-scheme:dark}
+body[data-madre-app="monitor"] header{background:rgba(11,15,28,.92)!important;border-color:rgba(255,255,255,.09)!important}
+body[data-madre-app="monitor"] .kpi,
+body[data-madre-app="monitor"] .card,
+body[data-madre-app="monitor"] .crud-panel,
+body[data-madre-app="monitor"] .empty,
+body[data-madre-app="monitor"] .modal-box{background:linear-gradient(145deg,#171d2c,#111625)!important;color:#edf0f8!important;border-color:rgba(255,255,255,.09)!important}
+body[data-madre-app="monitor"] .card p{color:#c1c8d8!important}
+body[data-madre-app="monitor"] input,
+body[data-madre-app="monitor"] select,
+body[data-madre-app="monitor"] textarea{background:#0e1423!important;color:#f1f3f9!important;border-color:#39435b!important}
