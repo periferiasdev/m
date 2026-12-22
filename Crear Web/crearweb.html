@@ -1425,6 +1425,7 @@
         const fullPrompt = `Crea un ${type} con tono ${tone} sobre el tema: "${prompt}". Organízalo con subtítulos y estructura clara.`;
         const result = await callGeminiAPI(fullPrompt);
         output.innerText = result;
+        persistWorkspace();
         showToast('Contenido generado exitosamente');
       } catch (err) {
         output.innerText = `Error: ${err.message}`;
@@ -1447,6 +1448,7 @@
         const fullPrompt = `Sintetiza código listo para producción en ${lang} para el requerimiento: "${prompt}". Retorna únicamente el código funcional sin preámbulos.`;
         const result = await callGeminiAPI(fullPrompt);
         output.innerText = result;
+        persistWorkspace();
         showToast('Código sintetizado');
       } catch (err) {
         output.innerText = `// Error: ${err.message}`;
@@ -1483,6 +1485,7 @@
         const fullPrompt = `Crea un sitio Web completo y autocontenido en HTML5 con CSS3 y JS interno. Tipo: ${state.selectedChispaType}. Detalle adicional: ${extra}. Incluye encabezado moderno, héroe responsivo, sección de tarjetas y pie de página. Devuelve ÚNICAMENTE código HTML puro dentro de un bloque HTML.`;
         const result = await callGeminiAPI(fullPrompt);
         output.innerText = result;
+        persistWorkspace();
         showToast('Prototipo Web generado');
       } catch (err) {
         output.innerText = `Error: ${err.message}`;
@@ -1601,6 +1604,7 @@
         const fullPrompt = `Crea especificaciones visuales y tokens CSS para el componente: "${prompt}" con estilo: ${style}. Incluye variables CSS de colores y sombras.`;
         const result = await callGeminiAPI(fullPrompt);
         output.innerText = result;
+        persistWorkspace();
         showToast('Tokens UI listos');
       } catch (err) {
         output.innerText = `Error: ${err.message}`;
@@ -1623,6 +1627,7 @@
         const prompt = `Como Arquitecto Full Stack Senior, genera un Prompt Master detallado para guiar a una IA en el desarrollo completo de: "${name}". Descripción: "${desc}". Estructura backend, frontend, base de datos y diseño.`;
         const result = await callGeminiAPI(prompt);
         output.innerText = result;
+        persistWorkspace();
         showToast('Prompt Master generado');
       } catch (err) {
         output.innerText = `Error: ${err.message}`;
