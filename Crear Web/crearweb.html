@@ -1325,6 +1325,7 @@
         state.model = window.MADRE_API?.getGeminiModel?.() || shared.geminiModel || state.model;
         updateApiKeyBadge(true);
       } else {
+        state.apiKey = '';
         updateApiKeyBadge(false);
       }
     }
@@ -1418,7 +1419,7 @@
         return;
       }
 
-      output.innerText = 'Redactando con Gemini 3.6 Flash...';
+      output.innerText = `Redactando con ${window.MADRE_API?.getGeminiModel?.() || state.model}...`;
 
       try {
         const fullPrompt = `Crea un ${type} con tono ${tone} sobre el tema: "${prompt}". Organízalo con subtítulos y estructura clara.`;
@@ -1496,6 +1497,7 @@
       }
       const match = codeText.match(/```(?:html)?\s*([\s\S]*?)```/i);
       document.getElementById('ide_code_input').value = match ? match[1].trim() : codeText;
+      persistWorkspace();
       switchModule('ide');
       runIDERender();
       showToast('Sitio cargado en el Sandbox IDE');
@@ -1504,7 +1506,6 @@
     function runIDERender() {
       const code = document.getElementById('ide_code_input').value;
       const iframe = document.getElementById('ide_preview_iframe');
-      const doc = iframe.contentDocument || iframe.contentWindow.document;
       iframe.setAttribute('sandbox', 'allow-scripts');
       iframe.srcdoc = code;
     }
