@@ -12,7 +12,7 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - [ ] AppStudio Nexus (`microapps1.html`): catálogo, generación e instalación de microapps, IDE, Kanban, notas, Pomodoro y backup.
 - [x] Nexus Servicios (`nexus.html`): chat IA conectado a API global MADRE y persistencia del historial; formulario guarda leads en namespace MADRE con nombre/email/negocio/servicio/mensaje; panel muestra registros locales reales y elimina datos/métricas ficticios; login informa que no hay autenticación real. Pendiente backend para recepción remota y autenticación.
 - [x] Suite Creativa (`suite_creativa.tsx`): fuente conectada a clave/modelo global MADRE para Gemini texto/visión, Imagen y TTS; persiste tablero, preferencias y resultados textuales en namespace propio. Las salidas binarias temporales no se guardan.
-- [ ] Compilar Suite Creativa con build reproducible e integrar en launcher; hoy sigue siendo fuente TSX no registrada.
+- [ ] Completar compilación validada e integrar Suite Creativa en launcher. Se añadieron entrada HTML, bootstrap React, Vite y workflow de build que publica un artefacto; falta ejecución CI satisfactoria y decisión de publicación del artefacto.
 
 ## Hallazgos que condicionan la migración
 
@@ -57,7 +57,8 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - [ ] Definir backend seguro para formularios/leads y avisos de privacidad. La persistencia actual es local al navegador, no sincroniza ni notifica al equipo.
 
 ### Etapa 5 — Integración y QA
-- [ ] Integrar Suite Creativa con un build reproducible y registrar su entrada en el launcher.
+- [x] Preparar entrada HTML, bootstrap React, configuración Vite y workflow CI para compilar Suite Creativa y publicar un artefacto de 14 días.
+- [ ] Obtener un build CI exitoso, incorporar lockfile npm y definir cómo se publica el artefacto estático antes de registrar Suite Creativa en el launcher.
 - [ ] Verificar cada acción visible, estados vacíos, errores y exportaciones.
 - [ ] Ejecutar pruebas de regresión en escritorio y móvil.
 - [ ] Documentar variables, endpoints y pasos de despliegue.
@@ -102,3 +103,13 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - Se limitó el atributo `allow` del iframe del launcher a lectura/escritura del portapapeles; se retiraron permisos de cámara y micrófono que no se justifican en estas cinco apps.
 - Suite Creativa continúa como fuente TSX sin build ni registro en launcher. Su endpoint de Imagen y el modelo especializado TTS no se deben confundir con el selector general de modelos de texto; requieren validación de disponibilidad y compilación antes de exponerlos como funciones operativas.
 - Pendiente de QA: comprobar orden de carga, llamadas de Gemini en las cuatro apps, selector de modelos, configuración heredada, permisos del launcher y los flujos de error. La clave API sigue en el cliente y debe migrarse a un proxy backend para despliegue público.
+
+
+## Actualización de build Suite Creativa — 22/12/2026
+
+- Se identificaron las dependencias directas de la fuente: React, React DOM y Lucide React. Se añadieron versiones directas fijadas en `package.json` y configuración Vite para compilar la entrada `Crear Web/suite-creativa.html`.
+- Se añadieron `suite-creativa-main.tsx` como bootstrap React y `suite-creativa.html` como punto de entrada. La compilación genera el sitio estático en `dist/crear-web`.
+- Se añadió el workflow `.github/workflows/build-crear-web.yml` para instalar dependencias, ejecutar Vite y conservar el artefacto `suite-creativa-build` durante 14 días.
+- No se registró todavía la app en `Crear Web/index.html`: el launcher apunta a recursos versionados y el artefacto de CI aún no tiene una ruta de publicación persistente. Registrar un destino inexistente dejaría una tarjeta rota.
+- Limitaciones pendientes: no se pudo generar `package-lock.json` en el entorno de trabajo por falta de respuesta del registro npm; el workflow fija versiones directas, pero aún no garantiza resolución transitiva reproducible. El HTML usa Tailwind Play CDN para mantener los estilos utilitarios de la fuente; debe reemplazarse por CSS compilado antes de producción. Tampoco se ha ejecutado todavía un build CI ni una prueba de navegador.
+- Seguridad: las llamadas a Imagen y TTS siguen utilizando la clave del navegador; el API Bridge general no las protege. Se requiere proxy backend antes de publicar el servicio con una clave compartida.
