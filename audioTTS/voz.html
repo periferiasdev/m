@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VocalPulse AI - Estudio de Voz Inteligente & Analytics</title>
+    <style>
+        :root {
+            --bg-base: #090d16;
+            --bg-surface: #111827;
+            --bg-card: #1f293d;
+            --bg-card-hover: #28354d;
+            --accent-primary: #8b5cf6;
+            --accent-primary-hover: #7c3aed;
+            --accent-secondary: #06b6d4;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --glass-bg: rgba(17, 24, 39, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-glow: 0 0 25px rgba(139, 92, 246, 0.15);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- Custom Scrollbar --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        /* --- Header & Nav --- */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 1.35rem;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        .logo-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: #fff;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--accent-green);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .dot-pulse {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.25rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover));
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+        }
+
+        /* --- Main Layout --- */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* --- Hero Dashboard Section --- */
+        .hero-dashboard {
+            background: radial-gradient(circle at 80% -20%, rgba(139, 92, 246, 0.15), transparent 50%),
+                        radial-gradient(circle at 20% 120%, rgba(6, 182, 212, 0.12), transparent 50%),
+                        var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .hero-content h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 30%, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content p {
+            color: var(--text-muted);
+            max-width: 600px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .hero-stats-quick {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .quick-stat-pill {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1.25rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .quick-stat-pill span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .quick-stat-pill strong {
+            font-size: 1.25rem;
+            color: var(--accent-secondary);
+        }
+
+        /* --- Metric Cards Grid --- */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .metric-card:hover {
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .metric-title {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .metric-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .metric-icon svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--accent-primary);
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .metric-footer {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .trend-up {
+            color: var(--accent-green);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .trend-down {
+            color: var(--accent-pink);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .metric-trend-label {
+            color: var(--text-muted);
+        }
+
+        /* --- Dashboard Studio Section --- */
+        .dashboard-main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-title svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--accent-secondary);
+        }
+
+        /* --- TTS Interactive Studio Controls --- */
+        .tts-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            flex: 1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .tts-textarea {
+            width: 100%;
+            height: 110px;
+            background: var(--bg-base);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            resize: none;
+            transition: var(--transition);
+        }
+
+        .tts-textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .select-input, .range-input {
+            width: 100%;
+            background: var(--bg-base);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.6rem;
+            border-radius: var(--radius-sm);
+            outline: none;
+            font-size: 0.85rem;
+        }
+
+        .select-input:focus {
+            border-color: var(--accent-primary);
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        input[type=range] {
+            accent-color: var(--accent-primary);
+            flex: 1;
+        }
+
+        /* Audio Visualizer Box */
+        .visualizer-box {
+            background: var(--bg-base);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            height: 90px;
+            overflow: hidden;
+        }
+
+        #visualizerCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .studio-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* --- Analytics Charts Section --- */
+        .chart-container {
+            position: relative;
+            flex: 1;
+            min-height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas.chart-canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* --- Recent Activity Table Section --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            padding: 0.85rem 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .data-table tbody tr {
+            transition: var(--transition);
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .voice-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .voice-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        .badge-tag {
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-neural {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent-primary);
+        }
+
+        .badge-emotion {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent-secondary);
+        }
+
+        .action-icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.4rem;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .action-icon-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- Footer --- */
+        footer {
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            margin-top: auto;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--text-main);
+        }
+
+        /* Responsive Navigation Toggle */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .hero-dashboard {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .hero-stats-quick {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="brand-logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="22"></line>
+                    </svg>
+                </div>
+                <span>VocalPulse<span style="color:var(--accent-primary)">.ai</span></span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#" class="nav-link active">Dashboard</a></li>
+                <li><a href="#" class="nav-link">Estudio TTS</a></li>
+                <li><a href="#" class="nav-link">Clonación de Voz</a></li>
+                <li><a href="#" class="nav-link">Analíticas</a></li>
+                <li><a href="#" class="nav-link">API Keys</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <div class="badge-status">
+                    <span class="dot-pulse"></span>
+                    <span>API Online</span>
+                </div>
+                <button class="btn btn-secondary" style="padding: 0.5rem 0.8rem;" id="themeToggle" title="Cambiar Tema">
+                    🌙
+                </button>
+                <div class="user-avatar" title="Perfil de usuario">AI</div>
+                <button class="mobile-menu-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-dashboard">
+            <div class="hero-content">
+                <h1>Estudio de Voz Neural & Analítica</h1>
+                <p>Genera locuciones hiperrealistas con IA de última generación, supervisa la latencia y analiza el consumo de caracteres en tiempo real.</p>
+            </div>
+            <div class="hero-stats-quick">
+                <div class="quick-stat-pill">
+                    <span>Plan Actual</span>
+                    <strong>Enterprise AI</strong>
+                </div>
+                <div class="quick-stat-pill">
+                    <span>Créditos Restantes</span>
+                    <strong>1,420,000</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Metrics Grid -->
+        <section class="metrics-grid">
+            <!-- Card 1 -->
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Caracteres Procesados</span>
+                    <div class="metric-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+                    </div>
+                </div>
+                <div class="metric-value" id="statChars">842,510</div>
+                <div class="metric-footer">
+                    <span class="trend-up">▲ 14.2%</span>
+                    <span class="metric-trend-label">vs. mes anterior</span>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Archivos Generados</span>
+                    <div class="metric-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13M9 9l12-2M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+                    </div>
+                </div>
+                <div class="metric-value" id="statFiles">12,480</div>
+                <div class="metric-footer">
+                    <span class="trend-up">▲ 8.7%</span>
+                    <span class="metric-trend-label">vs. mes anterior</span>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Latencia Promedio</span>
+                    <div class="metric-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                </div>
+                <div class="metric-value">138 ms</div>
+                <div class="metric-footer">
+                    <span class="trend-up" style="color:var(--accent-secondary)">▼ 12ms</span>
+                    <span class="metric-trend-label">Optimización Neural</span>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Voces Activas</span>
+                    <div class="metric-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                    </div>
+                </div>
+                <div class="metric-value">48 / 60</div>
+                <div class="metric-footer">
+                    <span class="trend-up">● 12 Clonadas</span>
+                    <span class="metric-trend-label">Modelos Custom</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Studio & Chart Grid -->
+        <section class="dashboard-main-grid">
+            <!-- Left: Interactive TTS Studio Playground -->
+            <div class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        Estudio Integrado TTS
+                    </div>
+                    <span style="font-size: 0.8rem; color: var(--accent-secondary); font-weight: 600;">Motor Multilingüe v4.2</span>
+                </div>
+
+                <div class="tts-controls">
+                    <div class="form-group">
+                        <div class="form-label">
+                            <span>Texto de Entrada</span>
+                            <span id="charCounter">0 / 5000 car.</span>
+                        </div>
+                        <textarea class="tts-textarea" id="ttsInput" placeholder="Introduce el texto aquí para sintetizar voz con modulación de emociones...">Bienvenido a VocalPulse AI. Tu plataforma de generación de voz con inteligencia artificial multilingüe.</textarea>
+                    </div>
+
+                    <div class="grid-2col">
+                        <div class="form-group">
+                            <label class="form-label">Voz Modelo</label>
+                            <select class="select-input" id="voiceSelect">
+                                <option value="es-ES-Sofia">Sofía (Español Neutral - Expresiva)</option>
+                                <option value="es-MX-Mateo">Mateo (Español México - Calmo)</option>
+                                <option value="en-US-Ava">Ava (English US - Conversational)</option>
+                                <option value="es-CL-Elena">Elena (Español Chile - Pro)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Estilo Emocional</label>
+                            <select class="select-input" id="emotionSelect">
+                                <option value="neutral">Neutral / Profesional</option>
+                                <option value="cheerful">Alegre / Entusiasta</option>
+                                <option value="empathetic">Empático / Cálido</option>
+                                <option value="dramatic">Narrativo / Dramático</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2col">
+                        <div class="form-group">
+                            <div class="form-label">
+                                <span>Velocidad</span>
+                                <span id="speedVal">1.0x</span>
+                            </div>
+                            <div class="range-container">
+                                <input type="range" id="speedRange" min="0.5" max="2" step="0.1" value="1.0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="form-label">
+                                <span>Tono (Pitch)</span>
+                                <span id="pitchVal">0 dB</span>
+                            </div>
+                            <div class="range-container">
+                                <input type="range" id="pitchRange" min="-5" max="5" step="0.5" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visualizer Box -->
+                    <div class="visualizer-box">
+                        <canvas id="visualizerCanvas"></canvas>
+                    </div>
+
+                    <div class="studio-actions">
+                        <button class="btn btn-primary" id="btnSynthesize" style="flex:1;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            Sintetizar & Reproducir
+                        </button>
+                        <button class="btn btn-secondary" id="btnDownload">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            WAV
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Analytics & Usage Charts -->
+            <div class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        Métricas de Consumo Diario
+                    </div>
+                    <select class="select-input" style="width: auto; padding: 0.3rem 0.5rem;" id="chartTimeframe">
+                        <option value="7d">Últimos 7 días</option>
+                        <option value="30d">Últimos 30 días</option>
+                    </select>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="analyticsChart" class="chart-canvas"></canvas>
+                </div>
+
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--accent-primary);"></div>
+                        <span>Caracteres (k)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--accent-secondary);"></div>
+                        <span>Peticiones API</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Table Section: Recent Audio Tasks -->
+        <section class="panel-box" style="margin-bottom: 2rem;">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    Historial de Síntesis Recientes
+                </div>
+                <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">Ver Todo</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID Tarea</th>
+                            <th>Voz Utilizada</th>
+                            <th>Emoción</th>
+                            <th>Duración</th>
+                            <th>Caracteres</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th style="text-align: right;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- JS populated dynamic rows -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-info">
+                <span>&copy; 2025 VocalPulse AI Technologies Inc. Todos los derechos reservados.</span>
+            </div>
+            <ul class="footer-links">
+                <li><a href="#">Documentación API</a></li>
+                <li><a href="#">Estado de Red</a></li>
+                <li><a href="#">Términos y Privacidad</a></li>
+                <li><a href="#">Soporte Técnico</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. Audio Visualizer Canvas Effect ---
+        const visualizerCanvas = document.getElementById('visualizerCanvas');
+        const vCtx = visualizerCanvas.getContext('2d');
+        let isPlaying = false;
+        let animationFrameId;
+        let bars = 40;
+
+        function resizeCanvas() {
+            visualizerCanvas.width = visualizerCanvas.offsetWidth;
+            visualizerCanvas.height = visualizerCanvas.offsetHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawVisualizer() {
+            vCtx.clearRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+            const width = visualizerCanvas.width;
+            const height = visualizerCanvas.height;
+            const barWidth = width / bars;
+
+            for (let i = 0; i < bars; i++) {
+                let barHeight = isPlaying 
+                    ? Math.random() * (height * 0.75) + 10 
+                    : Math.sin(Date.now() * 0.003 + i * 0.2) * 8 + 12;
+
+                const x = i * barWidth;
+                const y = (height - barHeight) / 2;
+
+                const gradient = vCtx.createLinearGradient(0, y, 0, y + barHeight);
+                gradient.addColorStop(0, '#8b5cf6');
+                gradient.addColorStop(1, '#06b6d4');
+
+                vCtx.fillStyle = gradient;
+                vCtx.beginPath();
+                vCtx.roundRect(x + 2, y, barWidth - 4, barHeight, 4);
+                vCtx.fill();
+            }
+
+            animationFrameId = requestAnimationFrame(drawVisualizer);
+        }
+        drawVisualizer();
+
+        // --- 2. Interactive Controls Logic ---
+        const ttsInput = document.getElementById('ttsInput');
+        const charCounter = document.getElementById('charCounter');
+        const speedRange = document.getElementById('speedRange');
+        const speedVal = document.getElementById('speedVal');
+        const pitchRange = document.getElementById('pitchRange');
+        const pitchVal = document.getElementById('pitchVal');
+        const btnSynthesize = document.getElementById('btnSynthesize');
+
+        // Character counter
+        ttsInput.addEventListener('input', () => {
+            const count = ttsInput.value.length;
+            charCounter.textContent = `${count} / 5000 car.`;
+            if (count > 5000) {
+                charCounter.style.color = 'var(--accent-pink)';
+            } else {
+                charCounter.style.color = 'var(--text-muted)';
+            }
+        });
+        // Initial call
+        charCounter.textContent = `${ttsInput.value.length} / 5000 car.`;
+
+        speedRange.addEventListener('input', (e) => {
+            speedVal.textContent = parseFloat(e.target.value).toFixed(1) + 'x';
+        });
+
+        pitchRange.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            pitchVal.textContent = (val > 0 ? '+' : '') + val + ' dB';
+        });
+
+        // Speech Synthesis Integration (Native Web Speech API + Visualizer Trigger)
+        btnSynthesize.addEventListener('click', () => {
+            const text = ttsInput.value.trim();
+            if (!text) return;
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop any active speech
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = parseFloat(speedRange.value);
+                utterance.pitch = 1 + (parseFloat(pitchRange.value) / 10);
+
+                utterance.onstart = () => {
+                    isPlaying = true;
+                    btnSynthesize.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Reproduciendo...`;
+                };
+
+                utterance.onend = () => {
+                    isPlaying = false;
+                    btnSynthesize.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Sintetizar & Reproducir`;
+                    addNewRowToTable(text);
+                };
+
+                utterance.onerror = () => {
+                    isPlaying = false;
+                    btnSynthesize.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Sintetizar & Reproducir`;
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                // Fallback simulation if Speech API not supported
+                isPlaying = true;
+                btnSynthesize.innerHTML = `Sintetizando...`;
+                setTimeout(() => {
+                    isPlaying = false;
+                    btnSynthesize.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Sintetizar & Reproducir`;
+                    addNewRowToTable(text);
+                }, 3000);
+            }
+        });
+
+        // --- 3. Analytics Chart Rendering (Vanilla Canvas Implementation) ---
+        const chartCanvas = document.getElementById('analyticsChart');
+        const ctx = chartCanvas.getContext('2d');
+
+        const chartData7d = {
+            labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+            chars: [120, 190, 150, 240, 220, 310, 280],
+            requests: [45, 72, 60, 95, 88, 120, 110]
+        };
+
+        function renderChart(data) {
+            const rect = chartCanvas.getBoundingClientRect();
+            chartCanvas.width = rect.width * window.devicePixelRatio;
+            chartCanvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const width = rect.width;
+            const height = rect.height;
+            const padding = 40;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const maxVal = Math.max(...data.chars) * 1.15;
+            const pointsCount = data.labels.length;
+            const stepX = (width - padding * 2) / (pointsCount - 1);
+
+            // Grid lines
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 4; i++) {
+                const y = padding + (height - padding * 2) * (i / 3);
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+
+            // Draw Area Gradient for Characters
+            const gradChars = ctx.createLinearGradient(0, 0, 0, height);
+            gradChars.addColorStop(0, 'rgba(139, 92, 246, 0.35)');
+            gradChars.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+
+            ctx.beginPath();
+            data.chars.forEach((val, i) => {
+                const x = padding + i * stepX;
+                const y = height - padding - (val / maxVal) * (height - padding * 2);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.lineTo(padding + (pointsCount - 1) * stepX, height - padding);
+            ctx.lineTo(padding, height - padding);
+            ctx.closePath();
+            ctx.fillStyle = gradChars;
+            ctx.fill();
+
+            // Draw Line for Characters
+            ctx.beginPath();
+            data.chars.forEach((val, i) => {
+                const x = padding + i * stepX;
+                const y = height - padding - (val / maxVal) * (height - padding * 2);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Draw Line for Requests
+            ctx.beginPath();
+            data.requests.forEach((val, i) => {
+                const x = padding + i * stepX;
+                const y = height - padding - (val / maxVal) * (height - padding * 2);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw Dots & Labels
+            data.labels.forEach((label, i) => {
+                const x = padding + i * stepX;
+                const val = data.chars[i];
+                const y = height - padding - (val / maxVal) * (height - padding * 2);
+
+                // Point
+                ctx.fillStyle = '#8b5cf6';
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Text
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '11px system-ui';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, x, height - 12);
+            });
+        }
+
+        setTimeout(() => renderChart(chartData7d), 100);
+        window.addEventListener('resize', () => renderChart(chartData7d));
+
+        // --- 4. Recent Activity Data Table ---
+        const initialTasks = [
+            { id: 'TASK-9042', voice: 'Sofía', avatar: 'S', emotion: 'Alegre', duration: '00:14', chars: 210, date: 'Hace 2 min', status: 'Completado' },
+            { id: 'TASK-9041', voice: 'Mateo', avatar: 'M', emotion: 'Neutral', duration: '00:45', chars: 680, date: 'Hace 18 min', status: 'Completado' },
+            { id: 'TASK-9040', voice: 'Ava', avatar: 'A', emotion: 'Conversacional', duration: '01:02', chars: 950, date: 'Hace 1 hora', status: 'Completado' },
+            { id: 'TASK-9039', voice: 'Elena', avatar: 'E', emotion: 'Narrativo', duration: '00:28', chars: 340, date: 'Hace 3 horas', status: 'Completado' }
+        ];
+
+        const tableBody = document.getElementById('tableBody');
+
+        function populateTable(tasks) {
+            tableBody.innerHTML = '';
+            tasks.forEach(task => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-family: monospace; font-weight: 600; color: var(--accent-secondary);">${task.id}</td>
+                    <td>
+                        <div class="voice-pill">
+                            <div class="voice-avatar">${task.avatar}</div>
+                            <span>${task.voice}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge-tag badge-emotion">${task.emotion}</span></td>
+                    <td>${task.duration}</td>
+                    <td>${task.chars}</td>
+                    <td style="color: var(--text-muted);">${task.date}</td>
+                    <td><span class="badge-tag badge-neural">● ${task.status}</span></td>
+                    <td style="text-align: right;">
+                        <button class="action-icon-btn" title="Reproducir">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        </button>
+                        <button class="action-icon-btn" title="Descargar Audio">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        populateTable(initialTasks);
+
+        function addNewRowToTable(text) {
+            const voiceSelect = document.getElementById('voiceSelect');
+            const emotionSelect = document.getElementById('emotionSelect');
+            const selectedVoiceText = voiceSelect.options[voiceSelect.selectedIndex].text.split(' ')[0];
+            const selectedEmotion = emotionSelect.options[emotionSelect.selectedIndex].text.split('/')[0];
+
+            const newId = 'TASK-' + Math.floor(1000 + Math.random() * 9000);
+            const estSeconds = Math.max(2, Math.ceil(text.length / 15));
+            const durationStr = `00:${estSeconds < 10 ? '0' : ''}${estSeconds}`;
+
+            const newTask = {
+                id: newId,
+                voice: selectedVoiceText,
+                avatar: selectedVoiceText.charAt(0),
+                emotion: selectedEmotion,
+                duration: durationStr,
+                chars: text.length,
+                date: 'Ahora mismo',
+                status: 'Completado'
+            };
+
+            initialTasks.unshift(newTask);
+            if (initialTasks.length > 6) initialTasks.pop();
+            populateTable(initialTasks);
+
+            // Update Header Stats Live
+            const statChars = document.getElementById('statChars');
+            const currentVal = parseInt(statChars.textContent.replace(/,/g, ''));
+            statChars.textContent = (currentVal + text.length).toLocaleString();
+        }
+
+        // --- 5. Theme Toggle Simulation ---
+        const themeToggle = document.getElementById('themeToggle');
+        let isDark = true;
+        themeToggle.addEventListener('click', () => {
+            isDark = !isDark;
+            if (!isDark) {
+                document.documentElement.style.setProperty('--bg-base', '#f3f4f6');
+                document.documentElement.style.setProperty('--bg-surface', '#ffffff');
+                document.documentElement.style.setProperty('--bg-card', '#f9fafb');
+                document.documentElement.style.setProperty('--text-main', '#111827');
+                document.documentElement.style.setProperty('--text-muted', '#6b7280');
+                document.documentElement.style.setProperty('--border-color', 'rgba(0, 0, 0, 0.08)');
+                themeToggle.textContent = '☀️';
+            } else {
+                document.documentElement.style.setProperty('--bg-base', '#090d16');
+                document.documentElement.style.setProperty('--bg-surface', '#111827');
+                document.documentElement.style.setProperty('--bg-card', '#1f293d');
+                document.documentElement.style.setProperty('--text-main', '#f9fafb');
+                document.documentElement.style.setProperty('--text-muted', '#9ca3af');
+                document.documentElement.style.setProperty('--border-color', 'rgba(255, 255, 255, 0.08)');
+                themeToggle.textContent = '🌙';
+            }
+            renderChart(chartData7d);
+        });
+    </script>
+</body>
+</html>

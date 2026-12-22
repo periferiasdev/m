@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio AI — Estudio de Voz TTS (SPA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Animación suave para barras del ecualizador durante reproducción */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqPulse 0.9s ease-in-out infinite;
+    }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.3);
+    }
+    /* Scrollbar discreta en modo oscuro */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Banner de notificación (Toast) -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed top-5 right-5 z-50 hidden items-center gap-2.5 bg-indigo-600 text-white px-4 py-3 rounded-xl shadow-2xl border border-indigo-400/60 transition-all"
+  >
+    <svg class="w-4 h-4 text-amber-300 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+      <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" />
+    </svg>
+    <span id="toast-message" class="text-sm font-medium"></span>
+  </div>
+
+  <!-- Encabezado superior -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-40 px-4 sm:px-6 py-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent">
+            Studio AI — Estudio de Voz TTS
+          </h1>
+          <p class="text-xs text-slate-400">
+            Aplicación SPA en HTML5, CSS y JavaScript • Síntesis y Locución Inteligente
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span class="hidden sm:inline-flex items-center gap-2 text-xs bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-700 text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Motor TTS Listo</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de navegación SPA -->
+  <nav class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 overflow-x-auto">
+    <div class="max-w-7xl mx-auto flex gap-2 min-w-max py-2">
+      <button
+        type="button"
+        data-tab="studio"
+        onclick="switchTab('studio')"
+        class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+        </svg>
+        <span>Estudio de Voz</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="presets"
+        onclick="switchTab('presets')"
+        class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Guiones y Plantillas</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="history"
+        onclick="switchTab('history')"
+        class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Historial (<span id="history-count">0</span>)</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="config"
+        onclick="switchTab('config')"
+        class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>API & Parámetros</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Contenido principal de la SPA -->
+  <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+
+    <!-- ==================================================== -->
+    <!-- VISTA 1: ESTUDIO DE VOZ TTS -->
+    <!-- ==================================================== -->
+    <section id="view-studio" class="spa-view grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Columna izquierda: Configuración y texto -->
+      <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+            </svg>
+            <span>Locución y Texto</span>
+          </h2>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="clearTtsText()"
+              class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            >
+              Limpiar
+            </button>
+            <button
+              type="button"
+              onclick="copyTtsText()"
+              class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            >
+              Copiar
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="tts-text" class="text-xs font-semibold text-slate-400">
+              Texto para narrar o convertir a audio
+            </label>
+            <span id="char-counter" class="text-xs text-slate-500">0 caracteres</span>
+          </div>
+          <textarea
+            id="tts-text"
+            rows="6"
+            oninput="updateCharCounter()"
+            placeholder="Escribe aquí el guion, anuncio, introducción de podcast o texto que deseas narrar..."
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 leading-relaxed"
+          >¡Bienvenidos a Studio AI! Hoy exploramos cómo transformar ideas escritas en narraciones claras, expresivas y listas para cualquier producción digital.</textarea>
+        </div>
+
+        <!-- Selector de voz y emoción -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="tts-voice" class="block text-xs font-semibold text-slate-400 mb-1">
+              Voz Predeterminada
+            </label>
+            <select
+              id="tts-voice"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
+            >
+              <option value="Aoede" selected>Aoede (Femenina Cálida)</option>
+              <option value="Kore">Kore (Femenina Clara)</option>
+              <option value="Zephyr">Zephyr (Masculina Suave)</option>
+              <option value="Puck">Puck (Masculina Dinámica)</option>
+              <option value="Fenrir">Fenrir (Masculina Profunda)</option>
+              <option value="Charon">Charon (Masculina Seria)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="tts-emotion" class="block text-xs font-semibold text-slate-400 mb-1">
+              Intención / Emoción
+            </label>
+            <select
+              id="tts-emotion"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
+            >
+              <option value="entusiasta y dinámico" selected>Entusiasta</option>
+              <option value="profesional y calmado">Profesional</option>
+              <option value="susurrado y cálido">Susurrado</option>
+              <option value="alegre e inspirador">Alegre</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Controles finos de velocidad y tono -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-950/80 border border-slate-800/80 rounded-xl p-3.5">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="speech-rate" class="font-medium text-slate-400">Velocidad</label>
+              <span id="rate-value" class="text-indigo-400 font-semibold">1.0x</span>
+            </div>
+            <input
+              id="speech-rate"
+              type="range"
+              min="0.6"
+              max="1.6"
+              step="0.1"
+              value="1.0"
+              oninput="document.getElementById('rate-value').textContent = parseFloat(this.value).toFixed(1) + 'x'"
+              class="w-full accent-indigo-500 cursor-pointer"
+            />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="speech-pitch" class="font-medium text-slate-400">Tono (Pitch)</label>
+              <span id="pitch-value" class="text-indigo-400 font-semibold">1.0</span>
+            </div>
+            <input
+              id="speech-pitch"
+              type="range"
+              min="0.5"
+              max="1.6"
+              step="0.1"
+              value="1.0"
+              oninput="document.getElementById('pitch-value').textContent = parseFloat(this.value).toFixed(1)"
+              class="w-full accent-indigo-500 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+          <button
+            id="btn-generate-tts"
+            type="button"
+            onclick="handleGenerateTts()"
+            class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+          >
+            <svg id="tts-spinner" class="w-4 h-4 animate-spin hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="btn-tts-label">✨ Generar Voz TTS</span>
+          </button>
+
+          <button
+            id="btn-browser-speech"
+            type="button"
+            onclick="toggleBrowserSpeech()"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition-colors"
+            title="Escucha rápida en el navegador mediante Web Speech API"
+          >
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="browser-speech-label">Escuchar en Vivo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Reproductor y consola de salida -->
+      <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between min-h-[420px]">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="text-base font-semibold text-slate-200">Monitor de Audio Generado</h3>
+          <span id="audio-mode-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+            Sin audio activo
+          </span>
+        </div>
+
+        <!-- Estado vacío -->
+        <div id="audio-empty-state" class="flex-1 flex flex-col items-center justify-center text-center text-slate-500 py-10 space-y-3">
+          <div class="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-slate-600">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+          </div>
+          <p id="audio-status-text" class="text-sm max-w-sm">
+            Presiona <strong class="text-slate-300">Generar Voz TTS</strong> para sintetizar una pista WAV o usa <strong class="text-slate-300">Escuchar en Vivo</strong>.
+          </p>
+        </div>
+
+        <!-- Tarjeta de reproductor activo -->
+        <div id="audio-player-card" class="hidden flex-1 flex flex-col items-center justify-center py-6">
+          <div class="w-full max-w-md bg-slate-950 border border-slate-800 p-6 rounded-2xl flex flex-col items-center space-y-5 shadow-inner">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+            </div>
+
+            <div class="text-center">
+              <h4 id="player-title" class="font-bold text-slate-100 text-base">Audio Narrado Listo</h4>
+              <p id="player-meta" class="text-xs text-slate-400 mt-1">Voz: Aoede • Tono: entusiasta</p>
+            </div>
+
+            <!-- Ecualizador visual -->
+            <div id="equalizer" class="eq-paused flex items-end justify-center gap-1.5 h-10 w-full px-4">
+              <span class="eq-bar w-1.5 h-full rounded-full bg-emerald-400" style="animation-delay: 0s;"></span>
+              <span class="eq-bar w-1.5 h-full rounded-full bg-teal-400" style="animation-delay: 0.15s;"></span>
+              <span class="eq-bar w-1.5 h-full rounded-full bg-emerald-400" style="animation-delay: 0.3s;"></span>
+              <span class="eq-bar w-1.5 h-full rounded-full bg-indigo-400" style="animation-delay: 0.45s;"></span>
+              <span class="eq-bar w-1.5 h-full rounded-full bg-emerald-400" style="animation-delay: 0.2s;"></span>
+              <span class="eq-bar w-1.5 h-full rounded-full bg-teal-400" style="animation-delay: 0.35s;"></span>
+              <span class="eq-bar w-1.5 h-full rounded-full bg-emerald-400" style="animation-delay: 0.1s;"></span>
+              <span class="eq-bar w-1.5 h-full rounded-full bg-indigo-400" style="animation-delay: 0.4s;"></span>
+            </div>
+
+            <audio id="audio-element" preload="metadata" class="w-full accent-emerald-500 rounded-lg"></audio>
+
+            <div class="flex items-center gap-3 w-full">
+              <button
+                id="btn-play-pause"
+                type="button"
+                onclick="togglePlayPause()"
+                class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+              >
+                <span id="play-pause-label">Reproducir</span>
+              </button>
+
+              <a
+                id="btn-download-wav"
+                download="narracion-studio-ai.wav"
+                class="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 transition-colors"
+                title="Descargar archivo WAV"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pie informativo -->
+        <div class="border-t border-slate-800 pt-3 mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>Formato de salida: PCM16 → WAV (24 kHz)</span>
+          <span id="last-engine-used">Modo: Automático</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- VISTA 2: GUIONES Y PLANTILLAS -->
+    <!-- ==================================================== -->
+    <section id="view-presets" class="spa-view hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <h2 class="text-lg font-bold text-slate-100 mb-1">Plantillas Rápidas de Locución</h2>
+        <p class="text-xs text-slate-400 mb-5">
+          Selecciona un guion predefinido para cargarlo directamente en el Estudio de Voz.
+        </p>
+
+        <div id="presets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- VISTA 3: HISTORIAL DE LOCUCIONES -->
+    <!-- ==================================================== -->
+    <section id="view-history" class="spa-view hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-100">Historial de Locuciones</h2>
+            <p class="text-xs text-slate-400">Textos y configuraciones recientes guardadas en el navegador.</p>
+          </div>
+          <button
+            type="button"
+            onclick="clearHistory()"
+            class="text-xs px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/60 transition-colors"
+          >
+            Borrar Historial
+          </button>
+        </div>
+
+        <div id="history-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- VISTA 4: API Y PARÁMETROS -->
+    <!-- ==================================================== -->
+    <section id="view-config" class="spa-view hidden max-w-3xl">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-100">Configuración de API Gemini TTS</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Si ingresas una clave de Gemini API, se usará <code class="text-indigo-300">gemini-2.5-flash-preview-tts</code> para generar WAV real. Si la dejas vacía, la app generará una pista WAV local de demostración y permitirá escuchar con la voz del navegador.
+          </p>
+        </div>
+
+        <div>
+          <label for="gemini-api-key" class="block text-xs font-semibold text-slate-400 mb-1.5">
+            Gemini API Key (opcional)
+          </label>
+          <input
+            id="gemini-api-key"
+            type="password"
+            placeholder="AIzaSy..."
+            oninput="saveSettings()"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl p-4">
+          <div>
+            <p class="text-sm font-medium text-slate-200">Respaldo de Audio Local (WAV Demo)</p>
+            <p class="text-xs text-slate-400">Genera un tono/pulso WAV descargable si no hay clave API configurada o falla la red.</p>
+          </div>
+          <input
+            id="fallback-wav-enabled"
+            type="checkbox"
+            checked
+            onchange="saveSettings()"
+            class="w-4 h-4 accent-indigo-600 rounded cursor-pointer"
+          />
+        </div>
+
+        <div class="flex justify-end">
+          <button
+            type="button"
+            onclick="saveSettings(true)"
+            class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors"
+          >
+            Guardar Ajustes
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL DE LA SPA
+    // =========================================================================
+    const STORAGE_KEYS = {
+      HISTORY: 'studio_ai_tts_history_v1',
+      SETTINGS: 'studio_ai_tts_settings_v1'
+    };
+
+    const PRESETS = [
+      {
+        id: 'intro-curso',
+        title: 'Bienvenida a Curso Online',
+        tag: 'Educación',
+        voice: 'Aoede',
+        emotion: 'alegre e inspirador',
+        text: '¡Hola y bienvenido a este nuevo módulo de formación! Hoy vamos a dar un paso clave para dominar las herramientas digitales y aplicarlas a proyectos reales.'
+      },
+      {
+        id: 'spot-lanzamiento',
+        title: 'Spot de Lanzamiento',
+        tag: 'Marketing',
+        voice: 'Puck',
+        emotion: 'entusiasta y dinámico',
+        text: '¡Ya está aquí! Descubre la nueva suite creativa diseñada para acelerar tu producción de contenidos con precisión, claridad y estilo profesional.'
+      },
+      {
+        id: 'institucional',
+        title: 'Comunicado Institucional',
+        tag: 'Institucional',
+        voice: 'Charon',
+        emotion: 'profesional y calmado',
+        text: 'Presentamos nuestro informe anual de actividades y transformación digital, reafirmando el compromiso con la transparencia, la innovación y el servicio a la comunidad.'
+      }
+    ];
+
+    let appState = {
+      activeTab: 'studio',
+      currentAudioUrl: null,
+      history: [],
+      settings: {
+        apiKey: '',
+        fallbackWav: true
+      }
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN SPA Y NOTIFICACIONES
+    // =========================================================================
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+
+      document.querySelectorAll('.spa-view').forEach((sec) => {
+        sec.classList.add('hidden');
+      });
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-tab') === tabName;
+        if (isCurrent) {
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/30';
+        } else {
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800';
+        }
+      });
+
+      if (tabName === 'history') {
+        renderHistory();
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const label = document.getElementById('toast-message');
+      label.textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // UTILIDADES DE TEXTO Y AJUSTES
+    // =========================================================================
+    function updateCharCounter() {
+      const text = document.getElementById('tts-text').value;
+      document.getElementById('char-counter').textContent = `${text.length} caracteres`;
+    }
+
+    function clearTtsText() {
+      document.getElementById('tts-text').value = '';
+      updateCharCounter();
+    }
+
+    function copyTtsText() {
+      const text = document.getElementById('tts-text').value;
+      if (!text.trim()) {
+        showToast('No hay texto para copiar');
+        return;
+      }
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Texto copiado al portapapeles');
+    }
+
+    function saveSettings(notify = false) {
+      appState.settings.apiKey = document.getElementById('gemini-api-key').value.trim();
+      appState.settings.fallbackWav = document.getElementById('fallback-wav-enabled').checked;
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
+      } catch (e) {
+        console.warn('No se pudo guardar configuración en localStorage:', e);
+      }
+      if (notify) showToast('Ajustes guardados');
+    }
+
+    function loadSettingsAndHistory() {
+      try {
+        const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null');
+        if (savedSettings) {
+          appState.settings = { ...appState.settings, ...savedSettings };
+          document.getElementById('gemini-api-key').value = appState.settings.apiKey || '';
+          document.getElementById('fallback-wav-enabled').checked = appState.settings.fallbackWav !== false;
+        }
+
+        const savedHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+        if (Array.isArray(savedHistory)) {
+          appState.history = savedHistory;
+        }
+      } catch (e) {
+        console.warn('Error cargando datos locales:', e);
+      }
+      updateHistoryBadge();
+    }
+
+    function addToHistory(entry) {
+      appState.history.unshift({
+        id: Date.now(),
+        timestamp: new Date().toLocaleString('es-AR'),
+        ...entry
+      });
+      appState.history = appState.history.slice(0, 25);
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(appState.history));
+      } catch (e) {
+        console.warn('No se pudo persistir historial:', e);
+      }
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      document.getElementById('history-count').textContent = appState.history.length;
+    }
+
+    function clearHistory() {
+      appState.history = [];
+      try {
+        localStorage.removeItem(STORAGE_KEYS.HISTORY);
+      } catch (e) {}
+      updateHistoryBadge();
+      renderHistory();
+      showToast('Historial vaciado');
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-list');
+      if (!appState.history.length) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-slate-500 text-sm border border-dashed border-slate-800 rounded-xl">
+            Aún no hay locuciones registradas en el historial.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.history
+        .map(
+          (item) => `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800/50 font-semibold">${escapeHtml(item.voice)}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHtml(item.emotion)}</span>
+                <span class="text-slate-500">${escapeHtml(item.timestamp)}</span>
+              </div>
+              <p class="text-sm text-slate-200 line-clamp-2">${escapeHtml(item.text)}</p>
+            </div>
+            <button
+              type="button"
+              onclick="loadHistoryItem(${item.id})"
+              class="shrink-0 text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-lg font-medium transition-colors"
+            >
+              Cargar en Estudio
+            </button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function loadHistoryItem(id) {
+      const item = appState.history.find((h) => h.id === id);
+      if (!item) return;
+      document.getElementById('tts-text').value = item.text;
+      document.getElementById('tts-voice').value = item.voice || 'Aoede';
+      document.getElementById('tts-emotion').value = item.emotion || 'entusiasta y dinámico';
+      updateCharCounter();
+      switchTab('studio');
+      showToast('Locución cargada en el estudio');
+    }
+
+    function renderPresets() {
+      const grid = document.getElementById('presets-grid');
+      grid.innerHTML = PRESETS.map(
+        (preset) => `
+        <div class="bg-slate-950 border border-slate-800 hover:border-indigo-500/60 rounded-xl p-4 flex flex-col justify-between space-y-4 transition-all">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800/50">${escapeHtml(preset.tag)}</span>
+              <span class="text-[11px] text-slate-400">Voz: ${escapeHtml(preset.voice)}</span>
+            </div>
+            <h3 class="font-bold text-slate-100 text-sm">${escapeHtml(preset.title)}</h3>
+            <p class="text-xs text-slate-400 leading-relaxed line-clamp-3">${escapeHtml(preset.text)}</p>
+          </div>
+          <button
+            type="button"
+            onclick="applyPreset('${preset.id}')"
+            class="w-full bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-semibold py-2 rounded-lg transition-colors"
+          >
+            Usar en Estudio TTS
+          </button>
+        </div>
+      `
+      ).join('');
+    }
+
+    function applyPreset(presetId) {
+      const preset = PRESETS.find((p) => p.id === presetId);
+      if (!preset) return;
+      document.getElementById('tts-text').value = preset.text;
+      document.getElementById('tts-voice').value = preset.voice;
+      document.getElementById('tts-emotion').value = preset.emotion;
+      updateCharCounter();
+      switchTab('studio');
+      showToast(`Plantilla "${preset.title}" cargada`);
+    }
+
+    // =========================================================================
+    // CONVERSIÓN PCM16 A WAV Y GENERADOR DE WAV DE RESPALDO
+    // =========================================================================
+    function pcmToWav(base64Pcm, sampleRate = 24000) {
+      const binaryString = window.atob(base64Pcm);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      const dataSize = bytes.length;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeString = (v, offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          v.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(view, 36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      const pcmBytes = new Uint8Array(buffer, 44, dataSize);
+      pcmBytes.set(bytes);
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    // Genera un archivo WAV armónico suave de demostración cuando no hay API Key
+    function createDemoWavBlob(textLength = 60, pitchMultiplier = 1.0) {
+      const sampleRate = 24000;
+      const durationSec = Math.min(4.0, Math.max(1.2, textLength * 0.03));
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeString = (v, offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          v.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(view, 36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      const baseFreq = 330 * pitchMultiplier;
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        // Envolvente suave de entrada y salida para evitar clics
+        const env = Math.sin(Math.min(1, t / 0.15) * (Math.PI / 2)) *
+                    Math.sin(Math.min(1, (durationSec - t) / 0.25) * (Math.PI / 2));
+        const mod = 1 + 0.08 * Math.sin(2 * Math.PI * 3.5 * t);
+        const sample = Math.sin(2 * Math.PI * baseFreq * mod * t) * 0.18 * env;
+        const int16 = Math.max(-32768, Math.min(32767, Math.floor(sample * 32767)));
+        view.setInt16(44 + i * 2, int16, true);
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    // =========================================================================
+    // SÍNTESIS DE VOZ (GEMINI TTS + RESPALDO LOCAL)
+    // =========================================================================
+    async function handleGenerateTts() {
+      const text = document.getElementById('tts-text').value.trim();
+      const voice = document.getElementById('tts-voice').value;
+      const emotion = document.getElementById('tts-emotion').value;
+      const pitch = parseFloat(document.getElementById('speech-pitch').value) || 1.0;
+
+      if (!text) {
+        showToast('Escribe o pega el texto que deseas narrar');
+        return;
+      }
+
+      stopBrowserSpeech();
+      setGeneratingState(true);
+
+      try {
+        let wavBlob = null;
+        let engineLabel = 'Demo WAV Local';
+
+        if (appState.settings.apiKey) {
+          const promptWithInstruction = `Di con tono ${emotion} en español: ${text}`;
+          const payload = {
+            contents: [{ parts: [{ text: promptWithInstruction }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: voice }
+                }
+              }
+            },
+            model: 'gemini-2.5-flash-preview-tts'
+          };
+
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(appState.settings.apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error?.message || `Error HTTP ${res.status}`);
+          }
+
+          const data = await res.json();
+          const audioPart = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+          if (!audioPart?.inlineData?.data) {
+            throw new Error('No se recibieron datos de audio desde Gemini TTS');
+          }
+
+          let sampleRate = 24000;
+          const rateMatch = (audioPart.inlineData.mimeType || '').match(/rate=(\d+)/);
+          if (rateMatch && rateMatch[1]) {
+            sampleRate = parseInt(rateMatch[1], 10);
+          }
+
+          wavBlob = pcmToWav(audioPart.inlineData.data, sampleRate);
+          engineLabel = 'Gemini 2.5 Flash TTS';
+        } else if (appState.settings.fallbackWav) {
+          wavBlob = createDemoWavBlob(text.length, pitch);
+          engineLabel = 'Pista WAV Demo (sin API Key)';
+        } else {
+          throw new Error('Configura una Gemini API Key en "API & Parámetros" o activa el respaldo WAV.');
+        }
+
+        if (appState.currentAudioUrl) {
+          URL.revokeObjectURL(appState.currentAudioUrl);
+        }
+
+        const url = URL.createObjectURL(wavBlob);
+        appState.currentAudioUrl = url;
+
+        const audioEl = document.getElementById('audio-element');
+        audioEl.src = url;
+        audioEl.playbackRate = parseFloat(document.getElementById('speech-rate').value) || 1.0;
+
+        const downloadBtn = document.getElementById('btn-download-wav');
+        downloadBtn.href = url;
+
+        document.getElementById('player-title').textContent = 'Audio Narrado Listo';
+        document.getElementById('player-meta').textContent = `Voz: ${voice} • Tono: ${emotion}`;
+        document.getElementById('audio-mode-badge').textContent = engineLabel;
+        document.getElementById('last-engine-used').textContent = `Motor: ${engineLabel}`;
+
+        document.getElementById('audio-empty-state').classList.add('hidden');
+        document.getElementById('audio-player-card').classList.remove('hidden');
+        document.getElementById('audio-player-card').classList.add('flex');
+
+        addToHistory({ text, voice, emotion, engine: engineLabel });
+        showToast(`✨ Audio generado (${engineLabel})`);
+      } catch (err) {
+        console.error(err);
+        showToast('Error al generar voz: ' + err.message);
+      } finally {
+        setGeneratingState(false);
+      }
+    }
+
+    function setGeneratingState(isGenerating) {
+      const btn = document.getElementById('btn-generate-tts');
+      const spinner = document.getElementById('tts-spinner');
+      const label = document.getElementById('btn-tts-label');
+
+      btn.disabled = isGenerating;
+      if (isGenerating) {
+        spinner.classList.remove('hidden');
+        label.textContent = 'Sintetizando Voz...';
+      } else {
+        spinner.classList.add('hidden');
+        label.textContent = '✨ Generar Voz TTS';
+      }
+    }
+
+    // =========================================================================
+    // REPRODUCTOR DE AUDIO Y WEB SPEECH API EN VIVO
+    // =========================================================================
+    function togglePlayPause() {
+      const audioEl = document.getElementById('audio-element');
+      if (!audioEl.src) return;
+      audioEl.playbackRate = parseFloat(document.getElementById('speech-rate').value) || 1.0;
+
+      if (audioEl.paused) {
+        audioEl.play().catch((err) => showToast('No se pudo reproducir: ' + err.message));
+      } else {
+        audioEl.pause();
+      }
+    }
+
+    function toggleBrowserSpeech() {
+      if (!('speechSynthesis' in window)) {
+        showToast('Tu navegador no soporta Web Speech API');
+        return;
+      }
+
+      if (window.speechSynthesis.speaking) {
+        stopBrowserSpeech();
+        showToast('Locución en vivo detenida');
+        return;
+      }
+
+      const text = document.getElementById('tts-text').value.trim();
+      if (!text) {
+        showToast('Escribe un texto para escuchar en vivo');
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'es-ES';
+      utterance.rate = parseFloat(document.getElementById('speech-rate').value) || 1.0;
+      utterance.pitch = parseFloat(document.getElementById('speech-pitch').value) || 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const spanishVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
+      if (spanishVoice) utterance.voice = spanishVoice;
+
+      utterance.onstart = () => {
+        document.getElementById('browser-speech-label').textContent = 'Detener Voz';
+        document.getElementById('last-engine-used').textContent = 'Motor: Web Speech API (Navegador)';
+      };
+      utterance.onend = () => {
+        document.getElementById('browser-speech-label').textContent = 'Escuchar en Vivo';
+      };
+      utterance.onerror = () => {
+        document.getElementById('browser-speech-label').textContent = 'Escuchar en Vivo';
+      };
+
+      window.speechSynthesis.speak(utterance);
+      showToast('Reproduciendo locución en vivo');
+    }
+
+    function stopBrowserSpeech() {
+      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      const label = document.getElementById('browser-speech-label');
+      if (label) label.textContent = 'Escuchar en Vivo';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN DE LA SPA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSettingsAndHistory();
+      renderPresets();
+      updateCharCounter();
+
+      const audioEl = document.getElementById('audio-element');
+      const eq = document.getElementById('equalizer');
+      const playPauseLabel = document.getElementById('play-pause-label');
+
+      audioEl.addEventListener('play', () => {
+        eq.classList.remove('eq-paused');
+        playPauseLabel.textContent = 'Pausar';
+      });
+
+      audioEl.addEventListener('pause', () => {
+        eq.classList.add('eq-paused');
+        playPauseLabel.textContent = 'Reproducir';
+      });
+
+      audioEl.addEventListener('ended', () => {
+        eq.classList.add('eq-paused');
+        playPauseLabel.textContent = 'Reproducir';
+      });
+    });
+  </script>
+</body>
+</html>

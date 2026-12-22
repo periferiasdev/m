@@ -1,0 +1,1389 @@
+<html lang="es" class="dark"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Madre Studio Workspace · Editor</title>
+    <!-- [STREAMING-MARKER: EXTERNAL-RESOURCES] -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+
+    <style>
+
+        /* [STREAMING-MARKER: CSS-START] */
+        :root {
+            --rose-primary: #f43f5e;
+            --purple-accent: #a855f7;
+            --bg-dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            scrollbar-width: thin;
+            scrollbar-color: #334155 #0f172a;
+        }
+
+        .glass-morphism {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fb7185, #d946ef, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+        .tab-active {
+            border-bottom: 2px solid var(--rose-primary);
+            color: var(--rose-primary);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeIn 0.3s ease-out forwards; }
+        /* [STREAMING-MARKER: CSS-END] */
+    
+</style>
+    <style>
+        /* [STREAMING-MARKER: CUSTOM-STYLING] */
+        :root {
+            --rose-500: #f43f5e;
+            --purple-500: #a855f7;
+            --slate-900: #0f172a;
+            --slate-950: #020617;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--slate-950);
+            color: #f8fafc;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .gradient-border {
+            border: 1px solid transparent;
+            background: linear-gradient(var(--slate-900), var(--slate-900)) padding-box,
+                        linear-gradient(to right, var(--rose-500), var(--purple-500)) border-box;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #fb7185, #d946ef, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .active-tab {
+            background: rgba(244, 63, 94, 0.1);
+            color: #fb7185;
+            border-bottom: 2px solid #f43f5e;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-soft { animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    
+        #outputContent { overflow-wrap: anywhere; }
+        #outputContent p { white-space: pre-wrap; }
+        .tab-btn { flex-shrink: 0; }
+        .tabs-scroll { overflow-x: auto; }
+        button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible {
+            outline: 2px solid #fb7185; outline-offset: 3px;
+        }
+        @media (max-width: 1023px) {
+            #workspaceView { overflow-y: auto; flex-direction: column; padding: 1rem; gap: 1rem; }
+            #workspaceView > .w-1\/3, #workspaceView > .w-2\/3 { width: 100%; flex-shrink: 0; }
+            #workspaceView > .w-1\/3 { height: auto; min-height: 290px; }
+            #workspaceView > .w-2\/3 { min-height: 360px; }
+            #sourceText { min-height: 160px; }
+            #outputContent { min-height: 180px; }
+        }
+        @media (max-width: 767px) {
+            #workspaceView .glass { border-radius: 1rem; }
+            .tab-btn { padding: 0.8rem 1rem; }
+        }
+        @media (max-width: 767px) {
+            header { padding-left: .75rem !important; padding-right: .75rem !important; }
+            .model-picker { padding: .25rem !important; gap: .25rem !important; }
+            .model-picker > span { display: none; }
+            #modelSelect, #customModel { max-width: 125px; }
+        }
+        </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        rose: { 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48' },
+                        purple: { 400: '#c084fc', 500: '#a855f7', 600: '#9333ea' }
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Estilos adaptables de Madre Studio */
+        body { margin: 0; min-width: 0; }
+        .glass { background: rgba(30, 41, 59, .7); border: 1px solid rgba(255,255,255,.1); }
+        #app { min-height: 100dvh; overflow: visible; }
+        #app > main { height: auto; min-height: 100dvh; min-width: 0; overflow: visible; }
+        #app > main > header { flex-shrink: 0; gap: .75rem; position: sticky; top: 0; z-index: 30; }
+        #workspaceView { min-height: 580px; height: calc(100dvh - 145px); flex: 1 0 auto; min-width: 0; }
+        #workspaceView > div { min-width: 0; }
+        .tabs-scroll { overflow-x: auto; scrollbar-width: thin; }
+        .tab-btn { white-space: nowrap; }
+        .toolbar-export, .export-actions { display: flex; align-items: center; gap: .65rem; }
+        .toolbar-export { padding: .6rem 1rem; border: 1px solid #334155; border-radius: .75rem; background: #1e293b; font-size: .875rem; }
+        .toolbar-export:hover { color: #fb7185; }
+        .new-project { display:flex; align-items:center; justify-content:center; gap:.6rem; width:100%; padding:.8rem; border-radius:.8rem; background:linear-gradient(110deg,#be123c,#7e22ce); color:white; font-weight:650; }
+        .help-item { border:1px solid #334155; border-radius:1rem; background:rgba(30,41,59,.7); padding:1rem 1.25rem; }
+        .help-item summary { cursor:pointer; color:#fda4af; font-weight:650; }
+        .help-item p { margin:.8rem 0 .2rem; color:#cbd5e1; line-height:1.6; }
+        .generation-progress { width:min(85%, 24rem); height:.5rem; overflow:hidden; border-radius:1rem; background:#334155; margin-top:1rem; }
+        .generation-progress span { display:block; width:36%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#f43f5e,#a855f7); animation:generation-slide 1.6s ease-in-out infinite; }
+        .generation-settings { display:grid; gap:.75rem; margin-top:1rem; }
+        .generation-settings select { width:100%; background:#0f172a; color:#e2e8f0; border:1px solid #334155; border-radius:.7rem; padding:.65rem; font-size:.85rem; }
+        .research-toggle { display:flex; align-items:center; gap:.55rem; color:#e2e8f0; font-size:.85rem; }
+        .research-toggle input { accent-color:#f43f5e; }
+        .research-note { font-size:.72rem; color:#94a3b8; line-height:1.45; }
+        #researchPanel { border-bottom:1px solid #334155; padding:.75rem 1rem; font-size:.85rem; color:#cbd5e1; }
+        #researchPanel[hidden] { display:none !important; }
+        #researchPanel summary { cursor:pointer; color:#fda4af; }
+        #researchSources { padding-left:1.2rem; list-style:decimal; margin:.5rem 0; }
+        #researchSources a { color:#fda4af; text-decoration:underline; overflow-wrap:anywhere; }
+        #searchSuggestions { width:100%; height:90px; border:0; }
+        .result-footer, .result-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+        .result-footer { justify-content:space-between; }
+        .result-action, .editor-menu summary { display:flex; align-items:center; gap:.4rem; padding:.55rem .75rem; border:1px solid #334155; border-radius:.7rem; background:#1e293b; color:#cbd5e1; font-size:.85rem; cursor:pointer; }
+        .result-action:hover, .editor-menu summary:hover { color:#fda4af; }
+        .editor-menu { position:relative; }
+        .editor-menu summary { list-style:none; }
+        .editor-menu summary::-webkit-details-marker { display:none; }
+        .editor-menu .editor-toolbar { position:absolute; bottom:calc(100% + .5rem); right:0; z-index:20; width:12rem; display:flex; flex-direction:column; align-items:stretch; gap:.3rem; padding:.5rem; border:1px solid #475569; border-radius:.8rem; background:#0f172a; box-shadow:0 12px 28px #020617aa; animation:editor-menu-in .18s ease-out; }
+        .editor-menu .editor-toolbar button { text-align:left; }
+        @keyframes editor-menu-in { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+        .editor-inline-actions { display:flex; gap:.5rem; margin-top:.7rem; }
+        @media (prefers-reduced-motion:reduce) { .editor-menu .editor-toolbar { animation:none; } }
+        @keyframes generation-slide { from { transform:translateX(-110%); } to { transform:translateX(390%); } }
+        @media (prefers-reduced-motion: reduce) { .generation-progress span { animation:none; width:100%; opacity:.7; } }
+        .field-label { display: block; color: #cbd5e1; font-size: .85rem; font-weight: 600; margin: .75rem 0 .4rem; }
+        #apiModal .model-picker { display: block; padding: .6rem; border-radius: .75rem; margin-bottom: 1rem; }
+        #apiModal .model-picker > span { display: none; }
+        #modelSelect, #customModel { width: 100%; max-width: none; padding: .5rem; }
+        #apiModal > .glass, .studio-dialog { max-height: 90dvh; overflow-y: auto; }
+        .history-search { display: block; width: min(100%, 32rem); border: 1px solid #334155; border-radius: .75rem; padding: .75rem 1rem; background: #0f172a; color: #f8fafc; margin-bottom: 1.5rem; }
+        .studio-dialog { width: min(92vw, 32rem); padding: 1.5rem; border: 1px solid #334155; border-radius: 1.25rem; color: #f8fafc; background: #0f172a; margin: auto; }
+        .studio-dialog::backdrop { background: rgba(2,6,23,.8); }
+        .studio-dialog h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: .75rem; }
+        .studio-dialog select { width: 100%; background: #1e293b; border: 1px solid #475569; border-radius: .65rem; padding: .65rem; }
+        .export-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; margin: .8rem 0; }
+        .export-options label { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
+        .export-options input { accent-color: #f43f5e; }
+        .export-actions { justify-content: flex-end; margin-top: 1rem; }
+        .dialog-button { padding: .6rem 1rem; border-radius: .65rem; background: #1e293b; }
+        .dialog-primary { background: #be123c; }
+        @media (max-width: 1023px) {
+            #workspaceView { height: auto; min-height: 0; overflow: visible; }
+            #workspaceView > .w-2\/3 { min-height: 420px; }
+            #workspaceView > .w-2\/3 > .relative { min-height: 250px; max-height: 65dvh; }
+        }
+        @media (max-width: 480px) {
+            .result-actions { width:100%; justify-content:flex-end; }
+            .result-action, .editor-menu summary { padding:.5rem; }
+            #app > main > header { padding: .75rem; }
+            #viewTitle { font-size: .7rem; letter-spacing: .05em; }
+            .toolbar-export { padding: .5rem; }
+            .export-options { grid-template-columns: 1fr; }
+        }
+</style>
+<style>
+/* Presentación editorial */
+.editor-toolbar { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; padding:.65rem 1rem; border-bottom:1px solid #334155; }
+.editor-toolbar button, .block-copy { border:1px solid #334155; border-radius:.55rem; padding:.35rem .65rem; font-size:.78rem; color:#cbd5e1; background:#1e293b; }
+.editor-toolbar button[aria-pressed="true"] { color:#fda4af; border-color:#f43f5e; }
+.editor-toolbar .editor-apply { background:#be123c; color:white; }
+.editor-toolbar [hidden], .editor-surface [hidden] { display:none !important; }
+.editor-surface { min-width:0; line-height:1.7; color:#e2e8f0; }
+.editor-surface h1 { font-size:clamp(1.65rem,3vw,2.5rem); line-height:1.15; font-weight:750; margin:0 0 .8rem; color:#f8fafc; }
+.editor-surface h2 { font-size:1.35rem; line-height:1.3; font-weight:700; margin:1.3rem 0 .6rem; color:#fda4af; }
+.editor-surface h3 { font-size:1.05rem; font-weight:650; margin:.7rem 0 .35rem; color:#f8fafc; }
+.editor-surface p { margin:.55rem 0; white-space:normal; }
+.editor-surface ul, .editor-surface ol { padding-left:1.5rem; margin:.6rem 0; }
+.editor-surface ul { list-style:disc; }
+.editor-surface ol { list-style:decimal; }
+.editor-surface blockquote { border-left:3px solid #a855f7; padding:.4rem 1rem; margin:.8rem 0; color:#c4b5fd; }
+.editor-surface a { color:#fda4af; text-decoration:underline; }
+.editor-surface pre, .editor-source { white-space:pre-wrap; overflow-wrap:anywhere; font-family:ui-monospace,monospace; font-size:.85rem; background:#0b1223; border:1px solid #334155; padding:1rem; border-radius:.75rem; }
+.editor-source { width:100%; min-height:340px; color:#e2e8f0; resize:vertical; }
+.editor-block { background:rgba(30,41,59,.55); border:1px solid #334155; border-radius:1rem; padding:1rem; margin:.8rem 0; }
+.editor-block-head { display:flex; align-items:center; justify-content:space-between; gap:.7rem; margin-bottom:.35rem; }
+.editor-block-head h2, .editor-block-head h3 { margin:0; }
+.block-copy { flex-shrink:0; }
+.editor-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.65rem; }
+.editor-meta div { background:#1e293b; border-radius:.7rem; padding:.7rem; overflow-wrap:anywhere; }
+.editor-meta dt, .editor-label { color:#c4b5fd; font-size:.75rem; font-weight:650; }
+.editor-meta dd { margin:0; }
+.editor-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:.7rem; }
+.editor-cards .editor-block { margin:0; }
+.editor-table-wrap { overflow-x:auto; margin:.8rem 0; }
+.editor-surface table { width:100%; border-collapse:collapse; font-size:.88rem; }
+.editor-surface th, .editor-surface td { text-align:left; vertical-align:top; padding:.65rem; border-bottom:1px solid #334155; }
+.editor-surface th { color:#fda4af; background:#1e293b; }
+.pending-data { color:#fcd34d; background:#422006; border-radius:.3rem; padding:0 .2rem; }
+
+@media print {
+    body:has(#printOutput) > * { display:none !important; }
+    body:has(#printOutput) > #printOutput { display:block !important; background:white; color:black; padding:1cm; }
+    #printOutput h1, #printOutput h2, #printOutput h3, #printOutput p, #printOutput td, #printOutput th { color:black; }
+    #printOutput .editor-block { background:white; border-color:#bbb; break-inside:avoid; }
+}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-y-0{top:0px;bottom:0px}.left-0{left:0px}.bottom-6{bottom:1.5rem}.right-6{right:1.5rem}.z-50{z-index:50}.z-10{z-index:10}.z-\[100\]{z-index:100}.z-\[200\]{z-index:200}.mx-auto{margin-left:auto;margin-right:auto}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-4{margin-top:1rem}.mb-10{margin-bottom:2.5rem}.mb-2{margin-bottom:0.5rem}.mb-6{margin-bottom:1.5rem}.mt-3{margin-top:0.75rem}.line-clamp-3{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-1{height:0.25rem}.h-10{height:2.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-full{height:100%}.h-screen{height:100vh}.h-12{height:3rem}.min-h-screen{min-height:100vh}.w-0{width:0px}.w-1\/3{width:33.333333%}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-2\/3{width:66.666667%}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-64{width:16rem}.w-full{width:100%}.w-12{width:3rem}.w-16{width:4rem}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.-translate-x-full{--tw-translate-x:-100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.border{border-width:1px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-l-4{border-left-width:4px}.border-none{border-style:none}.border-white\/5{border-color:rgb(255 255 255 / 0.05)}.border-rose-500\/20{border-color:rgb(244 63 94 / 0.2)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94 / var(--tw-border-opacity, 1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.border-t-rose-500{--tw-border-opacity:1;border-top-color:rgb(244 63 94 / var(--tw-border-opacity, 1))}.bg-red-400{--tw-bg-opacity:1;background-color:rgb(248 113 113 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-rose-500\/10{background-color:rgb(244 63 94 / 0.1)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-green-500{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right, var(--tw-gradient-stops))}.from-rose-600{--tw-gradient-from:#e11d48 var(--tw-gradient-from-position);--tw-gradient-to:rgb(225 29 72 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-purple-600{--tw-gradient-to:#9333ea var(--tw-gradient-to-position)}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.p-1{padding:0.25rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-20{padding-top:5rem;padding-bottom:5rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[8px\]{font-size:8px}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-widest{letter-spacing:0.1em}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-green-500{--tw-text-opacity:1;color:rgb(34 197 94 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-40{opacity:0.4}.opacity-0{opacity:0}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-rose-500\/20{--tw-shadow-color:rgb(244 63 94 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-500{transition-duration:500ms}.duration-300{transition-duration:300ms}.hover\:scale-\[1\.02\]:hover{--tw-scale-x:1.02;--tw-scale-y:1.02;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-rose-500\/50:hover{border-color:rgb(244 63 94 / 0.5)}.hover\:bg-white\/5:hover{background-color:rgb(255 255 255 / 0.05)}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:text-rose-400:hover{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-red-400:hover{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.focus\:border-rose-500:focus{--tw-border-opacity:1;border-color:rgb(244 63 94 / var(--tw-border-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:opacity-100{opacity:1}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:ml-64{margin-left:16rem}.lg\:hidden{display:none}.lg\:translate-x-0{--tw-translate-x:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
+<body class="antialiased custom-scrollbar">
+
+    <!-- [STREAMING-MARKER: APP-LAYOUT] -->
+    <div id="app" class="flex min-h-screen overflow-hidden">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 glass border-r border-white/5 transition-transform -translate-x-full lg:translate-x-0">
+            <div class="flex flex-col h-full">
+                <div class="p-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-tr from-rose-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-rose-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="brain-circuit" aria-hidden="true" class="lucide lucide-brain-circuit text-white w-6 h-6"><path d="M12 13h4"></path><path d="M12 18h6a2 2 0 0 1 2 2v1"></path><path d="M12 8h8"></path><path d="M12 9a4.17 4.17 0 0 1-3 4"></path><path d="M16 8V5a2 2 0 0 1 2-2"></path><path d="M6 18a4 4 0 0 1-2-7.465"></path><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"></path><path d="M6.294 6.294A3 3 0 1 1 12 5v13a4 4 0 1 1-7.967-.518"></path><circle cx="16" cy="13" r=".5" fill="currentColor"></circle><circle cx="18" cy="3" r=".5" fill="currentColor"></circle><circle cx="20" cy="21" r=".5" fill="currentColor"></circle><circle cx="20" cy="8" r=".5" fill="currentColor"></circle></svg>
+                        </div>
+                        <span class="text-xl font-bold tracking-tight gradient-text">MADRE</span>
+                    </div>
+                </div>
+
+                <div class="px-4 mb-3">
+                    <button type="button" class="new-project" onclick="newProject()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" aria-hidden="true" class="lucide lucide-plus w-5 h-5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Nuevo Proyecto
+                    </button>
+                </div>
+                <nav class="flex-1 px-4 space-y-1">
+                    <button data-view="workspace" onclick="navTo('workspace')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 text-rose-400 group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout" aria-hidden="true" class="lucide lucide-layout w-5 h-5"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M9 21V9"></path></svg> <span>Workspace</span>
+                    </button>
+                    <button data-view="history" onclick="navTo('history')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="archive" aria-hidden="true" class="lucide lucide-archive w-5 h-5"><rect width="20" height="5" x="2" y="3" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg> <span>Historial</span>
+                    </button>
+                    <button onclick="openModal('apiModal')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="key" aria-hidden="true" class="lucide lucide-key w-5 h-5"><path d="m2 21 9.6-9.6"></path><path d="m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19"></path><circle cx="15.5" cy="7.5" r="5.5"></circle></svg> <span>Configurar API</span>
+                    </button>
+                    <button data-view="faq" onclick="navTo('faq')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="help-circle" aria-hidden="true" class="lucide lucide-help-circle w-5 h-5"><circle cx="12" cy="12" r="10"></circle><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"></path><path d="M12 17h.01"></path></svg> <span>Ayuda</span>
+                    </button>
+                </nav>
+
+                <div class="p-4">
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-3">
+                        <div class="flex justify-between items-center text-xs text-slate-400">
+                            <span>Status</span>
+                            <span id="apiStatus" class="flex items-center gap-1 text-green-500"><span class="w-2 h-2 rounded-full bg-green-500"></span> Conectado</span>
+                        </div>
+                        <div class="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
+                            <div id="usageBar" class="h-full bg-rose-500 w-0 transition-all duration-500" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 lg:ml-64 flex flex-col h-screen overflow-hidden">
+
+            <!-- [STREAMING-MARKER: NAVBAR] -->
+            <header class="h-16 glass flex items-center justify-between px-6 border-b border-white/5">
+                <div class="flex items-center gap-4">
+                    <button class="lg:hidden text-slate-400" onclick="toggleSidebar()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="menu" aria-hidden="true" class="lucide lucide-menu"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>
+                    </button>
+                    <h2 id="viewTitle" class="text-sm font-medium text-slate-400 uppercase tracking-widest">Workspace</h2>
+                </div>
+
+            </header>
+
+            <!-- VIEW CONTAINER -->
+            <div id="workspaceView" class="flex-1 flex overflow-hidden p-6 gap-6">
+
+                <!-- INPUT COLUMN -->
+                <div class="w-1/3 flex flex-col gap-4 h-full">
+                    <div class="flex-1 glass rounded-3xl p-6 flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-up" aria-hidden="true" class="lucide lucide-file-up text-rose-500 w-4 h-4"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M12 12v6"></path><path d="m15 15-3-3-3 3"></path></svg>
+                                Material de Origen
+                            </h3>
+                            <button onclick="clearInput()" class="text-xs text-slate-500 hover:text-rose-400">Limpiar</button>
+                        </div>
+                        <textarea id="sourceText" aria-label="Material de origen" class="flex-1 bg-transparent border-none outline-none resize-none text-slate-300 text-sm leading-relaxed custom-scrollbar" placeholder="Pega aquí entrevistas, notas, documentos o datos brutos..."></textarea>
+
+                        <div class="generation-settings">
+                            <div>
+                                <label for="toneSelect" class="field-label">Tono editorial</label>
+                                <select id="toneSelect">
+                                    <option value="periodistico">Periodístico / Informativo</option>
+                                    <option value="analitico">Analítico / Profundo</option>
+                                    <option value="cercano">Cercano / Comunitario</option>
+                                    <option value="urgente">Urgente / Último Momento</option>
+                                </select>
+                            </div>
+                            <label class="research-toggle">
+                                <input id="researchEnabled" type="checkbox"> Investigar con Google Search
+                            </label>
+                            <p class="research-note">Consulta fuentes web actuales. Las búsquedas pueden generar cargos según tu plan.</p>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-white/5 space-y-4">
+                            <button id="generateBtn" onclick="processMaterial()" class="w-full py-4 bg-gradient-to-r from-rose-600 to-purple-600 rounded-2xl font-bold text-white shadow-xl shadow-rose-500/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg> GENERAR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OUTPUT COLUMN -->
+                <div class="w-2/3 glass rounded-3xl flex flex-col overflow-hidden">
+                    <div class="tabs-scroll flex border-b border-white/5 bg-white/5">
+                        <button onclick="setTab('madre')" class="tab-btn px-6 py-4 text-sm font-medium active-tab" id="tab-madre">Contenido</button>
+                        <button onclick="setTab('seo')" class="tab-btn px-6 py-4 text-sm font-medium hover:text-white text-slate-400" id="tab-seo">Artículo SEO</button>
+                        <button onclick="setTab('video')" class="tab-btn px-6 py-4 text-sm font-medium hover:text-white text-slate-400" id="tab-video">Script Video</button>
+                        <button onclick="setTab('podcast')" class="tab-btn px-6 py-4 text-sm font-medium hover:text-white text-slate-400" id="tab-podcast">Podcast</button>
+                        <button onclick="setTab('social')" class="tab-btn px-6 py-4 text-sm font-medium hover:text-white text-slate-400" id="tab-social">Instagram</button>
+                        <button onclick="setTab('news')" class="tab-btn px-6 py-4 text-sm font-medium hover:text-white text-slate-400" id="tab-news">Newsletter</button>
+                        <button onclick="setTab('wa')" class="tab-btn px-6 py-4 text-sm font-medium hover:text-white text-slate-400" id="tab-wa">WhatsApp</button>
+                    </div>
+
+                    <section id="researchPanel" hidden="" aria-label="Fuentes de investigación">
+                        <details><summary id="researchSummary">Fuentes de Google Search</summary>
+                            <ol id="researchSources"></ol>
+                            <p id="researchDate" class="research-note"></p>
+                            <p id="researchNotes" class="research-note"></p>
+                        </details>
+                        <iframe id="searchSuggestions" title="Sugerencias de Google Search" sandbox="allow-popups allow-popups-to-escape-sandbox" hidden=""></iframe>
+                    </section>
+                    <div class="flex-1 p-8 overflow-y-auto custom-scrollbar relative">
+                        <div id="loader" class="absolute inset-0 bg-slate-950/80 backdrop-blur flex flex-col items-center justify-center z-10 hidden">
+                            <div class="w-12 h-12 border-4 border-rose-500/20 border-t-rose-500 rounded-full animate-spin"></div>
+                            <p class="mt-4 text-sm font-medium text-slate-300">Creando contenido con IA</p>
+                            <div class="generation-progress" role="progressbar" aria-label="Generación en curso"><span></span></div>
+                            <p id="progressMsg" role="status" aria-live="polite" class="text-xs text-slate-400 mt-3">Procesando los formatos editoriales…</p>
+                        </div>
+
+                        <div id="outputContent" class="editor-surface"><section class="editor-block"><h1>Herramientas web de lectura asistida: cuando el navegador ayuda a escuchar y compartir información</h1><p>La síntesis de voz en internet abre caminos para que más vecinas y vecinos accedan a textos cotidianos sin barreras técnicas complejas.</p><p>En las comunidades, acceder a trámites, lecturas educativas o noticias en línea no siempre resulta una tarea sencilla. Frente a estas dificultades, las herramientas de accesibilidad sonora integradas directamente en los navegadores web buscan que cualquier persona pueda escuchar los textos en voz alta, promoviendo una lectura más cómoda y acompañada.</p><button type="button" class="block-copy">Copiar bloque</button></section><section class="editor-block"><h2>Acceso a contenidos cotidianos sin dificultades técnicas</h2><p>La integración de funciones de síntesis de voz en los navegadores facilita que usuarios de diversos perfiles consulten información esencial. Al no requerir instalaciones externas complejas, estas soluciones permiten transformar artículos, gestiones administrativas y material de estudio en formatos audibles accesibles para toda la comunidad.</p><button type="button" class="block-copy">Copiar bloque</button></section><section class="editor-block"><h2>Acompañamiento digital en la comunidad</h2><p>El propósito central de estas funciones es reducir la brecha de uso en internet. La alternativa sonora funciona como un apoyo directo para quienes enfrentan fatiga visual, barreras de alfabetización o dificultades de navegación, garantizando una interacción más amigable con los servicios digitales disponibles. [Dato Pendiente: nombres específicos de navegadores evaluados y estadísticas de uso].</p><button type="button" class="block-copy">Copiar bloque</button></section><section class="editor-block"><h2>Fuentes</h2><ul><li>Material editorial provisto</li></ul><button type="button" class="block-copy">Copiar bloque</button></section><section class="editor-block"><h2>Datos pendientes</h2><ul><li>Navegadores específicos analizados</li><li>Estadísticas de adopción comunitaria de lectura asistida</li></ul><button type="button" class="block-copy">Copiar bloque</button></section></div>
+                    </div>
+
+                    <div class="px-6 py-4 border-t border-white/5 result-footer">
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs text-slate-500" id="wordCount">223 palabras</span>
+                            <span class="text-xs text-slate-500" id="readingTime">2 min lectura</span>
+                        </div>
+                        <div class="result-actions">
+                            <button onclick="copyCurrentTab()" class="result-action">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" aria-hidden="true" class="lucide lucide-copy w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg> Copiar
+                            </button>
+                            <button onclick="saveToHistory()" class="result-action">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bookmark" aria-hidden="true" class="lucide lucide-bookmark w-4 h-4"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"></path></svg> Guardar
+                            </button>
+                            <button onclick="openExport()" class="result-action">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-4 h-4"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg> Exportar
+                            </button>
+                            <details id="editorMenu" class="editor-menu">
+                                <summary><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pencil" aria-hidden="true" class="lucide lucide-pencil w-4 h-4"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg> Editar <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-up" aria-hidden="true" class="lucide lucide-chevron-up w-4 h-4"><path d="m18 15-6-6-6 6"></path></svg></summary>
+                                <div id="editorToolbar" class="editor-toolbar" aria-label="Herramientas del editor">
+                                    <button data-mode="preview" aria-pressed="true" onclick="chooseEditorMode('preview')">Vista previa</button>
+                                    <button data-mode="markdown" aria-pressed="false" onclick="chooseEditorMode('markdown')">Ver Markdown</button>
+                                    <button data-mode="edit" aria-pressed="false" onclick="chooseEditorMode('edit')">Editar texto</button>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- [STREAMING-MARKER: HISTORY-VIEW] -->
+            <div id="historyView" class="hidden flex-1 p-6 overflow-y-auto custom-scrollbar">
+                <div class="max-w-6xl mx-auto">
+                    <h2 class="text-2xl font-bold mb-4">Historial de Proyectos</h2>
+                    <label for="historySearch" class="field-label">Buscar proyectos</label>
+                    <input id="historySearch" type="search" placeholder="Buscar por título o contenido…" oninput="renderHistory()" class="history-search">
+                    <div id="historyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="glass p-6 rounded-3xl group hover:border-rose-500/50 transition-all cursor-pointer" onclick="loadHistory(1797899836628)">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] uppercase tracking-widest text-slate-500">21/12/2026, 9:37:16 p.m.</span>
+                        <button onclick="deleteHistory(event, 1797899836628)" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-red-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" aria-hidden="true" class="lucide lucide-trash-2 w-4 h-4"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                    <p class="text-sm font-medium leading-snug line-clamp-3 mb-4">Herramientas web de lectura asistida: cuando el navegador ay...</p>
+                    <div class="flex gap-1">
+                        <span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">M</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">S</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">V</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">P</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">I</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">N</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">W</span>
+                    </div>
+                </div>
+            
+                <div class="glass p-6 rounded-3xl group hover:border-rose-500/50 transition-all cursor-pointer" onclick="loadHistory(1797899776562)">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] uppercase tracking-widest text-slate-500">21/12/2026, 9:36:16 p.m.</span>
+                        <button onclick="deleteHistory(event, 1797899776562)" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-red-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" aria-hidden="true" class="lucide lucide-trash-2 w-4 h-4"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                    <p class="text-sm font-medium leading-snug line-clamp-3 mb-4">Análisis pendiente: Evaluación técnica y alcance de 15 repos...</p>
+                    <div class="flex gap-1">
+                        <span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">M</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">S</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">V</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">P</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">I</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">N</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">W</span>
+                    </div>
+                </div>
+            
+                <div class="glass p-6 rounded-3xl group hover:border-rose-500/50 transition-all cursor-pointer" onclick="loadHistory(1797899244818)">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] uppercase tracking-widest text-slate-500">21/12/2026, 9:27:24 p.m.</span>
+                        <button onclick="deleteHistory(event, 1797899244818)" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-red-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" aria-hidden="true" class="lucide lucide-trash-2 w-4 h-4"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                    <p class="text-sm font-medium leading-snug line-clamp-3 mb-4">Los 15 mejores repositorios de GitHub que impulsan a nuestra...</p>
+                    <div class="flex gap-1">
+                        <span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">M</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">S</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">V</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">P</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">I</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">N</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">W</span>
+                    </div>
+                </div>
+            
+                <div class="glass p-6 rounded-3xl group hover:border-rose-500/50 transition-all cursor-pointer" onclick="loadHistory(1797734171071)">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] uppercase tracking-widest text-slate-500">19/12/2026, 11:36:11 p.m.</span>
+                        <button onclick="deleteHistory(event, 1797734171071)" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-red-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" aria-hidden="true" class="lucide lucide-trash-2 w-4 h-4"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                    <p class="text-sm font-medium leading-snug line-clamp-3 mb-4"># Análisis de Rol: Desarrollador Web Frontend Senior y Diseñ...</p>
+                    <div class="flex gap-1">
+                        <span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">M</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">S</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">V</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">P</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">I</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">N</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">W</span>
+                    </div>
+                </div>
+            
+                <div class="glass p-6 rounded-3xl group hover:border-rose-500/50 transition-all cursor-pointer" onclick="loadHistory(1797732505241)">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] uppercase tracking-widest text-slate-500">19/12/2026, 11:08:25 p.m.</span>
+                        <button onclick="deleteHistory(event, 1797732505241)" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-red-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" aria-hidden="true" class="lucide lucide-trash-2 w-4 h-4"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                    <p class="text-sm font-medium leading-snug line-clamp-3 mb-4"># Análisis de Rol: Desarrollador Web Frontend Senior y Diseñ...</p>
+                    <div class="flex gap-1">
+                        <span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">M</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">S</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">V</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">P</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">I</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">N</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">W</span>
+                    </div>
+                </div>
+            
+                <div class="glass p-6 rounded-3xl group hover:border-rose-500/50 transition-all cursor-pointer" onclick="loadHistory(1797732007762)">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] uppercase tracking-widest text-slate-500">19/12/2026, 11:00:07 p.m.</span>
+                        <button onclick="deleteHistory(event, 1797732007762)" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-red-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" aria-hidden="true" class="lucide lucide-trash-2 w-4 h-4"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                    <p class="text-sm font-medium leading-snug line-clamp-3 mb-4">### Género: Artículo conceptual / Guía de diseño visual
+
+###...</p>
+                    <div class="flex gap-1">
+                        <span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">M</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">S</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">V</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">P</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">I</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">N</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">W</span>
+                    </div>
+                </div>
+            
+                <div class="glass p-6 rounded-3xl group hover:border-rose-500/50 transition-all cursor-pointer" onclick="loadHistory(1797730937944)">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] uppercase tracking-widest text-slate-500">19/12/2026, 10:42:17 p.m.</span>
+                        <button onclick="deleteHistory(event, 1797730937944)" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-red-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" aria-hidden="true" class="lucide lucide-trash-2 w-4 h-4"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                    <p class="text-sm font-medium leading-snug line-clamp-3 mb-4"># Análisis de Rol: Desarrollador Web Frontend Senior y Diseñ...</p>
+                    <div class="flex gap-1">
+                        <span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">M</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">S</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">V</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">P</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">I</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">N</span><span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">W</span>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+
+            <!-- FAQ VIEW -->
+            <div id="faqView" class="hidden flex-1 p-6 overflow-y-auto custom-scrollbar">
+                <div class="max-w-3xl mx-auto py-10">
+                    <h2 class="text-3xl font-bold mb-10 text-center gradient-text">Ayuda</h2>
+                    <div class="space-y-4">
+                        <details class="help-item" name="help-accordion" open="">
+                            <summary>¿Cómo inicio un proyecto?</summary>
+                            <p>Pulsa Nuevo Proyecto. Pega el material y selecciona Generar. Con investigación desactivada necesitas 50 caracteres. Con Google Search activado puedes escribir un tema de al menos 5 caracteres.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Qué es el Contenido Madre?</summary>
+                            <p class="text-slate-400 text-sm leading-relaxed">Es el texto base de alta calidad redactado bajo estándares periodísticos. De este texto se derivan (atomizan) todos los demás formatos para asegurar coherencia y veracidad.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Qué formatos se generan?</summary>
+                            <p class="text-slate-400 text-sm leading-relaxed">El sistema genera automáticamente 6 formatos: SEO, Video (60s), Podcast, Instagram (8 slides), Newsletter y WhatsApp. No se inventan datos no presentes en el material de origen.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Cómo edito y exporto?</summary>
+                            <p>Selecciona una pestaña y pulsa Editar para modificar su Markdown. Aplica o descarta los cambios. Con Exportar puedes elegir los contenidos y el formato de archivo.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Cómo recupero un proyecto?</summary>
+                            <p>Guarda el contenido con el botón de marcador. En Historial puedes buscar proyectos por título o contenido y abrirlos de nuevo.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Dónde elijo el modelo?</summary>
+                            <p>Abre Configurar API en la barra lateral y selecciona el modelo de Gemini en el cuadro de configuración.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Cómo uso el tono y Google Search?</summary>
+                            <p>Elige uno de los cuatro tonos antes de generar. Activa Investigar con Google Search para incorporar información web reciente. Revisa las fuentes mostradas junto al resultado. Las consultas pueden tener coste según tu plan.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- [STREAMING-MARKER: MODALS] -->
+
+    <!-- API KEY MODAL -->
+    <div id="apiModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4 hidden">
+        <div class="glass max-w-md w-full rounded-3xl p-8 shadow-2xl border border-rose-500/20">
+            <div class="w-12 h-12 bg-rose-500/10 text-rose-500 rounded-2xl flex items-center justify-center mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="key" aria-hidden="true" class="lucide lucide-key"><path d="m2 21 9.6-9.6"></path><path d="m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19"></path><circle cx="15.5" cy="7.5" r="5.5"></circle></svg>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Gemini API Key</h3>
+            <p class="text-slate-400 text-sm mb-6">Tus datos se guardan localmente. Necesitas una clave de <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-rose-400 underline">Google AI Studio</a>.</p>
+
+            <label for="modelSelect" class="field-label">Modelo de Gemini</label>
+            <div class="model-picker flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/5">
+                        <span class="text-xs text-slate-500">Model:</span>
+
+
+                        <select onchange="updateModelInput()" id="modelSelect" aria-label="Modelo de Gemini" class="bg-transparent text-xs text-rose-400 outline-none cursor-pointer font-medium">
+                            <option value="gemini-3.8-flash" selected="">Gemini 3.8 Flash · Predeterminado</option>
+
+
+<option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+<option value="gemini-4-neon">Gemini 4 Neon</option>
+<option value="gemini-4-carbon">Gemini 4 Carbon</option>
+<option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+<option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
+<option value="custom">Modelo personalizado…</option>
+
+
+
+                            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                            <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                            <option value="gemini-2.0-flash-exp">Gemini 2.0 Flash</option>
+                            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+                            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                            
+                        </select>
+                        <input id="customModel" class="hidden bg-slate-900 text-xs rounded px-2 py-1" aria-label="Identificador del modelo personalizado" placeholder="ID del modelo">
+                    </div>
+            <label for="apiKeyInput" class="field-label">Clave de Gemini</label>
+            <input type="password" id="apiKeyInput" class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-sm focus:border-rose-500 outline-none transition-all mb-6" placeholder="AQ...">
+
+            <div class="flex gap-3">
+                <button onclick="closeModal('apiModal')" class="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-sm font-medium transition-all">Cancelar</button>
+                <button onclick="saveApiKey()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-bold transition-all">Vincular API</button>
+            </div>
+        </div>
+    </div>
+
+
+    <dialog id="exportDialog" class="studio-dialog">
+        <h2>Exportar contenido</h2>
+        <p>Selecciona los formatos editoriales que deseas incluir.</p>
+        <div id="exportOptions" class="export-options"></div>
+        <label for="exportFormat" class="field-label">Formato de archivo</label>
+        <select id="exportFormat">
+            <option value="json">JSON</option>
+            <option value="md">Markdown (.md)</option>
+            <option value="txt">Texto (.txt)</option>
+            <option value="doc">Word compatible (.doc)</option>
+            <option value="pdf">PDF · imprimir o guardar</option>
+        </select>
+        <p id="exportMessage" role="status" class="field-label"></p>
+        <div class="export-actions">
+            <button class="dialog-button" onclick="document.getElementById('exportDialog').close()">Cancelar</button>
+            <button class="dialog-button dialog-primary" onclick="downloadSelection()">Descargar</button>
+        </div>
+    </dialog>
+    <dialog id="infoDialog" class="studio-dialog">
+        <h2 id="infoTitle"></h2><p id="infoText"></p>
+        <div class="export-actions"><button class="dialog-button" onclick="document.getElementById('infoDialog').close()">Cerrar</button></div>
+    </dialog>
+
+    <!-- TOASTS -->
+    <div id="toastContainer" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-[200] flex flex-col gap-2"></div>
+
+    <script>
+        /* [STREAMING-MARKER: JAVASCRIPT-LOGIC] */
+
+        let state = {
+            apiKey: localStorage.getItem('madre_api_key') || '',
+            activeTab: 'madre',
+            currentContent: null,
+            currentResearch: null,
+            currentTone: 'periodistico',
+            history: JSON.parse(localStorage.getItem('madre_history')) || []
+        };
+
+        const PROMPT_TEMPLATE = `
+Eres un editor periodístico. Genera JSON válido con exactamente las siete claves indicadas.
+Usa hechos del material de origen y, cuando exista, de la investigación web proporcionada. No inventes fuentes, citas ni estadísticas.
+Si falta información, usa [Dato Pendiente]. Escribe en español.
+Los textos pueden contener Markdown para negritas, listas y citas.
+Devuelve objetos con esta estructura:
+"madre": {"titulo":"","bajada":"","introduccion":"","secciones":[{"titulo":"","texto":""}],"fuentes":[],"datos_pendientes":[]}
+"seo": {"titulo_seo":"","meta_descripcion":"","slug":"","palabras_clave":[],"articulo":{"titulo":"","bajada":"","introduccion":"","secciones":[{"titulo":"","texto":""}],"fuentes":[]}}
+"video": {"titulo":"","segmentos":[{"tiempo":"","locucion":"","visual":"","texto_pantalla":""}]}
+"podcast": {"titulo":"","bloques":[{"nombre":"","texto":""}]}
+"social": {"titulo":"","diapositivas":[{"titulo":"","texto":"","visual":""}]}
+"news": {"asunto":"","preencabezado":"","titulo":"","cuerpo":"","llamada_accion":""}
+"wa": {"mensaje":""}
+Video debe durar 60 segundos con segmentos de 0-5, 5-15, 15-35, 35-50 y 50-60.
+Instagram debe tener exactamente 8 diapositivas. Podcast incluye apertura, introducción, desarrollo y cierre.
+La newsletter y WhatsApp deben incluir llamadas a la acción solo cuando correspondan.
+El material entre las marcas es la fuente editorial.
+<material>
+{{MATERIAL}}
+</material>
+`;
+
+        // Initialize
+        window.onload = () => {
+            lucide.createIcons();
+            updateModelInput();
+            updateEditorToolbar();
+            document.addEventListener('click', event => {
+                const menu = document.getElementById('editorMenu');
+                if (menu.open && !menu.contains(event.target)) menu.open = false;
+            });
+            document.addEventListener('keydown', event => {
+                const menu = document.getElementById('editorMenu');
+                if (event.key === 'Escape' && menu.open) {
+                    menu.open = false;
+                    menu.querySelector('summary').focus();
+                }
+            });
+            if (state.apiKey) updateApiUI(true);
+            renderHistory();
+        };
+
+        // UI Helpers
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        }
+
+        let generationActive = false;
+        let generationPhase = 'writing';
+        function newProject() {
+            if (generationActive) return showToast('Espera a que termine la generación.', 'error');
+            const source = document.getElementById('sourceText');
+            if ((state.currentContent || source.value.trim() || hasEditorDrafts()) &&
+                !window.confirm('¿Crear un proyecto nuevo? Guarda el actual en el historial si quieres conservarlo.')) return;
+            state.currentContent = null;
+            state.currentResearch = null;
+            state.currentTone = 'periodistico';
+            document.getElementById('toneSelect').value = 'periodistico';
+            document.getElementById('researchEnabled').checked = false;
+            renderResearchPanel();
+            Object.keys(editorDrafts).forEach(key => delete editorDrafts[key]);
+            source.value = '';
+            navTo('workspace');
+            setTab('madre');
+            const placeholder = document.createElement('p');
+            placeholder.className = 'text-slate-500 text-center py-20';
+            placeholder.textContent = 'El contenido generado aparecerá aquí.';
+            document.getElementById('outputContent').replaceChildren(placeholder);
+            document.getElementById('wordCount').innerText = '0 palabras';
+            document.getElementById('readingTime').innerText = '0 min lectura';
+            showToast('Nuevo proyecto preparado');
+        }
+
+        function startGenerationProgress() {
+            const status = document.getElementById('progressMsg');
+            const messages = () => generationPhase === 'research'
+                ? ['Investigando con Google Search…','Esperando fuentes de la búsqueda…','La investigación puede tardar unos momentos…']
+                : ['Esperando la respuesta de Gemini…','La IA está preparando la respuesta…','La generación puede tardar unos momentos…'];
+            let index = 0;
+            status.innerText = messages()[index];
+            return setInterval(() => {
+                index = (index + 1) % messages().length;
+                status.innerText = messages()[index];
+            }, 5000);
+        }
+
+        function navTo(view) {
+            const views = ['workspaceView', 'historyView', 'faqView'];
+            views.forEach(v => document.getElementById(v).classList.add('hidden'));
+            document.getElementById(view + 'View').classList.remove('hidden');
+            document.getElementById('viewTitle').innerText = ({ workspace: 'Workspace', history: 'Historial', faq: 'Ayuda' })[view];
+            document.querySelectorAll('[data-view]').forEach(item => {
+                const active = item.dataset.view === view;
+                item.classList.toggle('text-rose-400', active);
+                item.classList.toggle('bg-white/5', active);
+                item.classList.toggle('text-slate-400', !active);
+            });
+            if (window.innerWidth < 1024 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) toggleSidebar();
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `glass px-6 py-4 rounded-2xl border-l-4 shadow-2xl flex items-center gap-3 animate-fade-in transition-all duration-300 ${type === 'success' ? 'border-rose-500' : 'border-amber-500'}`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check' : 'alert-circle'}" class="w-4 h-4 text-rose-500"></i> <span class="text-sm font-medium">${msg}</span>`;
+            document.getElementById('toastContainer').appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        /* [STREAMING-MARKER: API-LOGIC] */
+
+        function saveApiKey() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            if (!key.startsWith('AQ')) return showToast('API Key no válida', 'error');
+            state.apiKey = key;
+            localStorage.setItem('madre_api_key', key);
+            updateApiUI(true);
+            closeModal('apiModal');
+            showToast('API Key vinculada con éxito');
+        }
+
+        function updateApiUI(connected) {
+            const status = document.getElementById('apiStatus');
+            status.innerHTML = connected ? `<span class="w-2 h-2 rounded-full bg-green-500"></span> Conectado` : `<span class="w-2 h-2 rounded-full bg-red-400"></span> Desconectado`;
+            status.className = connected ? 'flex items-center gap-1 text-green-500' : 'flex items-center gap-1 text-red-400';
+            document.getElementById('usageBar').style.width = connected ? '100%' : '0%';
+        }
+
+        function updateModelInput() {
+            const custom = document.getElementById('modelSelect').value === 'custom';
+            document.getElementById('customModel').classList.toggle('hidden', !custom);
+        }
+
+        function selectedModel() {
+            const selected = document.getElementById('modelSelect').value;
+            return selected === 'custom' ? document.getElementById('customModel').value.trim() : selected;
+        }
+
+        const toneInstructions = {
+            periodistico: 'Periodístico e informativo. Prioriza hechos, claridad y atribución.',
+            analitico: 'Analítico y profundo. Explica contexto, causas, consecuencias e incertidumbres con evidencia.',
+            cercano: 'Cercano y comunitario. Usa lenguaje accesible y destaca el impacto local sin inventar testimonios.',
+            urgente: 'Urgente y de último momento. Abre con el hecho confirmado y distingue lo que aún se desconoce. No inventes urgencia ni fechas.'
+        };
+
+        async function researchMaterial(model, material) {
+            const date = new Date().toISOString().slice(0,10);
+            const question = 'Investiga con Google Search el siguiente tema para una redacción periodística. ' +
+                'Fecha actual UTC: ' + date + '. Busca fuentes recientes y pertinentes, preferiblemente primarias. ' +
+                'Resume hechos verificables, fechas, atribuciones y dudas. Distingue datos antiguos de novedades. ' +
+                'No inventes información. Tema o material:\n' + material;
+            const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + state.apiKey, {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({contents:[{parts:[{text:question}]}], tools:[{google_search:{}}]})
+            });
+            const data = await response.json();
+            if (!response.ok || data.error) throw new Error(data.error?.message || 'Google Search respondió con error ' + response.status + '.');
+            const candidate = data.candidates?.[0];
+            const metadata = candidate?.groundingMetadata;
+            const notes = (candidate?.content?.parts || []).filter(part => !part.thought).map(part => part.text || '').join('');
+            const sources = (metadata?.groundingChunks || []).map(chunk => chunk.web)
+                .filter(web => typeof web?.uri === 'string' && (web.uri.startsWith('https://') || web.uri.startsWith('http://')))
+                .map(web => ({title:web.title || web.uri, url:web.uri}));
+            if (!notes.trim() || !sources.length) throw new Error('Gemini no devolvió fuentes verificables de Google Search. Reintenta o desactiva la investigación.');
+            return {notes, sources, queries:metadata.webSearchQueries || [], searchedAt:date,
+                searchSuggestions:metadata.searchEntryPoint?.renderedContent || ''};
+        }
+
+        function renderResearchPanel() {
+            const panel = document.getElementById('researchPanel');
+            if (!panel) return;
+            const research = state.currentResearch;
+            panel.hidden = !research;
+            const list = document.getElementById('researchSources');
+            const frame = document.getElementById('searchSuggestions');
+            list.replaceChildren();
+            if (!research) { frame.removeAttribute('srcdoc'); frame.hidden = true; return; }
+            document.getElementById('researchSummary').textContent = 'Fuentes de Google Search (' + research.sources.length + ')';
+            research.sources.forEach(source => {
+                const row = document.createElement('li'), link = document.createElement('a');
+                link.textContent = source.title; link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+                row.append(link); list.append(row);
+            });
+            document.getElementById('researchDate').textContent = 'Consulta UTC · ' + research.searchedAt;
+            document.getElementById('researchNotes').textContent = research.notes;
+            frame.hidden = !research.searchSuggestions;
+            if (research.searchSuggestions) frame.srcdoc = research.searchSuggestions;
+            else frame.removeAttribute('srcdoc');
+        }
+
+        function buildEditorialPrompt(material, tone, research) {
+            let prompt = PROMPT_TEMPLATE.replace('{{MATERIAL}}', () => material);
+            prompt = 'Tono solicitado: ' + toneInstructions[tone] + '\n' + prompt;
+            if (research) {
+                prompt += '\nInvestigación web realizada el ' + research.searchedAt + '. Usa estos datos como contexto adicional. ' +
+                    'Atribuye los hechos a las fuentes listadas y conserva sus enlaces en fuentes. ' +
+                    'No presentes inferencias como hechos confirmados.\nNotas:\n' + research.notes +
+                    '\nFuentes:\n' + research.sources.map((s,i) => (i+1) + '. ' + s.title + ' — ' + s.url).join('\n');
+            }
+            return prompt;
+        }
+
+        async function processMaterial() {
+            if (generationActive) return;
+            if (!requireAppliedEdits()) return;
+            const material = document.getElementById('sourceText').value.trim();
+            const researchEnabled = document.getElementById('researchEnabled').checked;
+            const tone = document.getElementById('toneSelect').value;
+            if (material.length < (researchEnabled ? 5 : 50)) return showToast(
+                researchEnabled ? 'Escribe un tema de al menos 5 caracteres.' : 'Escribe al menos 50 caracteres de material.', 'error');
+            if (!state.apiKey) return openModal('apiModal');
+
+            const loader = document.getElementById('loader');
+            const progressMsg = document.getElementById('progressMsg');
+            loader.classList.remove('hidden');
+            document.getElementById('generateBtn').disabled = true;
+
+            const model = selectedModel();
+            if (!model) {
+                loader.classList.add('hidden');
+                document.getElementById('generateBtn').disabled = false;
+                return showToast('Indica el modelo personalizado.', 'error');
+            }
+            generationActive = true;
+            generationPhase = researchEnabled ? 'research' : 'writing';
+            const progressTimer = startGenerationProgress();
+
+            try {
+                const research = researchEnabled ? await researchMaterial(model, material) : null;
+                generationPhase = 'writing';
+                progressMsg.innerText = 'Redactando los formatos editoriales…';
+                const prompt = buildEditorialPrompt(material, toneInstructions[tone] ? tone : 'periodistico', research);
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${state.apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+
+                progressMsg.innerText = 'Procesando los formatos editoriales…';
+                if (!response.ok) {
+                    const detail = await response.json().catch(() => null);
+                    throw new Error(detail?.error?.message || 'Gemini respondió con un error (' + response.status + ').');
+                }
+                const data = await response.json();
+                if (data.error) throw new Error(data.error.message);
+
+                const rawJson = data.candidates?.[0]?.content?.parts?.filter(part => !part.thought).map(part => part.text || '').join('');
+                if (!rawJson) throw new Error('Gemini no devolvió contenido. Intenta generar de nuevo.');
+                let parsed;
+                try { parsed = JSON.parse(rawJson); }
+                catch { throw new Error('La respuesta no tiene el formato esperado. Intenta generar de nuevo.'); }
+                if (!parsed || typeof parsed !== 'object') throw new Error('La respuesta está incompleta.');
+                const formats = ['madre','seo','video','podcast','social','news','wa'];
+                if (!formats.every(key => parsed[key] != null && String(parsed[key]).trim())) {
+                    throw new Error('Faltan formatos en la respuesta. Intenta generar de nuevo.');
+                }
+                state.currentContent = Object.fromEntries(formats.map(key => [key, parsed[key]]));
+                state.currentResearch = research;
+                state.currentTone = toneInstructions[tone] ? tone : 'periodistico';
+                renderResearchPanel();
+
+                renderCurrentTab();
+                showToast('Contenido atomizado correctamente');
+            } catch (err) {
+                console.error(err);
+                showToast(err.message, 'error');
+            } finally {
+                clearInterval(progressTimer);
+                generationActive = false;
+                loader.classList.add('hidden');
+                document.getElementById('generateBtn').disabled = false;
+            }
+        }
+
+        /* [STREAMING-MARKER: RENDERING] */
+
+        function setTab(tab) {
+            state.activeTab = tab;
+            editorMode = editorDrafts[tab] !== undefined ? 'edit' : 'preview';
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active-tab');
+                btn.classList.add('text-slate-400');
+            });
+            document.getElementById('tab-' + tab).classList.add('active-tab');
+            document.getElementById('tab-' + tab).classList.remove('text-slate-400');
+            renderCurrentTab();
+        }
+
+        function formatContent(value) {
+            if (typeof value === 'string') return value;
+            if (Array.isArray(value)) return value.map(formatContent).join('\n\n');
+            if (value && typeof value === 'object') {
+                return Object.entries(value).map(([key, val]) => key + ': ' + formatContent(val)).join('\n');
+            }
+            return value == null ? '' : String(value);
+        }
+
+        async function copyCurrentTab() {
+            if (!requireAppliedEdits()) return;
+            if (!state.currentContent) return showToast('Primero genera contenido.', 'error');
+            try {
+                await navigator.clipboard.writeText(editorialMarkdown(state.activeTab,state.currentContent[state.activeTab]));
+                showToast('Copiado al portapapeles');
+            } catch {
+                showToast('No se pudo copiar. Selecciona el texto y cópialo manualmente.', 'error');
+            }
+        }
+
+        function saveToHistory() {
+            if (!requireAppliedEdits()) return;
+            if (!state.currentContent) return;
+            const entry = {
+                id: Date.now(),
+                date: new Date().toLocaleString(),
+                title: (state.currentContent.madre?.titulo || formatContent(state.currentContent.madre)).substring(0, 60) + '...',
+                data: state.currentContent,
+                research: state.currentResearch,
+                tone: state.currentTone
+            };
+            state.history.unshift(entry);
+            localStorage.setItem('madre_history', JSON.stringify(state.history));
+            renderHistory();
+            showToast('Proyecto guardado en historial');
+        }
+
+        function renderHistory() {
+            const grid = document.getElementById('historyGrid');
+            const query = (document.getElementById('historySearch')?.value || '').trim().toLocaleLowerCase('es');
+            const filteredHistory = state.history.filter(item =>
+                [item.title, item.date, ...Object.values(item.data || {}).map(formatContent)]
+                    .join(' ').toLocaleLowerCase('es').includes(query));
+            if (filteredHistory.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-20 text-center text-slate-600">${query ? "No hay proyectos que coincidan." : "No hay proyectos guardados."}</div>`;
+                return;
+            }
+
+            grid.innerHTML = filteredHistory.map(item => `
+                <div class="glass p-6 rounded-3xl group hover:border-rose-500/50 transition-all cursor-pointer" onclick="loadHistory(${item.id})">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] uppercase tracking-widest text-slate-500">${item.date}</span>
+                        <button onclick="deleteHistory(event, ${item.id})" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-red-400">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm font-medium leading-snug line-clamp-3 mb-4">${item.title}</p>
+                    <div class="flex gap-1">
+                        ${['M','S','V','P','I','N','W'].map(l => `<span class="w-5 h-5 rounded bg-white/5 flex items-center justify-center text-[8px] font-bold text-slate-500">${l}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function loadHistory(id) {
+            if (generationActive) return showToast('Espera a que termine la generación.', 'error');
+            if (!requireAppliedEdits()) return;
+            const entry = state.history.find(h => h.id === id);
+            if (!entry) return;
+            state.currentContent = entry.data;
+            state.currentResearch = entry.research || null;
+            state.currentTone = toneInstructions[entry.tone] ? entry.tone : 'periodistico';
+            document.getElementById('toneSelect').value = state.currentTone;
+            document.getElementById('researchEnabled').checked = !!state.currentResearch;
+            renderResearchPanel();
+            navTo('workspace');
+            renderCurrentTab();
+            showToast('Proyecto cargado');
+        }
+
+        function deleteHistory(e, id) {
+            e.stopPropagation();
+            state.history = state.history.filter(h => h.id !== id);
+            localStorage.setItem('madre_history', JSON.stringify(state.history));
+            renderHistory();
+        }
+
+        function clearInput() {
+            document.getElementById('sourceText').value = '';
+        }
+
+        function exportJSON() {
+            if (!state.currentContent) return showToast('Primero genera contenido.', 'error');
+            const blob = new Blob([JSON.stringify(state.currentContent, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `madre_export_${Date.now()}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Exportación preparada');
+        }
+
+    
+        const exportLabels = { madre: 'Contenido', seo: 'Artículo SEO', video: 'Script Video', podcast: 'Podcast', social: 'Instagram', news: 'Newsletter', wa: 'WhatsApp', research: 'Investigación y fuentes' };
+        function exportValue(key) {
+            if (key !== 'research') return state.currentContent[key] ?? '';
+            const r = state.currentResearch;
+            return r ? {notes:r.notes, sources:r.sources, queries:r.queries, searchedAt:r.searchedAt} : '';
+        }
+        function exportMarkdown(key, value = exportValue(key)) {
+            if (key !== 'research') return editorialMarkdown(key,value);
+            return 'Consulta UTC · ' + value.searchedAt + '\n\n' + value.notes + '\n\n## Fuentes\n\n' +
+                value.sources.map(s => '- [' + s.title + '](' + s.url + ')').join('\n');
+        }
+        function openExport() {
+            if (!requireAppliedEdits()) return;
+            if (!state.currentContent) return showToast('Primero genera o carga contenido.', 'error');
+            const options = document.getElementById('exportOptions');
+            options.replaceChildren();
+            Object.entries(exportLabels).forEach(([key, label]) => {
+                if (key === 'research' && !state.currentResearch) return;
+                const row = document.createElement('label');
+                const input = document.createElement('input');
+                input.type = 'checkbox'; input.value = key; input.checked = true;
+                row.append(input, document.createTextNode(label)); options.append(row);
+            });
+            document.getElementById('exportMessage').textContent = '';
+            document.getElementById('exportDialog').showModal();
+        }
+        function serializeSelection(keys, format) {
+            const entries = keys.map(key => [key, exportValue(key)]);
+            if (format === 'json') return JSON.stringify(Object.fromEntries(entries), null, 2);
+            const rendered = entries.map(([key, value]) => [key, exportMarkdown(key,value)]);
+            return rendered.map(([key, content]) => (format === 'md' ? '## ' : '') + exportLabels[key] + '\n\n' + (format === 'txt' ? plainEditorial(content) : content)).join('\n\n---\n\n');
+        }
+        function downloadSelection() {
+            const keys = [...document.querySelectorAll('#exportOptions input:checked')].map(input => input.value);
+            if (!keys.length) {
+                document.getElementById('exportMessage').textContent = 'Selecciona al menos un contenido.';
+                return;
+            }
+            const format = document.getElementById('exportFormat').value;
+            if (format === 'doc' || format === 'pdf') return exportDocument(keys, format);
+            const mime = {json:'application/json', md:'text/markdown', txt:'text/plain'}[format];
+            const blob = new Blob([serializeSelection(keys, format)], {type: mime + ';charset=utf-8'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url; link.download = 'madre_proyecto_' + Date.now() + '.' + format;
+            link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+            document.getElementById('exportDialog').close();
+            showToast('Exportación preparada');
+        }
+        function showInfo(kind) {
+            document.getElementById('infoTitle').textContent = kind === 'privacy' ? 'Privacidad' : 'Términos';
+            document.getElementById('infoText').textContent = 'El responsable de Madre Studio debe publicar aquí el documento oficial correspondiente.';
+            document.getElementById('infoDialog').showModal();
+        }
+
+    
+        // Formatos editoriales y vista de edición
+        const editorDrafts = {};
+        let editorMode = 'preview';
+        function editorialMarkdown(key, value) {
+            if (typeof value === 'string') return value;
+            if (!value || typeof value !== 'object' || Array.isArray(value)) return formatContent(value);
+            const text = v => formatContent(v);
+            const lines = [];
+            const add = v => { if (v != null && text(v).trim()) lines.push(text(v)); };
+            const heading = (label, v) => { if (v != null && text(v).trim()) lines.push('## ' + label + '\n\n' + text(v)); };
+            const list = v => Array.isArray(v) ? v.map(x => '- ' + text(x)).join('\n') : text(v);
+            const article = v => {
+                if (typeof v === 'string') { add(v); return; }
+                if (!v || typeof v !== 'object') return;
+                if (v.titulo) lines.push('# ' + text(v.titulo));
+                add(v.bajada); add(v.introduccion);
+                (Array.isArray(v.secciones) ? v.secciones : []).forEach(s => {
+                    if (typeof s === 'string') add(s);
+                    else { if (s.titulo) lines.push('## ' + text(s.titulo)); add(s.texto); }
+                });
+                if (v.fuentes?.length) heading('Fuentes', list(v.fuentes));
+                if (v.datos_pendientes?.length) heading('Datos pendientes', list(v.datos_pendientes));
+            };
+            if (key === 'madre') article(value);
+            else if (key === 'seo') {
+                heading('Título SEO', value.titulo_seo);
+                heading('Meta descripción', value.meta_descripcion);
+                heading('Slug', value.slug);
+                if (value.palabras_clave?.length) heading('Palabras clave', list(value.palabras_clave));
+                article(value.articulo);
+            } else if (key === 'video') {
+                if (!Array.isArray(value.segmentos)) return formatContent(value);
+                if (value.titulo) lines.push('# ' + text(value.titulo));
+                const cell = v => text(v).replace(/\|/g,'\\|').replace(/\n/g,' ');
+                lines.push('| Tiempo | Locución | Visual | Texto en pantalla |\n| --- | --- | --- | --- |\n' +
+                    value.segmentos.map(s => '| ' + ['tiempo','locucion','visual','texto_pantalla'].map(k=>cell(s[k] ?? '')).join(' | ') + ' |').join('\n'));
+            } else if (key === 'podcast') {
+                if (!Array.isArray(value.bloques)) return formatContent(value);
+                if (value.titulo) lines.push('# ' + text(value.titulo));
+                (value.bloques || []).forEach((s,i) => {
+                    lines.push('## ' + (s.nombre || 'Bloque ' + (i+1))); add(s.texto);
+                });
+            } else if (key === 'social') {
+                if (!Array.isArray(value.diapositivas)) return formatContent(value);
+                if (value.titulo) lines.push('# ' + text(value.titulo));
+                (value.diapositivas || []).forEach((s,i) => {
+                    lines.push('## ' + (i+1) + '. ' + (s.titulo || 'Diapositiva'));
+                    add(s.texto); add(s.visual && 'Visual: ' + text(s.visual));
+                });
+            } else if (key === 'news') {
+                heading('Asunto', value.asunto); heading('Preencabezado', value.preencabezado);
+                if (value.titulo) lines.push('# ' + text(value.titulo));
+                add(value.cuerpo); heading('Llamada a la acción', value.llamada_accion);
+            } else if (key === 'wa') add(value.mensaje);
+            return lines.length ? lines.join('\n\n') : formatContent(value);
+        }
+        function inlineMarkdown(parent, input) {
+            const pattern = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|\[Dato Pendiente\])/g;
+            let last = 0;
+            for (const match of input.matchAll(pattern)) {
+                parent.append(document.createTextNode(input.slice(last, match.index)));
+                const token = match[0];
+                let node;
+                if (token.startsWith('**')) { node = document.createElement('strong'); node.textContent = token.slice(2,-2); }
+                else if (token.startsWith('*')) { node = document.createElement('em'); node.textContent = token.slice(1,-1); }
+                else if (token.charCodeAt(0) === 96) { node = document.createElement('code'); node.textContent = token.slice(1,-1); }
+                else if (token === '[Dato Pendiente]') { node = document.createElement('mark'); node.className = 'pending-data'; node.textContent = token; }
+                else {
+                    const m = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+                    node = document.createElement('a'); node.textContent = m[1]; node.href = m[2];
+                }
+                parent.append(node); last = match.index + token.length;
+            }
+            parent.append(document.createTextNode(input.slice(last)));
+        }
+        function markdownFragment(markdown) {
+            const fragment = document.createDocumentFragment();
+            const rows = String(markdown).replace(/\r\n/g,'\n').split('\n');
+            const addText = (tag, value, parent = fragment) => {
+                const el = document.createElement(tag); inlineMarkdown(el, value); parent.append(el); return el;
+            };
+            for (let i=0; i<rows.length;) {
+                const line = rows[i].trim();
+                if (!line) { i++; continue; }
+                if (line.startsWith('~~~') || line.startsWith(String.fromCharCode(96).repeat(3))) {
+                    const fence = line.slice(0,3), code = []; i++;
+                    while (i<rows.length && !rows[i].trim().startsWith(fence)) code.push(rows[i++]);
+                    i++; const pre = document.createElement('pre'); pre.textContent = code.join('\n'); fragment.append(pre); continue;
+                }
+                const h = line.match(/^(#{1,6})\s+(.+)$/);
+                if (h) { addText('h' + h[1].length, h[2]); i++; continue; }
+                if (/^(-{3,}|\*{3,})$/.test(line)) { fragment.append(document.createElement('hr')); i++; continue; }
+                if (line.startsWith('> ')) { addText('blockquote', line.slice(2)); i++; continue; }
+                if (i+1<rows.length && line.includes('|') && /^\s*\|?[\s:|-]+\|?\s*$/.test(rows[i+1]) && rows[i+1].includes('-')) {
+                    const wrap = document.createElement('div'); wrap.className = 'editor-table-wrap';
+                    const table = document.createElement('table'); wrap.append(table); fragment.append(wrap);
+                    const cells = str => str.replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(x=>x.trim().replace(/\\\|/g,'|'));
+                    const head = document.createElement('tr'); cells(line).forEach(c=>addText('th',c,head)); table.append(head); i+=2;
+                    while (i<rows.length && rows[i].includes('|')) {
+                        const tr = document.createElement('tr'); cells(rows[i++].trim()).forEach(c=>addText('td',c,tr)); table.append(tr);
+                    }
+                    continue;
+                }
+                const list = line.match(/^([-*+]|\d+\.)\s+(.+)$/);
+                if (list) {
+                    const ordered = /\d/.test(list[1]), el = document.createElement(ordered?'ol':'ul'); fragment.append(el);
+                    while (i<rows.length) {
+                        const m = rows[i].trim().match(/^([-*+]|\d+\.)\s+(.+)$/);
+                        if (!m || /\d/.test(m[1]) !== ordered) break;
+                        addText('li',m[2],el); i++;
+                    }
+                    continue;
+                }
+                addText('p',line); i++;
+            }
+            return fragment;
+        }
+        async function copyEditorBlock(markdown) {
+            try { await navigator.clipboard.writeText(markdown); showToast('Bloque copiado'); }
+            catch { showToast('No se pudo copiar el bloque.', 'error'); }
+        }
+        function blockCopy(markdown) {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'block-copy';
+            b.textContent = 'Copiar bloque'; b.onclick = () => copyEditorBlock(markdown); return b;
+        }
+        function renderEditorial(key, value, container) {
+            const md = editorialMarkdown(key,value);
+            if (key === 'seo' && value && typeof value === 'object' && value.articulo) {
+                const meta = document.createElement('dl'); meta.className = 'editor-meta';
+                [['Título SEO',value.titulo_seo],['Meta descripción',value.meta_descripcion],
+                    ['Slug',value.slug],['Palabras clave',value.palabras_clave]].forEach(([label,text]) => {
+                    if (!text?.length) return;
+                    const item = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+                    dt.textContent = label; dd.textContent = Array.isArray(text) ? text.join(', ') : String(text);
+                    item.append(dt,dd); meta.append(item);
+                });
+                container.append(meta);
+                const article = document.createElement('section'); article.className = 'editor-block';
+                const articleMd = editorialMarkdown('madre',value.articulo);
+                article.append(markdownFragment(articleMd),blockCopy(articleMd)); container.append(article); return;
+            }
+            if (key === 'video' && Array.isArray(value?.segmentos)) {
+                const title = document.createElement('h1'); title.textContent = value.titulo || 'Script Video'; container.append(title);
+                const wrap = document.createElement('div'); wrap.className = 'editor-table-wrap';
+                const table = document.createElement('table'), header = document.createElement('tr');
+                ['Tiempo','Locución','Visual','Texto en pantalla',''].forEach(label => {
+                    const th = document.createElement('th'); th.textContent = label; header.append(th);
+                });
+                table.append(header);
+                value.segmentos.forEach(s => {
+                    const row = document.createElement('tr');
+                    ['tiempo','locucion','visual','texto_pantalla'].forEach(k => {
+                        const cell = document.createElement('td'); inlineMarkdown(cell,String(s[k] || '')); row.append(cell);
+                    });
+                    const action = document.createElement('td'); action.append(blockCopy(editorialMarkdown('video',{segmentos:[s]}))); row.append(action); table.append(row);
+                });
+                wrap.append(table); container.append(wrap); return;
+            }
+            if (key === 'social' && Array.isArray(value?.diapositivas)) {
+                const title = document.createElement('h1'); title.textContent = value.titulo || 'Instagram'; container.append(title);
+                const cards = document.createElement('div'); cards.className = 'editor-cards';
+                value.diapositivas.forEach((s,i) => {
+                    const card = document.createElement('section'); card.className = 'editor-block';
+                    const label = document.createElement('div'); label.className = 'editor-label'; label.textContent = 'Diapositiva ' + (i+1);
+                    card.append(label,markdownFragment('### ' + (s.titulo || '') + '\n\n' + (s.texto || '') + '\n\nVisual: ' + (s.visual || '')));
+                    card.append(blockCopy(editorialMarkdown('social',{diapositivas:[s]}))); cards.append(card);
+                });
+                container.append(cards); return;
+            }
+            const chunks = md.split(/\n(?=#{1,3} )/).filter(x=>x.trim());
+            chunks.forEach(chunk => {
+                const section = document.createElement('section'); section.className = 'editor-block';
+                section.append(markdownFragment(chunk), blockCopy(chunk)); container.append(section);
+            });
+        }
+        function hasEditorDrafts() { return Object.keys(editorDrafts).length > 0; }
+        function requireAppliedEdits() {
+            if (!hasEditorDrafts()) return true;
+            showToast('Aplica o descarta los cambios pendientes antes de continuar.', 'error'); return false;
+        }
+        function setEditorMode(mode) {
+            if (!state.currentContent) return false;
+            if (editorDrafts[state.activeTab] !== undefined && mode !== 'edit') {
+                showToast('Aplica o descarta la edición de esta pestaña.', 'error'); return false;
+            }
+            editorMode = mode; renderCurrentTab();
+            return true;
+        }
+        function chooseEditorMode(mode) {
+            if (setEditorMode(mode)) {
+                const menu = document.getElementById('editorMenu');
+                menu.open = false;
+                if (mode === 'edit') document.getElementById('editorText')?.focus();
+                else menu.querySelector('summary')?.focus();
+            }
+        }
+        function updateEditorToolbar() {
+            const toolbar = document.getElementById('editorToolbar');
+            if (!toolbar) return;
+            toolbar.querySelectorAll('[data-mode]').forEach(b => {
+                b.disabled = !state.currentContent;
+                b.setAttribute('aria-pressed',String(b.dataset.mode === editorMode));
+            });
+            toolbar.querySelectorAll('[data-edit-action]').forEach(b => b.hidden = editorMode !== 'edit');
+        }
+        function applyEditor() {
+            const area = document.getElementById('editorText');
+            if (!area || !area.value.trim()) return showToast('El contenido no puede quedar vacío.', 'error');
+            state.currentContent[state.activeTab] = area.value;
+            delete editorDrafts[state.activeTab]; editorMode = 'preview'; renderCurrentTab(); showToast('Cambios aplicados');
+        }
+        function discardEditor() {
+            delete editorDrafts[state.activeTab]; editorMode = 'preview'; renderCurrentTab();
+        }
+        function renderCurrentTab() {
+            updateEditorToolbar();
+            if (!state.currentContent) return;
+            const value = state.currentContent[state.activeTab];
+            const md = editorialMarkdown(state.activeTab,value);
+            const container = document.getElementById('outputContent');
+            container.replaceChildren();
+            if (editorMode === 'edit') {
+                const area = document.createElement('textarea');
+                area.id = 'editorText'; area.className = 'editor-source';
+                area.setAttribute('aria-label','Editar contenido en Markdown');
+                area.value = editorDrafts[state.activeTab] ?? md;
+                area.oninput = () => { editorDrafts[state.activeTab] = area.value; };
+                container.append(area);
+                const actions = document.createElement('div'); actions.className = 'editor-inline-actions';
+                [['Aplicar',applyEditor],['Descartar',discardEditor]].forEach(([label,action]) => {
+                    const button = document.createElement('button');
+                    button.type = 'button'; button.className = 'block-copy'; button.textContent = label;
+                    button.onclick = action; actions.append(button);
+                });
+                container.append(actions);
+            } else if (editorMode === 'markdown') {
+                const pre = document.createElement('pre'); pre.textContent = md; container.append(pre);
+            } else renderEditorial(state.activeTab,value,container);
+            const words = md.trim().split(/\s+/).filter(Boolean).length;
+            document.getElementById('wordCount').innerText = words + ' palabras';
+            document.getElementById('readingTime').innerText = Math.ceil(words/200) + ' min lectura';
+        }
+        function plainEditorial(markdown) {
+            return markdown.replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1')
+                .replace(/^#{1,6}\s+/gm,'').replace(/\*\*([^*]+)\*\*/g,'$1')
+                .replace(/\*([^*]+)\*/g,'$1').replace(/\x60([^\x60]+)\x60/g,'$1');
+        }
+        function exportDocument(keys, format) {
+            const makeContent = target => {
+                keys.forEach(key => {
+                    const heading = document.createElement('h1');
+                    heading.textContent = exportLabels[key]; target.append(heading);
+                    target.append(markdownFragment(exportMarkdown(key)));
+                });
+            };
+            if (format === 'pdf') {
+                document.getElementById('printOutput')?.remove();
+                const printArea = document.createElement('div');
+                printArea.id = 'printOutput'; printArea.className = 'editor-surface';
+                makeContent(printArea); document.body.append(printArea);
+                document.getElementById('exportDialog').close();
+                window.addEventListener('afterprint', () => printArea.remove(), {once:true});
+                window.print(); return;
+            }
+            const doc = document.implementation.createHTMLDocument('Madre Studio');
+            const charset = doc.createElement('meta'); charset.setAttribute('charset','utf-8'); doc.head.prepend(charset);
+            makeContent(doc.body);
+            const blob = new Blob(['<!DOCTYPE html>' + doc.documentElement.outerHTML], {type:'application/msword;charset=utf-8'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a'); link.href = url;
+            link.download = 'madre_proyecto_' + Date.now() + '.doc'; link.click();
+            setTimeout(() => URL.revokeObjectURL(url),1000);
+            document.getElementById('exportDialog').close(); showToast('Documento preparado');
+        }
+
+    </script>
+
+
+</body></html>

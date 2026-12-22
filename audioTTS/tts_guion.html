@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudio de Guion TTS — SPA</title>
+  <style>
+    :root {
+      --bg: #f5f5f3;
+      --surface: #ffffff;
+      --ink: #141414;
+      --muted: #5c5c5c;
+      --border: #dcdcd7;
+      --accent: #111111;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input[type="password"], input[type="number"], input[type="range"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea.json-editor {
+      min-height: 210px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    button {
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button.secondary { background: #fff; color: var(--ink); border-color: var(--border); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .linea-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafaf8;
+    }
+    .linea-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e9e9e4;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    .badge.ok { background: #dcfce7; color: #14532d; }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+    audio { width: 100%; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Estudio de Guion TTS</h1>
+    <p class="sub">Guion JSON, caché por línea en navegador, concatenación WAV y mezcla con música de fondo.</p>
+
+    <div class="panel">
+      <div class="grid-2">
+        <div>
+          <label for="apiKey">Gemini API Key (se guarda en sesión)</label>
+          <input id="apiKey" type="password" placeholder="AIza..." />
+        </div>
+        <div>
+          <label for="bgMusicFile">Música de fondo opcional (WAV / MP3)</label>
+          <input id="bgMusicFile" type="file" accept="audio/*" />
+        </div>
+        <div>
+          <label for="bgVolume">Volumen música de fondo: <span id="volLabel">0.15</span></label>
+          <input id="bgVolume" type="range" min="0" max="0.6" step="0.01" value="0.15" />
+        </div>
+        <div>
+          <label for="pauseDefault">Pausa por defecto entre líneas (seg)</label>
+          <input id="pauseDefault" type="number" min="0" max="5" step="0.1" value="0.4" />
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <label for="jsonInput">Esquema JSON del guion</label>
+      <textarea id="jsonInput" class="json-editor"></textarea>
+      <div class="actions">
+        <button id="btnCargarJson" class="secondary">Cargar líneas desde JSON</button>
+        <button id="btnGenerarTodo">Generar faltantes y mezclar WAV</button>
+        <button id="btnSoloMezclar" class="secondary">Mezclar caché actual</button>
+        <button id="btnLimpiarCache" class="secondary">Limpiar caché</button>
+      </div>
+      <div id="status" class="status">Listo.</div>
+      <audio id="playerFinal" controls></audio>
+      <div class="actions">
+        <a id="downloadLink" download="guion_mezclado.wav" style="display:none;">
+          <button type="button">Descargar WAV final</button>
+        </a>
+      </div>
+    </div>
+
+    <div id="lineasContainer"></div>
+  </div>
+
+  <script>
+    const MODEL = "gemini-2.5-flash-lite-preview-tts";
+   /* const MODEL = "gemini-2.5-flash-tts"; */
+    const SAMPLE_RATE = 24000;
+    const CACHE_PREFIX = "tts_linea_v1_";
+
+    const GUION_INICIAL = {
+      titulo: "Episodio Piloto",
+      pausaEntreLineasSeg: 0.4,
+      musicaFondo: { volumen: 0.15 },
+      lineas: [
+        {
+          id: "linea-1",
+          escena: "Intro",
+          locutor: "Presentador",
+          voz: "Kore",
+          estilo: "Tono claro, cercano y dinámico, como inicio de pódcast.",
+          texto: "Hola y bienvenidos. Hoy probamos un flujo de guion con caché por línea y mezcla de audio.",
+          pausaDespuesSeg: 0.4
+        },
+        {
+          id: "linea-2",
+          escena: "Intro",
+          locutor: "Invitada",
+          voz: "Aoede",
+          estilo: "Tono entusiasta y didáctico.",
+          texto: "Si cambias solo este párrafo, únicamente se vuelve a llamar a la API para esta línea.",
+          pausaDespuesSeg: 0.4
+        }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const setStatus = (msg) => { $("status").textContent = msg; };
+
+    // Persistir API key en sessionStorage
+    $("apiKey").value = sessionStorage.getItem("gemini_tts_key") || "";
+    $("apiKey").addEventListener("input", (e) => {
+      sessionStorage.setItem("gemini_tts_key", e.target.value.trim());
+    });
+
+    $("bgVolume").addEventListener("input", (e) => {
+      $("volLabel").textContent = Number(e.target.value).toFixed(2);
+    });
+
+    $("jsonInput").value = JSON.stringify(GUION_INICIAL, null, 2);
+
+    function hashLinea(linea) {
+      const raw = `${MODEL}|${linea.voz}|${linea.estilo}|${linea.texto}`;
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return CACHE_PREFIX + (h >>> 0).toString(16);
+    }
+
+    function obtenerGuionActual() {
+      const data = JSON.parse($("jsonInput").value);
+      if (!Array.isArray(data.lineas)) throw new Error("El JSON debe incluir un arreglo 'lineas'.");
+      return data;
+    }
+
+    function renderLineas() {
+      let data;
+      try {
+        data = obtenerGuionActual();
+      } catch (err) {
+        setStatus("JSON inválido: " + err.message);
+        return;
+      }
+
+      const container = $("lineasContainer");
+      container.innerHTML = "";
+
+      data.lineas.forEach((linea, idx) => {
+        const key = hashLinea(linea);
+        const cached = Boolean(localStorage.getItem(key));
+        const card = document.createElement("div");
+        card.className = "linea-card";
+        card.innerHTML = `
+          <div class="linea-top">
+            <span><strong>#${idx + 1}</strong> · ${linea.locutor || "Locutor"} · Voz: <strong>${linea.voz || "Kore"}</strong></span>
+            <span class="badge ${cached ? "ok" : ""}">${cached ? "En caché" : "Pendiente"}</span>
+          </div>
+          <div>${linea.texto}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function sintetizarLinea(linea, apiKey) {
+      const key = hashLinea(linea);
+      const existente = localStorage.getItem(key);
+      if (existente) return existente;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const prompt = `Instrucción de estilo: ${linea.estilo || "Natural"}\nTexto a locutar: ${linea.texto}`;
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: linea.voz || "Kore" }
+              }
+            }
+          }
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Error HTTP ${res.status}: ${errText}`);
+      }
+
+      const json = await res.json();
+      const base64Pcm = json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      if (!base64Pcm) throw new Error("La respuesta no incluyó datos de audio.");
+
+      try {
+        localStorage.setItem(key, base64Pcm);
+      } catch {
+        // Si localStorage se llena con audios largos, continúa en memoria sin romper el flujo
+      }
+      return base64Pcm;
+    }
+
+    function base64ToFloat32Pcm16(base64) {
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const view = new DataView(bytes.buffer);
+      const samples = new Float32Array(bytes.length / 2);
+      for (let i = 0; i < samples.length; i++) {
+        samples[i] = view.getInt16(i * 2, true) / 32768;
+      }
+      return samples;
+    }
+
+    function audioBufferToWavBlob(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const length = buffer.length * numChannels * 2;
+      const ab = new ArrayBuffer(44 + length);
+      const view = new DataView(ab);
+
+      const writeStr = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + length, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, length, true);
+
+      let offset = 44;
+      for (let i = 0; i < buffer.length; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          const s = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          offset += 2;
+        }
+      }
+      return new Blob([ab], { type: "audio/wav" });
+    }
+
+    async function construirMezclaWav(data) {
+      const pausaDefault = Number($("pauseDefault").value || data.pausaEntreLineasSeg || 0.4);
+      const segmentos = [];
+      let totalSegundos = 0;
+
+      for (const linea of data.lineas) {
+        const base64 = localStorage.getItem(hashLinea(linea));
+        if (!base64) throw new Error(`Falta audio en caché para la línea "${linea.id || linea.texto.slice(0, 20)}".`);
+        const samples = base64ToFloat32Pcm16(base64);
+        const dur = samples.length / SAMPLE_RATE;
+        const pausa = Number(linea.pausaDespuesSeg ?? pausaDefault);
+        segmentos.push({ samples, inicio: totalSegundos });
+        totalSegundos += dur + pausa;
+      }
+
+      totalSegundos = Math.max(0.5, totalSegundos);
+      const offline = new OfflineAudioContext(1, Math.ceil(totalSegundos * SAMPLE_RATE), SAMPLE_RATE);
+
+      for (const seg of segmentos) {
+        const buf = offline.createBuffer(1, seg.samples.length, SAMPLE_RATE);
+        buf.copyToChannel(seg.samples, 0);
+        const src = offline.createBufferSource();
+        src.buffer = buf;
+        src.connect(offline.destination);
+        src.start(seg.inicio);
+      }
+
+      const file = $("bgMusicFile").files?.[0];
+      if (file) {
+        const arrBuf = await file.arrayBuffer();
+        const musicBuf = await offline.decodeAudioData(arrBuf);
+        const musicSrc = offline.createBufferSource();
+        musicSrc.buffer = musicBuf;
+        musicSrc.loop = true;
+
+        const gain = offline.createGain();
+        gain.gain.value = Number($("bgVolume").value || 0.15);
+        musicSrc.connect(gain);
+        gain.connect(offline.destination);
+        musicSrc.start(0);
+      }
+
+      const rendered = await offline.startRendering();
+      const wavBlob = audioBufferToWavBlob(rendered);
+      const url = URL.createObjectURL(wavBlob);
+
+      $("playerFinal").src = url;
+      const dl = $("downloadLink");
+      dl.href = url;
+      dl.style.display = "inline-block";
+    }
+
+    $("btnCargarJson").addEventListener("click", () => {
+      renderLineas();
+      setStatus("Guion cargado.");
+    });
+
+    $("btnGenerarTodo").addEventListener("click", async () => {
+      try {
+        const apiKey = $("apiKey").value.trim();
+        if (!apiKey) throw new Error("Ingresa tu Gemini API Key primero.");
+        const data = obtenerGuionActual();
+        renderLineas();
+
+        for (let i = 0; i < data.lineas.length; i++) {
+          setStatus(`Procesando línea ${i + 1} de ${data.lineas.length}...`);
+          await sintetizarLinea(data.lineas[i], apiKey);
+          renderLineas();
+        }
+
+        setStatus("Concatenando y mezclando audio...");
+        await construirMezclaWav(data);
+        setStatus("Listo: audio generado y mezclado.");
+      } catch (err) {
+        setStatus("Error: " + err.message);
+      }
+    });
+
+    $("btnSoloMezclar").addEventListener("click", async () => {
+      try {
+        const data = obtenerGuionActual();
+        await construirMezclaWav(data);
+        setStatus("Mezcla actualizada desde caché.");
+      } catch (err) {
+        setStatus("Error: " + err.message);
+      }
+    });
+
+    $("btnLimpiarCache").addEventListener("click", () => {
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith(CACHE_PREFIX))
+        .forEach((k) => localStorage.removeItem(k));
+      renderLineas();
+      setStatus("Caché de líneas limpiada.");
+    });
+
+    renderLineas();
+  </script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Madre Studio Workspace · Editor</title>
+    <!-- [STREAMING-MARKER: EXTERNAL-RESOURCES] -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    
+    
+
+    
+
+
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/editor.css">
+</head>
+<body class="antialiased custom-scrollbar">
+
+    <!-- [STREAMING-MARKER: APP-LAYOUT] -->
+    <div id="app" class="flex min-h-screen overflow-hidden">
+
+        <!-- SIDEBAR -->
+        <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true" onclick="closeSidebar()"></div>
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 glass border-r border-white/5 -translate-x-full lg:translate-x-0" aria-label="Navegación principal" aria-hidden="true">
+            <div class="flex flex-col h-full">
+                <div class="p-6">
+                    <div id="logo" class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-tr from-rose-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-rose-500/20">
+                            <i data-lucide="brain-circuit" class="text-white w-6 h-6"></i>
+                        </div>
+                        <span class="text-xl font-bold tracking-tight gradient-text">MADRE</span>
+                    </div>
+                </div>
+
+                <div class="px-4 mb-3">
+                    <button type="button" class="new-project" onclick="newProject()">
+                        <i data-lucide="plus" class="w-5 h-5"></i> Nuevo Proyecto
+                    </button>
+                </div>
+                <nav class="flex-1 px-4 space-y-1">
+                    <button data-view="workspace" onclick="navTo('workspace')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 text-rose-400 group">
+                        <i data-lucide="layout" class="w-5 h-5"></i> <span>Workspace</span>
+                    </button>
+                    <button data-view="history" onclick="navTo('history')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 transition-all">
+                        <i data-lucide="archive" class="w-5 h-5"></i> <span>Historial</span>
+                    </button>
+                    <button onclick="openModal('apiModal')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 transition-all">
+                        <i data-lucide="key" class="w-5 h-5"></i> <span>Configurar API</span>
+                    </button>
+                    <button data-view="faq" onclick="navTo('faq')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 transition-all">
+                        <i data-lucide="help-circle" class="w-5 h-5"></i> <span>Ayuda</span>
+                    </button>
+                </nav>
+
+                <div class="p-4">
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-3">
+                        <div class="flex justify-between items-center text-xs text-slate-400">
+                            <span>Status</span>
+                            <span id="apiStatus" class="flex items-center gap-1 text-red-400">
+                                <span class="w-2 h-2 rounded-full bg-red-400"></span> Desconectado
+                            </span>
+                        </div>
+                        <div class="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
+                            <div id="usageBar" class="h-full bg-rose-500 w-0 transition-all duration-500"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 lg:ml-64 flex flex-col h-screen overflow-hidden">
+
+            <!-- [STREAMING-MARKER: NAVBAR] -->
+            <header class="h-16 glass flex items-center justify-between px-6 border-b border-white/5">
+                <div class="flex items-center gap-4">
+                    <button id="sidebarToggle" type="button" class="lg:hidden text-slate-400" onclick="toggleSidebar()" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div id="compactLogo" class="compact-logo" aria-label="MADRE">
+                        <span class="compact-logo-mark"><i data-lucide="brain-circuit" aria-hidden="true"></i></span>
+                        <span class="compact-logo-word gradient-text">MADRE</span>
+                    </div>
+                    <h2 id="viewTitle" class="text-sm font-medium text-slate-400 uppercase tracking-widest">Workspace</h2>
+                </div>
+
+            </header>
+
+            <!-- VIEW CONTAINER -->
+            <div id="workspaceView" class="flex-1 flex overflow-hidden p-6 gap-6">
+
+                <!-- INPUT COLUMN -->
+                <div class="w-1/3 flex flex-col gap-4 h-full">
+                    <div class="flex-1 glass rounded-3xl p-6 flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold flex items-center gap-2">
+                                <i data-lucide="file-up" class="text-rose-500 w-4 h-4"></i>
+                                Material de Origen
+                            </h3>
+                            <button onclick="clearInput()" class="text-xs text-slate-500 hover:text-rose-400">Limpiar</button>
+                        </div>
+                        <textarea id="sourceText" aria-label="Material de origen"
+                            class="flex-1 bg-transparent border-none outline-none resize-none text-slate-300 text-sm leading-relaxed custom-scrollbar"
+                            placeholder="Pega aquí entrevistas, notas, documentos o datos brutos..."></textarea>
+
+                        <div class="generation-settings">
+                            <div>
+                                <label for="toneSelect" class="field-label">Tono editorial</label>
+                                <select id="toneSelect">
+                                    <option value="periodistico">Periodístico / Informativo</option>
+                                    <option value="analitico">Analítico / Profundo</option>
+                                    <option value="cercano">Cercano / Comunitario</option>
+                                    <option value="urgente">Urgente / Último Momento</option>
+                                </select>
+                            </div>
+                            <label class="research-toggle">
+                                <input id="researchEnabled" type="checkbox"> Investigar en la web
+                            </label>
+                            <p class="research-note">Consulta fuentes web actuales. Las búsquedas pueden generar cargos según tu plan.</p>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-white/5 space-y-4">
+                            <button id="generateBtn" onclick="processMaterial()"
+                                class="w-full py-4 bg-gradient-to-r from-rose-600 to-purple-600 rounded-2xl font-bold text-white shadow-xl shadow-rose-500/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3">
+                                <i data-lucide="sparkles"></i> GENERAR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OUTPUT COLUMN -->
+                <div class="w-2/3 glass rounded-3xl flex flex-col overflow-hidden">
+                    <div class="tabs-scroll flex border-b border-white/5 bg-white/5">
+                        <button onclick="setTab('articulo_web')" class="tab-btn px-6 py-4 text-sm font-medium active-tab" id="tab-articulo_web">Artículo web / SEO</button>
+                        <button onclick="setTab('reel_60s')" class="tab-btn px-6 py-4 text-sm font-medium text-slate-400 hover:text-white" id="tab-reel_60s">Reel 60s</button>
+                        <button onclick="setTab('podcast_primera_hora')" class="tab-btn px-6 py-4 text-sm font-medium text-slate-400 hover:text-white" id="tab-podcast_primera_hora">Podcast</button>
+                        <button onclick="setTab('carrusel_instagram')" class="tab-btn px-6 py-4 text-sm font-medium text-slate-400 hover:text-white" id="tab-carrusel_instagram">Instagram</button>
+                        <button onclick="setTab('newsletter')" class="tab-btn px-6 py-4 text-sm font-medium text-slate-400 hover:text-white" id="tab-newsletter">Newsletter</button>
+                        <button onclick="setTab('whatsapp')" class="tab-btn px-6 py-4 text-sm font-medium text-slate-400 hover:text-white" id="tab-whatsapp">WhatsApp</button>
+                    </div>
+
+                    <section id="researchPanel" hidden aria-label="Fuentes de investigación">
+                        <details><summary id="researchSummary">Fuentes de Google Search</summary>
+                            <ol id="researchSources"></ol>
+                            <p id="researchDate" class="research-note"></p>
+                            <p id="researchNotes" class="research-note"></p>
+                        </details>
+                        <iframe id="searchSuggestions" title="Sugerencias de búsqueda web" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+                    </section>
+                    <div class="flex-1 p-8 overflow-y-auto custom-scrollbar relative">
+                        <div id="loader" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur flex flex-col items-center justify-center z-10">
+                            <div class="w-12 h-12 border-4 border-rose-500/20 border-t-rose-500 rounded-full animate-spin"></div>
+                            <p class="mt-4 text-sm font-medium text-slate-300">Creando contenido con IA</p>
+                            <div class="generation-progress" role="progressbar" aria-label="Generación en curso"><span></span></div>
+                            <p id="progressMsg" role="status" aria-live="polite" class="text-xs text-slate-400 mt-3">Preparando solicitud…</p>
+                        </div>
+
+                        <div id="outputContent" class="editor-surface">
+                            <div class="flex flex-col items-center justify-center h-full text-slate-600 opacity-40 py-20">
+                                <i data-lucide="file-text" class="w-16 h-16 mb-4"></i>
+                                <p>El contenido generado aparecerá aquí.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-6 py-4 border-t border-white/5 result-footer">
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs text-slate-500" id="wordCount">0 palabras</span>
+                            <span class="text-xs text-slate-500" id="readingTime">0 min lectura</span>
+                        </div>
+                        <div class="result-actions">
+                            <button onclick="copyCurrentTab()" class="result-action">
+                                <i data-lucide="copy" class="w-4 h-4"></i> Copiar
+                            </button>
+                            <button onclick="saveToHistory()" class="result-action">
+                                <i data-lucide="bookmark" class="w-4 h-4"></i> Guardar
+                            </button>
+                            <button onclick="openExport()" class="result-action">
+                                <i data-lucide="download" class="w-4 h-4"></i> Exportar
+                            </button>
+                            <details id="editorMenu" class="editor-menu">
+                                <summary><i data-lucide="pencil" class="w-4 h-4"></i> Editar <i data-lucide="chevron-up" class="w-4 h-4"></i></summary>
+                                <div id="editorToolbar" class="editor-toolbar" aria-label="Herramientas del editor">
+                                    <button data-mode="preview" aria-pressed="true" onclick="chooseEditorMode('preview')" disabled>Vista previa</button>
+                                    <button data-mode="markdown" aria-pressed="false" onclick="chooseEditorMode('markdown')" disabled>Ver Markdown</button>
+                                    <button data-mode="edit" aria-pressed="false" onclick="chooseEditorMode('edit')" disabled>Editar texto</button>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- [STREAMING-MARKER: HISTORY-VIEW] -->
+            <div id="historyView" class="hidden flex-1 p-6 overflow-y-auto custom-scrollbar">
+                <div class="max-w-6xl mx-auto">
+                    <h2 class="text-2xl font-bold mb-4">Historial de Proyectos</h2>
+                    <label for="historySearch" class="field-label">Buscar proyectos</label>
+                    <input id="historySearch" type="search" placeholder="Buscar por título o contenido…" oninput="renderHistory()" class="history-search">
+                    <div id="historyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Cards will load here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ VIEW -->
+            <div id="faqView" class="hidden flex-1 p-6 overflow-y-auto custom-scrollbar">
+                <div class="max-w-3xl mx-auto py-10">
+                    <h2 class="text-3xl font-bold mb-10 text-center gradient-text">Ayuda</h2>
+                    <div class="space-y-4">
+                        <details class="help-item" name="help-accordion" open>
+                            <summary>¿Cómo inicio un proyecto?</summary>
+                            <p>Pulsa Nuevo Proyecto. Pega el material y selecciona Generar. Con investigación desactivada necesitas 50 caracteres. Con la investigación web activada puedes escribir un tema de al menos 5 caracteres.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Qué es el Contenido Madre?</summary>
+                            <p class="text-slate-400 text-sm leading-relaxed">Es el texto base de alta calidad redactado bajo estándares periodísticos. De este texto se derivan (atomizan) todos los demás formatos para asegurar coherencia y veracidad.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Qué formatos se generan?</summary>
+                            <p class="text-slate-400 text-sm leading-relaxed">El sistema genera automáticamente 6 formatos: SEO, Video (60s), Podcast, Instagram (8 slides), Newsletter y WhatsApp. No se inventan datos no presentes en el material de origen.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Cómo edito y exporto?</summary>
+                            <p>Selecciona una pestaña y pulsa Editar para modificar su Markdown. Aplica o descarta los cambios. Con Exportar puedes elegir los contenidos y el formato de archivo.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Cómo recupero un proyecto?</summary>
+                            <p>Guarda el contenido con el botón de marcador. En Historial puedes buscar proyectos por título o contenido y abrirlos de nuevo.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Dónde elijo el modelo?</summary>
+                            <p>Abre Configurar API en la barra lateral y selecciona el modelo de Gemini en el cuadro de configuración.</p>
+                        </details>
+                        <details class="help-item" name="help-accordion">
+                            <summary>¿Cómo uso el tono y la investigación web?</summary>
+                            <p>Elige uno de los cuatro tonos antes de generar. Activa la investigación web para incorporar información reciente. Revisa las fuentes mostradas junto al resultado. Gemini usa Google Search y OpenAI usa su búsqueda web; las consultas pueden tener coste según tu plan.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- [STREAMING-MARKER: MODALS] -->
+
+    <!-- API KEY MODAL -->
+    <div id="apiModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4">
+        <div class="glass max-w-md w-full rounded-3xl p-8 shadow-2xl border border-rose-500/20">
+            <div class="w-12 h-12 bg-rose-500/10 text-rose-500 rounded-2xl flex items-center justify-center mb-6">
+                <i data-lucide="key"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Proveedores de IA</h3>
+            <p class="text-slate-400 text-sm mb-5">Gemini será el proveedor principal. Si agota la cuota o no responde, Madre usará OpenAI automáticamente. Las claves se guardan en este navegador.</p>
+
+            <label for="modelSelect" class="field-label">Modelo de Gemini</label>
+            <div class="model-picker flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/5">
+                        <span class="text-xs text-slate-500">Model:</span>
+
+
+                        <select onchange="updateModelInput()" id="modelSelect" aria-label="Modelo de Gemini" class="bg-transparent text-xs text-rose-400 outline-none cursor-pointer font-medium">
+                            <option value="gemini-3.8-flash" selected>Gemini 3.8 Flash · Predeterminado</option>
+
+
+<option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+<option value="gemini-4-neon">Gemini 4 Neon</option>
+<option value="gemini-4-carbon">Gemini 4 Carbon</option>
+<option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+<option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
+<option value="custom">Modelo personalizado…</option>
+
+
+
+                            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                            <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                            <option value="gemini-2.0-flash-exp">Gemini 2.0 Flash</option>
+                            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+                            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                            
+                        </select>
+                        <input id="customModel" class="hidden bg-slate-900 text-xs rounded px-2 py-1" aria-label="Identificador del modelo personalizado" placeholder="ID del modelo">
+                    </div>
+            <label for="apiKeyInput" class="field-label">Gemini API Key · principal</label>
+            <input type="password" id="apiKeyInput"
+                autocomplete="off" spellcheck="false"
+                class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-sm focus:border-rose-500 outline-none transition-all"
+                placeholder="AIza...">
+
+            <label for="openAIKeyInput" class="field-label">OpenAI API Key · respaldo automático</label>
+            <input type="password" id="openAIKeyInput" autocomplete="off" spellcheck="false"
+                class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-sm focus:border-rose-500 outline-none transition-all"
+                placeholder="sk-...">
+            <p class="text-slate-500 text-xs mt-2 mb-5">OpenAI se usará cuando Gemini responda con error de cuota o conexión. Si activas investigación web, el respaldo también buscará fuentes.</p>
+
+            <div class="flex gap-3">
+                <button onclick="closeModal('apiModal')" class="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-sm font-medium transition-all">Cancelar</button>
+                <button onclick="saveApiSettings()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-bold transition-all">Guardar claves</button>
+            </div>
+        </div>
+    </div>
+
+
+    <dialog id="exportDialog" class="studio-dialog">
+        <h2>Exportar contenido</h2>
+        <p>Selecciona los formatos editoriales que deseas incluir.</p>
+        <div id="exportOptions" class="export-options"></div>
+        <label for="exportFormat" class="field-label">Formato de archivo</label>
+        <select id="exportFormat">
+            <option value="json">JSON</option>
+            <option value="md">Markdown (.md)</option>
+            <option value="txt">Texto (.txt)</option>
+            <option value="doc">Word compatible (.doc)</option>
+            <option value="pdf">PDF · imprimir o guardar</option>
+        </select>
+        <p id="exportMessage" role="status" class="field-label"></p>
+        <div class="export-actions">
+            <button class="dialog-button" onclick="document.getElementById('exportDialog').close()">Cancelar</button>
+            <button class="dialog-button dialog-primary" onclick="downloadSelection()">Descargar</button>
+        </div>
+    </dialog>
+    <dialog id="infoDialog" class="studio-dialog">
+        <h2 id="infoTitle"></h2><p id="infoText"></p>
+        <div class="export-actions"><button class="dialog-button" onclick="document.getElementById('infoDialog').close()">Cerrar</button></div>
+    </dialog>
+
+    <!-- TOASTS -->
+    <div id="toastContainer" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-[200] flex flex-col gap-2"></div>
+
+    
+    <script src="js/app.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/rendering.js"></script>
+</body>
+</html>
