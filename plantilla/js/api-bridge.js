@@ -118,7 +118,7 @@
 
   document.querySelectorAll("input[id*=key i]").forEach(input => { const group = input.closest(".form-group,.p-5,.space-y-3"); if (group && /api|gemini|clave|key/i.test(group.textContent || "")) group.style.display = "none"; });
   document.addEventListener("click", event => {
-    const target = event.target.closest("[onclick*='openApiKeyModal'],[onclick*='openApiModal'],[onclick*='openSettings'],[onclick*='saveApiKey']");
+    const target = event.target.closest("[onclick*='openApiKeyModal'],[onclick*='openApiModal'],[onclick*='openSettings'],[onclick*='saveApiKey'],[onclick*='saveGeminiKey'],[onclick*='testGeminiKey']");
     if (!target) return;
     event.preventDefault();
     event.stopImmediatePropagation();
