@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nexus - Servicios del Futuro para Jóvenes Comerciantes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        nexus: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            900: '#4c1d95',
+                            dark: '#0f0728',
+                            neon: '#a855f7',
+                            pink: '#ec4899',
+                            cyan: '#06b6d4'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f0728;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-panel-hover:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(168, 85, 247, 0.4);
+        }
+        .neon-glow {
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.3);
+        }
+        .neon-glow-pink {
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.3);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #c084fc 0%, #ec4899 50%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+        .animate-glow {
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0728;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4c1d95;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-nexus-dark text-slate-100 antialiased selection:bg-nexus-500 selection:text-white">
+
+    <header class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-white/10 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between">
+            <a href="#inicio" class="flex items-center space-x-2.5 group">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-nexus-600 via-nexus-pink to-nexus-cyan flex items-center justify-center neon-glow group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-cube text-white text-base sm:text-lg"></i>
+                </div>
+                <span class="text-xl sm:text-2xl font-black tracking-wider text-gradient">NEXUS</span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden lg:flex items-center space-x-7 text-sm font-medium">
+                <a href="#inicio" class="text-slate-300 hover:text-nexus-pink transition-colors">Inicio</a>
+                <a href="#servicios" class="text-slate-300 hover:text-nexus-pink transition-colors">Servicios</a>
+                <a href="#ia-demo" class="text-slate-300 hover:text-nexus-cyan transition-colors flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-nexus-cyan"></i> IA Assistant</a>
+                <a href="#precios" class="text-slate-300 hover:text-nexus-pink transition-colors">Precios</a>
+                <a href="#blog" class="text-slate-300 hover:text-nexus-pink transition-colors">Blog</a>
+                <a href="#contacto" class="text-slate-300 hover:text-nexus-pink transition-colors">Contacto</a>
+                <a href="#testimonios" class="text-slate-300 hover:text-nexus-pink transition-colors">Testimonios</a>
+                <a href="#nosotros" class="text-slate-300 hover:text-nexus-pink transition-colors">Nosotros</a>
+            </nav>
+
+            <div class="hidden lg:flex items-center space-x-3">
+                <button onclick="openLoginModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white glass-panel glass-panel-hover transition-all">
+                    Iniciar Sesión
+                </button>
+                <button onclick="openAdminModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-nexus-600 to-nexus-pink text-white neon-glow hover:opacity-90 transition-all">
+                    Panel Admin
+                </button>
+            </div>
+
+            <!-- Mobile Menu Button with ample touch target -->
+            <button onclick="toggleMobileMenu()" aria-label="Abrir menú" class="lg:hidden text-slate-200 hover:text-white p-3 rounded-xl active:bg-white/10 transition-colors">
+                <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden glass-panel border-t border-white/10 px-6 py-6 space-y-4 max-h-[85vh] overflow-y-auto">
+            <a href="#inicio" onclick="toggleMobileMenu()" class="block py-3 text-base font-medium text-slate-200 hover:text-nexus-pink border-b border-white/5">Inicio</a>
+            <a href="#servicios" onclick="toggleMobileMenu()" class="block py-3 text-base font-medium text-slate-200 hover:text-nexus-pink border-b border-white/5">Servicios</a>
+            <a href="#ia-demo" onclick="toggleMobileMenu()" class="block py-3 text-base font-medium text-nexus-cyan border-b border-white/5"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i> IA Assistant</a>
+            <a href="#precios" onclick="toggleMobileMenu()" class="block py-3 text-base font-medium text-slate-200 hover:text-nexus-pink border-b border-white/5">Precios</a>
+            <a href="#blog" onclick="toggleMobileMenu()" class="block py-3 text-base font-medium text-slate-200 hover:text-nexus-pink border-b border-white/5">Blog</a>
+            <a href="#contacto" onclick="toggleMobileMenu()" class="block py-3 text-base font-medium text-slate-200 hover:text-nexus-pink border-b border-white/5">Contacto</a>
+            <a href="#testimonios" onclick="toggleMobileMenu()" class="block py-3 text-base font-medium text-slate-200 hover:text-nexus-pink border-b border-white/5">Testimonios</a>
+            <a href="#nosotros" onclick="toggleMobileMenu()" class="block py-3 text-base font-medium text-slate-200 hover:text-nexus-pink">Nosotros</a>
+            <div class="pt-4 flex flex-col gap-3">
+                <button onclick="openLoginModal(); toggleMobileMenu();" class="w-full py-3.5 rounded-xl text-sm font-semibold text-white glass-panel active:bg-white/10">Iniciar Sesión</button>
+                <button onclick="openAdminModal(); toggleMobileMenu();" class="w-full py-3.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-nexus-600 to-nexus-pink text-white">Panel Admin</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="inicio" class="relative pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-44 lg:pb-32 overflow-hidden">
+        <!-- Background Orbs -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[500px] h-[300px] sm:h-[500px] bg-nexus-500/20 rounded-full blur-[90px] sm:blur-[120px] pointer-events-none animate-glow"></div>
+        <div class="absolute top-1/3 right-4 sm:right-10 w-[250px] sm:w-[350px] h-[250px] sm:h-[350px] bg-nexus-pink/15 rounded-full blur-[80px] sm:blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-nexus-500/30 text-[11px] sm:text-xs font-semibold text-nexus-pink mb-6 uppercase tracking-widest animate-float">
+                <i class="fa-solid fa-bolt"></i> El futuro del comercio digital ya está aquí
+            </div>
+            <h1 class="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight max-w-4xl mx-auto leading-tight sm:leading-tight mb-6 sm:mb-8">
+                Escala tu negocio joven al <span class="text-gradient">siguiente nivel cósmico</span>.
+            </h1>
+            <p class="text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto mb-8 sm:mb-10 font-normal px-2">
+                Automatización brutal, inteligencia artificial avanzada y estrategias sin rodeos para comerciantes con actitud. Rompe las reglas del juego tradicional.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-3.5 sm:gap-4 px-4 sm:px-0">
+                <a href="#contacto" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-nexus-600 via-nexus-pink to-nexus-cyan text-white font-bold text-sm sm:text-base neon-glow hover:scale-[1.02] active:scale-95 transition-all text-center">
+                    ¡Quiero empezar ahora! <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+                <a href="#ia-demo" class="w-full sm:w-auto px-7 py-4 rounded-2xl glass-panel glass-panel-hover text-white font-bold text-sm sm:text-base text-center transition-all active:bg-white/10">
+                    Probar IA Gratis <i class="fa-solid fa-wand-magic-sparkles ml-2 text-nexus-cyan"></i>
+                </a>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto mt-14 sm:mt-20 px-2 sm:px-0">
+                <div class="glass-panel p-4 sm:p-6 rounded-2xl">
+                    <div class="text-2xl sm:text-3xl font-black text-gradient">+1,400</div>
+                    <div class="text-[11px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Comerciantes Activos</div>
+                </div>
+                <div class="glass-panel p-4 sm:p-6 rounded-2xl">
+                    <div class="text-2xl sm:text-3xl font-black text-gradient">99.8%</div>
+                    <div class="text-[11px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Satisfacción Total</div>
+                </div>
+                <div class="glass-panel p-4 sm:p-6 rounded-2xl">
+                    <div class="text-2xl sm:text-3xl font-black text-gradient">3.5x</div>
+                    <div class="text-[11px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Crecimiento Promedio</div>
+                </div>
+                <div class="glass-panel p-4 sm:p-6 rounded-2xl">
+                    <div class="text-2xl sm:text-3xl font-black text-gradient">24/7</div>
+                    <div class="text-[11px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Soporte IA Cuántico</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="servicios" class="py-16 sm:py-24 relative bg-nexus-dark/50 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+                <h2 class="text-xs font-bold text-nexus-pink uppercase tracking-widest mb-3">Arsenal de Crecimiento</h2>
+                <h3 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4">Servicios diseñados para romper esquemas</h3>
+                <p class="text-slate-400 text-sm sm:text-base">Herramientas punteras orientadas a maximizar tus ventas y automatizar operaciones pesadas sin complicaciones.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Service 1 -->
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl glass-panel-hover transition-all group relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-nexus-500/10 rounded-full blur-2xl group-hover:bg-nexus-500/20 transition-all"></div>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-nexus-500 to-nexus-pink flex items-center justify-center text-white text-xl sm:text-2xl mb-5 sm:mb-6 neon-glow">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <h4 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3 group-hover:text-nexus-pink transition-colors">Neuromarketing e IA</h4>
+                    <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-6">Campañas publicitarias ultra-segmentadas generadas por algoritmos inteligentes que capturan la atención de la Gen-Z.</p>
+                    <a href="#contacto" class="inline-flex items-center text-sm font-semibold text-nexus-pink hover:text-white transition-colors py-1">
+                        Contratar servicio <i class="fa-solid fa-chevron-right ml-2 text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl glass-panel-hover transition-all group relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-nexus-cyan/10 rounded-full blur-2xl group-hover:bg-nexus-cyan/20 transition-all"></div>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-nexus-cyan to-nexus-600 flex items-center justify-center text-white text-xl sm:text-2xl mb-5 sm:mb-6">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+                    <h4 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3 group-hover:text-nexus-cyan transition-colors">E-Commerce Holográfico</h4>
+                    <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-6">Tiendas online ultra-rápidas, optimizadas para móviles y listas para convertir visitas en clientes leales desde el primer segundo.</p>
+                    <a href="#contacto" class="inline-flex items-center text-sm font-semibold text-nexus-cyan hover:text-white transition-colors py-1">
+                        Contratar servicio <i class="fa-solid fa-chevron-right ml-2 text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl glass-panel-hover transition-all group relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-nexus-pink/10 rounded-full blur-2xl group-hover:bg-nexus-pink/20 transition-all"></div>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-nexus-pink to-purple-600 flex items-center justify-center text-white text-xl sm:text-2xl mb-5 sm:mb-6 neon-glow-pink">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <h4 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3 group-hover:text-nexus-pink transition-colors">Analítica Predictiva</h4>
+                    <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-6">Paneles de control en tiempo real que anticipan las tendencias de compra de tu nicho antes que nadie en el mercado.</p>
+                    <a href="#contacto" class="inline-flex items-center text-sm font-semibold text-nexus-pink hover:text-white transition-colors py-1">
+                        Contratar servicio <i class="fa-solid fa-chevron-right ml-2 text-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="ia-demo" class="py-16 sm:py-24 relative border-t border-white/5 bg-gradient-to-b from-nexus-dark to-purple-950/20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 md:p-12 border border-nexus-500/20 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-80 h-80 bg-nexus-cyan/10 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 mb-6 sm:mb-8">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-nexus-cyan/10 text-nexus-cyan text-[11px] sm:text-xs font-bold mb-3 uppercase tracking-wider">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Integración con IA de Vanguardia
+                        </div>
+                        <h3 class="text-xl sm:text-3xl font-black">Asesor Comercial IA en Vivo</h3>
+                        <p class="text-slate-400 text-xs sm:text-sm mt-1">Pregúntale lo que quieras sobre estrategias de venta o precios para tu comercio.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-ping"></span>
+                        <span class="text-xs font-semibold text-slate-300">NexusAI v3.4 Activa</span>
+                    </div>
+                </div>
+
+                <!-- Chat Box UI -->
+                <div class="glass-panel rounded-2xl p-3 sm:p-5 mb-4 h-72 sm:h-80 overflow-y-auto flex flex-col space-y-3.5" id="chat-messages">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-500 flex items-center justify-center text-white text-xs font-bold shrink-0">IA</div>
+                        <div class="glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tl-none text-xs sm:text-sm text-slate-200 max-w-[85%] sm:max-w-lg">
+                            ¡Hola, comerciante! Soy tu NexusAI Assistant. ¿Qué reto de ventas o marketing tienes hoy en tu tienda? Escríbeme abajo.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input Form -->
+                <form id="ai-chat-form" onsubmit="handleAIChat(event)" class="flex gap-2 sm:gap-3">
+                    <input type="text" id="ai-input" placeholder="Ej: ¿Cómo aumento mis ventas?" required
+                        class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-nexus-cyan transition-colors">
+                    <button type="submit" id="ai-send-btn" class="px-5 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-nexus-cyan text-nexus-dark font-bold text-xs sm:text-sm hover:bg-cyan-400 active:scale-95 transition-all flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <span>Enviar</span> <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="precios" class="py-16 sm:py-24 relative border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+                <h2 class="text-xs font-bold text-nexus-pink uppercase tracking-widest mb-3">Planes Flexibles</h2>
+                <h3 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4">Inversión justa, resultados salvajes</h3>
+                <p class="text-slate-400 text-sm sm:text-base">Escoge el plan perfecto para el tamaño actual de tu negocio y cámbialo cuando lo necesites.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+                <!-- Tier 1 -->
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl flex flex-col justify-between border border-white/5">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Starter</div>
+                        <div class="text-3xl sm:text-4xl font-black mb-4">$29<span class="text-base sm:text-lg font-normal text-slate-400">/mes</span></div>
+                        <p class="text-slate-400 text-xs sm:text-sm mb-6">Ideal para pequeños negocios locales dando su primer salto digital.</p>
+                        <ul class="space-y-3 text-xs sm:text-sm text-slate-300 mb-8">
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-pink"></i> Landing Page optimizada</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-pink"></i> Analítica básica de ventas</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-pink"></i> Soporte por correo 24h</li>
+                        </ul>
+                    </div>
+                    <button onclick="selectPlan('Starter')" class="w-full py-3.5 rounded-xl text-sm font-bold text-white glass-panel glass-panel-hover active:bg-white/10 transition-all">
+                        Elegir Starter
+                    </button>
+                </div>
+
+                <!-- Tier 2 (Featured) -->
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl flex flex-col justify-between border-2 border-nexus-pink relative neon-glow-pink">
+                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-nexus-pink text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+                        Más Popular
+                    </div>
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-nexus-pink uppercase tracking-wider mb-2">Pro Comerciante</div>
+                        <div class="text-3xl sm:text-4xl font-black mb-4">$79<span class="text-base sm:text-lg font-normal text-slate-400">/mes</span></div>
+                        <p class="text-slate-400 text-xs sm:text-sm mb-6">Para negocios en pleno crecimiento que buscan automatización total.</p>
+                        <ul class="space-y-3 text-xs sm:text-sm text-slate-300 mb-8">
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-pink"></i> Todo lo del plan Starter</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-pink"></i> Asistente IA ilimitado</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-pink"></i> E-commerce holográfico</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-pink"></i> Soporte prioritario VIP</li>
+                        </ul>
+                    </div>
+                    <button onclick="selectPlan('Pro Comerciante')" class="w-full py-3.5 rounded-xl text-sm font-bold bg-nexus-pink text-white hover:opacity-95 active:scale-95 transition-all">
+                        Elegir Pro
+                    </button>
+                </div>
+
+                <!-- Tier 3 -->
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl flex flex-col justify-between border border-white/5">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Empresarial</div>
+                        <div class="text-3xl sm:text-4xl font-black mb-4">$199<span class="text-base sm:text-lg font-normal text-slate-400">/mes</span></div>
+                        <p class="text-slate-400 text-xs sm:text-sm mb-6">Soluciones a medida para marcas consolidadas y franquicias.</p>
+                        <ul class="space-y-3 text-xs sm:text-sm text-slate-300 mb-8">
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-cyan"></i> Todo lo del plan Pro</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-cyan"></i> Desarrollador dedicado</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-cyan"></i> API personalizada y webhooks</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-check text-nexus-cyan"></i> Consultoría semanal</li>
+                        </ul>
+                    </div>
+                    <button onclick="selectPlan('Empresarial')" class="w-full py-3.5 rounded-xl text-sm font-bold text-white glass-panel glass-panel-hover active:bg-white/10 transition-all">
+                        Elegir Empresarial
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="blog" class="py-16 sm:py-24 relative border-t border-white/5 bg-nexus-dark/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+                <h2 class="text-xs font-bold text-nexus-pink uppercase tracking-widest mb-3">Conocimiento Valioso</h2>
+                <h3 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4">Blog y Tendencias Digitales</h3>
+                <p class="text-slate-400 text-sm sm:text-base">Estrategias frescas y consejos prácticos para mantener tu comercio a la vanguardia.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Blog Post 1 -->
+                <article class="glass-panel rounded-3xl overflow-hidden glass-panel-hover transition-all group flex flex-col">
+                    <div class="h-44 sm:h-48 overflow-hidden relative">
+                        <img src="https://placehold.co/600x400/4c1d95/f3f4f6?text=Tendencias+2026" alt="Blog 1" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 px-3 py-1 rounded-full bg-nexus-pink/80 backdrop-blur-md text-white text-[11px] font-bold">Marketing IA</div>
+                    </div>
+                    <div class="p-5 sm:p-6 flex flex-col flex-1 justify-between">
+                        <div>
+                            <div class="text-[11px] text-slate-400 mb-2 font-medium">10 de Junio, 2026 • 4 min lectura</div>
+                            <h4 class="text-base sm:text-lg font-bold mb-2 sm:mb-3 group-hover:text-nexus-pink transition-colors">Cómo usar la IA generativa para disparar tus ventas locales en Instagram</h4>
+                            <p class="text-slate-400 text-xs sm:text-sm line-clamp-3">Descubre los prompts exactos y automatizaciones que están usando los jóvenes comerciantes para duplicar su engagement sin esfuerzo.</p>
+                        </div>
+                        <a href="#contacto" class="mt-5 sm:mt-6 inline-flex items-center text-xs sm:text-sm font-semibold text-nexus-pink hover:text-white transition-colors">
+                            Leer artículo completo <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Blog Post 2 -->
+                <article class="glass-panel rounded-3xl overflow-hidden glass-panel-hover transition-all group flex flex-col">
+                    <div class="h-44 sm:h-48 overflow-hidden relative">
+                        <img src="https://placehold.co/600x400/06b6d4/0f0728?text=E-commerce+GenZ" alt="Blog 2" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 px-3 py-1 rounded-full bg-nexus-cyan/80 backdrop-blur-md text-nexus-dark text-[11px] font-bold">E-Commerce</div>
+                    </div>
+                    <div class="p-5 sm:p-6 flex flex-col flex-1 justify-between">
+                        <div>
+                            <div class="text-[11px] text-slate-400 mb-2 font-medium">04 de Junio, 2026 • 6 min lectura</div>
+                            <h4 class="text-base sm:text-lg font-bold mb-2 sm:mb-3 group-hover:text-nexus-cyan transition-colors">El diseño web que la Generación Z espera ver en tu tienda online</h4>
+                            <p class="text-slate-400 text-xs sm:text-sm line-clamp-3">Velocidad de carga instantánea, estética oscura y pagos en un solo toque. Analizamos qué motiva realmente el carrito de compra actual.</p>
+                        </div>
+                        <a href="#contacto" class="mt-5 sm:mt-6 inline-flex items-center text-xs sm:text-sm font-semibold text-nexus-cyan hover:text-white transition-colors">
+                            Leer artículo completo <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Blog Post 3 -->
+                <article class="glass-panel rounded-3xl overflow-hidden glass-panel-hover transition-all group flex flex-col">
+                    <div class="h-44 sm:h-48 overflow-hidden relative">
+                        <img src="https://placehold.co/600x400/7c3aed/f3f4f6?text=Finanzas+Tech" alt="Blog 3" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 px-3 py-1 rounded-full bg-purple-600/80 backdrop-blur-md text-white text-[11px] font-bold">Finanzas</div>
+                    </div>
+                    <div class="p-5 sm:p-6 flex flex-col flex-1 justify-between">
+                        <div>
+                            <div class="text-[11px] text-slate-400 mb-2 font-medium">28 de Mayo, 2026 • 5 min lectura</div>
+                            <h4 class="text-base sm:text-lg font-bold mb-2 sm:mb-3 group-hover:text-nexus-pink transition-colors">Automatización contable para comerciantes sin tiempo que perder</h4>
+                            <p class="text-slate-400 text-xs sm:text-sm line-clamp-3">Olvídate de las hojas de cálculo infinitas. Integra pasarelas inteligentes y mantén tus cuentas al día de forma automática.</p>
+                        </div>
+                        <a href="#contacto" class="mt-5 sm:mt-6 inline-flex items-center text-xs sm:text-sm font-semibold text-nexus-pink hover:text-white transition-colors">
+                            Leer artículo completo <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonios" class="py-16 sm:py-24 relative border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+                <h2 class="text-xs font-bold text-nexus-pink uppercase tracking-widest mb-3">Casos de Éxito</h2>
+                <h3 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4">Lo que dicen los jóvenes comerciantes</h3>
+                <p class="text-slate-400 text-sm sm:text-base">Historias reales de negocios que transformaron su realidad con el poder de Nexus.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl relative">
+                    <div class="flex items-center space-x-1 text-yellow-400 mb-3 sm:mb-4 text-xs sm:text-sm">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-6">"Pasé de vender únicamente por WhatsApp a tener una tienda automatizada con IA que vende sola mientras duermo. Mis ingresos crecieron un 300% en dos meses."</p>
+                    <div class="flex items-center space-x-3.5">
+                        <img src="https://placehold.co/100x100/7c3aed/ffffff?text=AL" alt="Valeria" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover">
+                        <div>
+                            <div class="font-bold text-xs sm:text-sm">Valeria Gómez</div>
+                            <div class="text-[11px] text-nexus-pink">Founder @ NeonUrban Store</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl relative">
+                    <div class="flex items-center space-x-1 text-yellow-400 mb-3 sm:mb-4 text-xs sm:text-sm">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-6">"El asistente de IA es una locura total. Responde dudas de clientes con total precisión y el diseño de la plataforma es simplemente increíble y súper rápido."</p>
+                    <div class="flex items-center space-x-3.5">
+                        <img src="https://placehold.co/100x100/06b6d4/0f0728?text=DM" alt="Mateo" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover">
+                        <div>
+                            <div class="font-bold text-xs sm:text-sm">Mateo Domínguez</div>
+                            <div class="text-[11px] text-nexus-cyan">CEO @ TechGadgets Latam</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl relative">
+                    <div class="flex items-center space-x-1 text-yellow-400 mb-3 sm:mb-4 text-xs sm:text-sm">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-6">"Atrevido, moderno y cero aburrido. Nexus entiende perfectamente la energía de la nueva generación de emprendedores que no queremos perder tiempo."</p>
+                    <div class="flex items-center space-x-3.5">
+                        <img src="https://placehold.co/100x100/ec4899/ffffff?text=CS" alt="Camila" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover">
+                        <div>
+                            <div class="font-bold text-xs sm:text-sm">Camila Silva</div>
+                            <div class="text-[11px] text-nexus-pink">Co-Founder @ Aura Vintage</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="nosotros" class="py-16 sm:py-24 relative border-t border-white/5 bg-nexus-dark/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-nexus-pink/10 text-nexus-pink text-[11px] sm:text-xs font-bold mb-4 uppercase tracking-wider">
+                        <i class="fa-solid fa-fire"></i> Nuestra Misión
+                    </div>
+                    <h3 class="text-2xl sm:text-4xl font-black tracking-tight mb-4 sm:mb-6">Reinventamos el comercio para los que lideran el mañana</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
+                        En Nexus creemos que el comercio tradicional se ha quedado obsoleto. Las nuevas generaciones de emprendedores necesitan herramientas dinámicas, atractivas y potenciadas con inteligencia artificial.
+                    </p>
+                    <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-6 sm:mb-8">
+                        No somos una agencia convencional; somos tu socio tecnológico estratégico diseñado para romper moldes y escalar proyectos sin barreras geográficas ni operativas.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 sm:gap-6">
+                        <div class="glass-panel p-4 rounded-2xl">
+                            <div class="text-xl sm:text-2xl font-black text-nexus-cyan mb-1">+100%</div>
+                            <div class="text-[11px] sm:text-xs text-slate-400 font-medium">Enfoque Digital & Móvil</div>
+                        </div>
+                        <div class="glass-panel p-4 rounded-2xl">
+                            <div class="text-xl sm:text-2xl font-black text-nexus-pink mb-1">Zero Burocracia</div>
+                            <div class="text-[11px] sm:text-xs text-slate-400 font-medium">Agilidad Absoluta</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative mt-4 lg:mt-0">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-nexus-500 to-nexus-pink rounded-3xl blur-2xl opacity-30"></div>
+                    <div class="glass-panel p-6 sm:p-8 rounded-3xl relative border border-white/15">
+                        <h4 class="text-lg sm:text-xl font-bold mb-4 text-gradient">Nuestros Valores Principales</h4>
+                        <ul class="space-y-4 text-xs sm:text-sm text-slate-300">
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-bolt text-nexus-cyan mt-0.5 sm:mt-1"></i>
+                                <div><strong class="text-white">Velocidad extrema:</strong> Si no es rápido, no sirve. Optimizamos cada segundo de operación.</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-shield-halved text-nexus-pink mt-0.5 sm:mt-1"></i>
+                                <div><strong class="text-white">Transparencia radical:</strong> Sin letras chiquitas ni costos ocultos. Claridad total.</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-rocket text-purple-400 mt-0.5 sm:mt-1"></i>
+                                <div><strong class="text-white">Innovación constante:</strong> Integrando tecnologías de punta antes que nadie en tu sector.</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacto" class="py-16 sm:py-24 relative border-t border-white/5">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+                <h2 class="text-xs font-bold text-nexus-pink uppercase tracking-widest mb-3">Conexión Directa</h2>
+                <h3 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4">Hablemos de tu proyecto</h3>
+                <p class="text-slate-400 text-sm sm:text-base">Completa el formulario y nuestro equipo se pondrá en contacto contigo en menos de 2 horas.</p>
+            </div>
+
+            <div class="glass-panel p-6 sm:p-8 md:p-12 rounded-3xl border border-nexus-500/20 relative overflow-hidden">
+                <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-nexus-pink/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-5 sm:space-y-6 relative z-10">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                        <div>
+                            <label class="block text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Tu Nombre</label>
+                            <input type="text" id="contact-name" required placeholder="Ej: Alex Morgan"
+                                class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-nexus-pink transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Correo Electrónico</label>
+                            <input type="email" id="contact-email" required placeholder="alex@tudominio.com"
+                                class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-nexus-pink transition-colors">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                        <div>
+                            <label class="block text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Nombre de tu Negocio</label>
+                            <input type="text" id="contact-business" required placeholder="Ej: UrbanVibe Store"
+                                class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-nexus-pink transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Servicio de Interés</label>
+                            <select id="contact-service" class="w-full bg-[#160d38] border border-white/10 rounded-xl px-4 py-3.5 text-xs sm:text-sm text-white focus:outline-none focus:border-nexus-pink transition-colors">
+                                <option value="Neuromarketing e IA">Neuromarketing e IA</option>
+                                <option value="E-Commerce Holográfico">E-Commerce Holográfico</option>
+                                <option value="Analítica Predictiva">Analítica Predictiva</option>
+                                <option value="Otro / Consultoría General">Otro / Consultoría General</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Mensaje o Requerimiento</label>
+                        <textarea id="contact-message" rows="4" required placeholder="Cuéntanos sobre tus metas y qué necesitas..."
+                            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-nexus-pink transition-colors"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-nexus-600 via-nexus-pink to-nexus-cyan text-white font-bold text-sm sm:text-base neon-glow hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                        <span>Enviar Mensaje Cósmico</span> <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+                <div id="contact-success" class="hidden mt-6 p-4 rounded-xl bg-green-500/10 border border-green-500/30 text-green-300 text-center text-xs sm:text-sm font-medium">
+                    ¡Mensaje enviado con éxito! Nos pondremos en contacto contigo en breve.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-white/10 py-10 sm:py-12 bg-nexus-dark relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+            <div class="flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-nexus-600 to-nexus-pink flex items-center justify-center">
+                    <i class="fa-solid fa-cube text-white text-sm"></i>
+                </div>
+                <span class="text-lg font-black tracking-wider text-gradient">NEXUS</span>
+                <span class="text-[11px] sm:text-xs text-slate-500 sm:ml-4">© 2026 Nexus Corp. Todos los derechos reservados.</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 text-xs sm:text-sm text-slate-400">
+                <div class="flex space-x-6">
+                    <a href="#inicio" class="hover:text-nexus-pink transition-colors">Privacidad</a>
+                    <a href="#inicio" class="hover:text-nexus-pink transition-colors">Términos</a>
+                    <a href="#inicio" class="hover:text-nexus-pink transition-colors">Seguridad</a>
+                </div>
+                <div class="flex space-x-5 sm:ml-4 text-base">
+                    <a href="#inicio" class="hover:text-nexus-pink transition-colors p-2"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#inicio" class="hover:text-nexus-pink transition-colors p-2"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#inicio" class="hover:text-nexus-pink transition-colors p-2"><i class="fa-brands fa-discord"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden p-4">
+        <div class="glass-panel p-6 sm:p-8 rounded-3xl w-full max-w-md border border-white/20 relative">
+            <button onclick="closeLoginModal()" aria-label="Cerrar modal" class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg p-2"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="text-xl sm:text-2xl font-black mb-1">Iniciar Sesión</h3>
+            <p class="text-slate-400 text-xs mb-6">Accede a tu panel de cliente Nexus.</p>
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Correo</label>
+                    <input type="email" required placeholder="tucuenta@negocio.com" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:border-nexus-pink">
+                </div>
+                <div>
+                    <label class="block text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Contraseña</label>
+                    <input type="password" required placeholder="••••••••" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:border-nexus-pink">
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-nexus-600 to-nexus-pink text-white font-bold text-sm neon-glow hover:opacity-90">
+                    Entrar al Sistema
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="admin-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md hidden p-3 sm:p-4">
+        <div class="glass-panel p-5 sm:p-8 rounded-3xl w-full max-w-4xl border border-white/20 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeAdminModal()" aria-label="Cerrar modal" class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg p-2"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                <div>
+                    <span class="px-3 py-1 rounded-full bg-nexus-pink/20 text-nexus-pink text-[10px] sm:text-xs font-bold uppercase tracking-wider">Modo Administrador</span>
+                    <h3 class="text-xl sm:text-2xl font-black mt-2">Panel de Control Nexus</h3>
+                </div>
+                <div class="text-xs text-slate-400">Estado: <span class="text-green-400 font-semibold">● En Línea</span></div>
+            </div>
+
+            <!-- Admin Stats Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-6 sm:mb-8">
+                <div class="glass-panel p-4 rounded-2xl">
+                    <div class="text-xs text-slate-400 uppercase">Leads Registrados</div>
+                    <div class="text-2xl font-bold text-nexus-pink mt-1" id="admin-leads-count">24</div>
+                </div>
+                <div class="glass-panel p-4 rounded-2xl">
+                    <div class="text-xs text-slate-400 uppercase">Clientes Activos</div>
+                    <div class="text-2xl font-bold text-nexus-cyan mt-1">1,412</div>
+                </div>
+                <div class="glass-panel p-4 rounded-2xl">
+                    <div class="text-xs text-slate-400 uppercase">Ingresos Mensuales</div>
+                    <div class="text-2xl font-bold text-purple-400 mt-1">$112,400</div>
+                </div>
+            </div>
+
+            <h4 class="text-xs sm:text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">Mensajes Recientes de Contacto</h4>
+            <div class="glass-panel rounded-2xl overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm whitespace-nowrap">
+                    <thead class="bg-white/5 border-b border-white/10 text-[11px] sm:text-xs text-slate-400 uppercase">
+                        <tr>
+                            <th class="p-3.5 sm:p-4">Nombre</th>
+                            <th class="p-3.5 sm:p-4">Negocio</th>
+                            <th class="p-3.5 sm:p-4">Servicio</th>
+                            <th class="p-3.5 sm:p-4">Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-leads-table" class="divide-y divide-white/5">
+                        <tr>
+                            <td class="p-3.5 sm:p-4 font-semibold">Sofía Rivas</td>
+                            <td class="p-3.5 sm:p-4 text-slate-300">Rivas Boutique</td>
+                            <td class="p-3.5 sm:p-4 text-nexus-pink">E-Commerce Holográfico</td>
+                            <td class="p-3.5 sm:p-4 text-slate-400 text-xs">Hoy, 10:45</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3.5 sm:p-4 font-semibold">Lucas Méndez</td>
+                            <td class="p-3.5 sm:p-4 text-slate-300">Méndez Suplements</td>
+                            <td class="p-3.5 sm:p-4 text-nexus-cyan">Neuromarketing e IA</td>
+                            <td class="p-3.5 sm:p-4 text-slate-400 text-xs">Ayer, 18:20</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State storage for dynamic leads in admin panel
+        let leadsData = [
+            { name: "Sofía Rivas", business: "Rivas Boutique", service: "E-Commerce Holográfico", date: "Hoy, 10:45" },
+            { name: "Lucas Méndez", business: "Méndez Suplements", service: "Neuromarketing e IA", date: "Ayer, 18:20" }
+        ];
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            menu.classList.toggle('hidden');
+            if(menu.classList.contains('hidden')) {
+                icon.className = "fa-solid fa-bars text-xl";
+            } else {
+                icon.className = "fa-solid fa-xmark text-xl";
+            }
+        }
+
+        // Login Modal Controllers
+        function openLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        // Admin Modal Controllers
+        function openAdminModal() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+            renderAdminLeads();
+        }
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        // Handle Login Submission
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+            showCustomToast('¡Sesión iniciada correctamente! Bienvenido al sistema de Nexus.');
+            closeLoginModal();
+        }
+
+        // Custom toast notification helper (replacing alert())
+        function showCustomToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-50 glass-panel border border-nexus-pink px-5 py-3.5 rounded-2xl text-white text-xs sm:text-sm neon-glow-pink animate-float text-center sm:text-left';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-nexus-pink mr-2"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 4000);
+        }
+
+        // Handle Contact Form Submission
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('contact-name').value;
+            const business = document.getElementById('contact-business').value;
+            const service = document.getElementById('contact-service').value;
+
+            // Add to leads array
+            leadsData.unshift({
+                name: name,
+                business: business,
+                service: service,
+                date: "Hace un momento"
+            });
+
+            document.getElementById('contact-form').reset();
+            const successMsg = document.getElementById('contact-success');
+            successMsg.classList.remove('hidden');
+            setTimeout(() => {
+                successMsg.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Render Admin Leads Table
+        function renderAdminLeads() {
+            const tbody = document.getElementById('admin-leads-table');
+            document.getElementById('admin-leads-count').textContent = leadsData.length;
+            tbody.innerHTML = leadsData.map(lead => `
+                <tr>
+                    <td class="p-3.5 sm:p-4 font-semibold">${lead.name}</td>
+                    <td class="p-3.5 sm:p-4 text-slate-300">${lead.business}</td>
+                    <td class="p-3.5 sm:p-4 text-nexus-pink">${lead.service}</td>
+                    <td class="p-3.5 sm:p-4 text-slate-400 text-xs">${lead.date}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Plan Selection helper
+        function selectPlan(planName) {
+            document.getElementById('contacto').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('contact-message').value = `Hola, me interesa contratar el plan ${planName}. Por favor contáctenme.`;
+        }
+
+        // AI Assistant Integration with Gemini API
+        async function handleAIChat(event) {
+            event.preventDefault();
+            const inputField = document.getElementById('ai-input');
+            const chatMessages = document.getElementById('chat-messages');
+            const userQuery = inputField.value.trim();
+            if (!userQuery) return;
+
+            // Append User Message
+            chatMessages.innerHTML += `
+                <div class="flex items-start justify-end space-x-3">
+                    <div class="glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tr-none text-xs sm:text-sm text-slate-100 max-w-[85%] sm:max-w-lg bg-nexus-600/30">
+                        ${escapeHtml(userQuery)}
+                    </div>
+                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-pink flex items-center justify-center text-white text-xs font-bold shrink-0">TÚ</div>
+                </div>
+            `;
+            inputField.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Show typing indicator
+            const loadingId = 'loading-' + Date.now();
+            chatMessages.innerHTML += `
+                <div id="${loadingId}" class="flex items-start space-x-3">
+                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-500 flex items-center justify-center text-white text-xs font-bold shrink-0">IA</div>
+                    <div class="glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tl-none text-xs sm:text-sm text-slate-400 max-w-[85%] sm:max-w-lg animate-pulse">
+                        NexusAI está analizando estrategias...
+                    </div>
+                </div>
+            `;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const systemPrompt = "Actúa como un asesor comercial y de marketing ultra atrevido, dinámico y experto para jóvenes comerciantes. Responde de forma directa, concisa, práctica y moderna.";
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                let aiResponseText = "¡Interesante perspectiva! Te sugiero aplicar automatización inmediata y campañas basadas en micro-videos para romper el mercado.";
+                
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    aiResponseText = candidate.content.parts[0].text;
+                }
+
+                document.getElementById(loadingId).remove();
+                chatMessages.innerHTML += `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-500 flex items-center justify-center text-white text-xs font-bold shrink-0">IA</div>
+                        <div class="glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tl-none text-xs sm:text-sm text-slate-200 max-w-[85%] sm:max-w-lg leading-relaxed">
+                            ${escapeHtml(aiResponseText)}
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                chatMessages.innerHTML += `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-nexus-500 flex items-center justify-center text-white text-xs font-bold shrink-0">IA</div>
+                        <div class="glass-panel p-3.5 sm:p-4 rounded-2xl rounded-tl-none text-xs sm:text-sm text-slate-200 max-w-[85%] sm:max-w-lg">
+                            ¡Buena pregunta! Para tu caso, te recomiendo enfocar tus esfuerzos en anuncios hiper-segmentados y embudos de conversión directos por chat. ¡A romperla!
+                        </div>
+                    </div>
+                `;
+            }
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+    </script>
+</body>
+</html>

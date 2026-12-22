@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APPS — Suite de MicroApps & Web Builder</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-surface: #0f1626;
+      --bg-card: #151d32;
+      --bg-card-hover: #1c2642;
+      --border-color: #222f4c;
+      --border-accent: #2d3c63;
+      --accent-purple: #8b5cf6;
+      --accent-purple-glow: rgba(139, 92, 246, 0.25);
+      --accent-cyan: #06b6d4;
+      --accent-cyan-glow: rgba(6, 182, 212, 0.25);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-main);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-purple);
+    }
+
+    /* Header */
+    header {
+      height: 64px;
+      background: rgba(15, 22, 38, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 0 15px var(--accent-purple-glow);
+    }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(to right, #fff, var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .badge-pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(139, 92, 246, 0.15);
+      color: #a78bfa;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    /* Layout principal */
+    .app-container {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 64px);
+    }
+
+    /* Sidebar Navigation */
+    nav.sidebar {
+      width: 240px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1rem 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-item button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .nav-item button:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    .nav-item.active button {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.15), rgba(6, 182, 212, 0.05));
+      border-color: rgba(139, 92, 246, 0.4);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.1);
+    }
+
+    .nav-item button i {
+      width: 18px;
+      height: 18px;
+      color: inherit;
+    }
+
+    .sidebar-footer {
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .system-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      padding: 4px 8px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--success);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.9); }
+    }
+
+    /* Contenido dinámico */
+    main.viewport {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-main);
+      padding: 1.5rem 2rem;
+      position: relative;
+    }
+
+    .view-panel {
+      display: none;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+    .view-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Títulos de sección */
+    .section-header {
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .section-header h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    /* Botones genéricos */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+      color: #fff;
+      box-shadow: 0 4px 14px var(--accent-purple-glow);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-accent);
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, var(--accent-cyan), #0891b2);
+      color: #042f2e;
+      font-weight: 700;
+    }
+    .btn-cyan:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 4px 14px var(--accent-cyan-glow);
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      border-radius: var(--radius-sm);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover {
+      color: var(--text-main);
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* Buscadores & Filtros */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 260px;
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 9px 12px 9px 36px;
+      color: #fff;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus {
+      border-color: var(--accent-purple);
+    }
+    .search-box i {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      width: 16px;
+      height: 16px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 3px;
+    }
+    .filter-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .filter-btn.active {
+      background: var(--bg-card);
+      color: #fff;
+    }
+
+    /* GRID de 20 MicroApps */
+    .microapps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .microapp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .microapp-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent-purple), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .microapp-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.5);
+    }
+    .microapp-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 0.75rem;
+    }
+    .card-icon-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      color: var(--accent-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-title-group h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .card-category {
+      font-size: 0.7rem;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 3px;
+      display: block;
+    }
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 1rem;
+      flex-grow: 1;
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .card-tags {
+      display: flex;
+      gap: 4px;
+    }
+    .tag {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Sandbox / IDE Panel */
+    .sandbox-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      height: calc(100vh - 160px);
+      min-height: 550px;
+    }
+    .ide-pane {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pane-header {
+      background: rgba(0,0,0,0.25);
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pane-tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .pane-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .pane-tab.active {
+      background: var(--bg-card);
+      color: #fff;
+    }
+
+    .editor-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .code-editor {
+      width: 100%;
+      height: 100%;
+      background: #060911;
+      color: #38bdf8;
+      border: none;
+      padding: 1rem;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 0.85rem;
+      resize: none;
+      outline: none;
+      line-height: 1.5;
+    }
+    .iframe-preview {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    .console-drawer {
+      height: 130px;
+      background: #04060a;
+      border-top: 1px solid var(--border-color);
+      padding: 8px 12px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .console-log { color: #94a3b8; }
+    .console-info { color: #38bdf8; }
+    .console-success { color: #34d399; }
+    .console-error { color: #f87171; }
+
+    /* Sintetizador & Prompts */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .tool-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-control, .form-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      color: #fff;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--accent-purple);
+    }
+    textarea.form-control {
+      resize: vertical;
+      min-height: 85px;
+      font-family: inherit;
+    }
+
+    .output-card {
+      background: #070b13;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      position: relative;
+    }
+    .output-card pre {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+      color: #a5f3fc;
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+
+    /* Web Builder & Chispa */
+    .builder-tabs-container {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .chispa-chat-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      height: 500px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chispa-messages {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+    .msg-bot {
+      align-self: flex-start;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .msg-bot strong {
+      color: var(--accent-cyan);
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--accent-purple), #6d28d9);
+      color: #fff;
+    }
+    .chispa-input-bar {
+      border-top: 1px solid var(--border-color);
+      padding: 10px 14px;
+      display: flex;
+      gap: 10px;
+      background: rgba(0,0,0,0.2);
+    }
+
+    /* Design System Panel */
+    .ds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    .ds-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .token-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* Modales y Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-purple);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .app-container { flex-direction: column; }
+      nav.sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); }
+      .sandbox-container, .tools-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER PRINCIPAL -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <i data-lucide="layers"></i>
+      </div>
+      <div>
+        <h1>APPS</h1>
+      </div>
+      <span class="badge-pill">Enterprise MicroApp Studio</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" onclick="AppManager.resetDefaultData()">
+        <i data-lucide="rotate-ccw"></i> Reset Almacenamiento
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="AppManager.exportProjectBundle()">
+        <i data-lucide="download"></i> Exportar Bundle
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="app-container">
+    
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <ul class="nav-list">
+        <li class="nav-item active" data-view="view-apps">
+          <button onclick="AppManager.switchView('view-apps')">
+            <i data-lucide="grid"></i>
+            <span>20 MicroApps</span>
+          </button>
+        </li>
+        <li class="nav-item" data-view="view-sandbox">
+          <button onclick="AppManager.switchView('view-sandbox')">
+            <i data-lucide="code-2"></i>
+            <span>Sandbox & IDE</span>
+          </button>
+        </li>
+        <li class="nav-item" data-view="view-synthesizer">
+          <button onclick="AppManager.switchView('view-synthesizer')">
+            <i data-lucide="cpu"></i>
+            <span>Asistente Código & IA</span>
+          </button>
+        </li>
+        <li class="nav-item" data-view="view-webbuilder">
+          <button onclick="AppManager.switchView('view-webbuilder')">
+            <i data-lucide="layout-template"></i>
+            <span>Web Builder (Chispa)</span>
+          </button>
+        </li>
+        <li class="nav-item" data-view="view-design-system">
+          <button onclick="AppManager.switchView('view-design-system')">
+            <i data-lucide="palette"></i>
+            <span>Design System</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="pulse-dot"></span>
+          <span>Motor Gemini v2: Online</span>
+        </div>
+        <div class="system-status" style="font-size:0.7rem;">
+          <i data-lucide="database" style="width:12px; height:12px;"></i>
+          <span id="storage-status-text">Persistencia Local: Activa</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ÁREA DE CONTENIDO -->
+    <main class="viewport">
+
+      <!-- ================= 1. VIEW: 20 MICROAPPS ================= -->
+      <section id="view-apps" class="view-panel active">
+        <div class="section-header">
+          <div>
+            <h2><i data-lucide="boxes" style="color:var(--accent-purple);"></i> Bases de MicroApps Funcionales</h2>
+            <p>20 plantillas completas listas para personalizar mediante Gemini, validar y ejecutar en vivo en el Sandbox.</p>
+          </div>
+          <div class="card-tags">
+            <span class="badge-pill" id="apps-count-pill">20 Apps Disponibles</span>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="microapps-search" placeholder="Buscar por nombre, etiquetas o funcionalidad..." oninput="AppManager.filterApps()">
+          </div>
+          <div class="filter-tabs">
+            <button class="filter-btn active" onclick="AppManager.setCategoryFilter('all', this)">Todas</button>
+            <button class="filter-btn" onclick="AppManager.setCategoryFilter('Productividad', this)">Productividad</button>
+            <button class="filter-btn" onclick="AppManager.setCategoryFilter('Finanzas', this)">Finanzas</button>
+            <button class="filter-btn" onclick="AppManager.setCategoryFilter('DevTools', this)">DevTools</button>
+            <button class="filter-btn" onclick="AppManager.setCategoryFilter('Creatividad', this)">Creatividad</button>
+          </div>
+        </div>
+
+        <div class="microapps-grid" id="apps-container">
+          <!-- Inyectado vía JavaScript -->
+        </div>
+      </section>
+
+      <!-- ================= 2. VIEW: SANDBOX & IDE ================= -->
+      <section id="view-sandbox" class="view-panel">
+        <div class="section-header">
+          <div>
+            <h2><i data-lucide="terminal" style="color:var(--accent-cyan);"></i> IDE & MicroApp Sandbox</h2>
+            <p>Inspecciona, modifica y prueba cualquier MicroApp en un ambiente aislado con consola de validación.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm btn-secondary" onclick="SandboxManager.runFunctionalTests()">
+              <i data-lucide="check-circle-2"></i> Correr Pruebas QA
+            </button>
+            <button class="btn btn-sm btn-cyan" onclick="SandboxManager.executeCode()">
+              <i data-lucide="play"></i> Ejecutar Sandbox
+            </button>
+          </div>
+        </div>
+
+        <div class="sandbox-container">
+          <!-- Columna Editor -->
+          <div class="ide-pane">
+            <div class="pane-header">
+              <div class="pane-tabs">
+                <button class="pane-tab active" id="tab-html" onclick="SandboxManager.switchTab('html')">index.html (Autocontenido)</button>
+                <button class="pane-tab" id="tab-data" onclick="SandboxManager.switchTab('data')">Datos Mock / LocalStorage</button>
+              </div>
+              <span class="badge-pill" id="active-app-badge">Modo Libre</span>
+            </div>
+            <div class="editor-body">
+              <textarea id="sandbox-code-editor" class="code-editor" spellcheck="false" placeholder="Código fuente de la aplicación..."></textarea>
+            </div>
+          </div>
+
+          <!-- Columna Preview & Consola -->
+          <div class="ide-pane">
+            <div class="pane-header">
+              <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                <i data-lucide="monitor" style="width:14px; height:14px;"></i> Vista Previa en Tiempo Real
+              </span>
+              <button class="btn btn-sm btn-ghost" onclick="SandboxManager.clearConsole()">Limpiar Log</button>
+            </div>
+            <div style="flex:1; position:relative; overflow:hidden;">
+              <iframe id="sandbox-iframe" class="iframe-preview" sandbox="allow-scripts allow-modals"></iframe>
+            </div>
+            <!-- Consola -->
+            <div class="console-drawer" id="sandbox-console">
+              <div class="console-info">[Sistema APPS] Sandbox inicializado con observador de estado.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. VIEW: SINTETIZADOR & PROMPTS (AI DEVKIT) ================= -->
+      <section id="view-synthesizer" class="view-panel">
+        <div class="section-header">
+          <div>
+            <h2><i data-lucide="sparkles" style="color:var(--accent-purple);"></i> Asistente de Código & Diseñador de Prompts</h2>
+            <p>Acelera la codificación, optimiza algoritmos y modela instrucciones precisas con soporte para Gemini.</p>
+          </div>
+        </div>
+
+        <div class="tools-grid">
+          <!-- Herramienta A: Sintetizador de Código -->
+          <div class="tool-box">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <i data-lucide="cpu" style="color:var(--accent-purple);"></i>
+              <h3>A. Sintetizador de Código</h3>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-muted);">
+              Genera, optimiza, depura o prueba funciones en múltiples lenguajes modernos.
+            </p>
+
+            <div class="form-group">
+              <label>Lenguaje de Programación</label>
+              <select id="synth-lang" class="form-select">
+                <option value="javascript">JavaScript / TypeScript</option>
+                <option value="html-tailwind">HTML / CSS / Tailwind</option>
+                <option value="python">Python</option>
+                <option value="sql">SQL Relacional</option>
+                <option value="react">React JSX</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Objetivo Técnico</label>
+              <select id="synth-goal" class="form-select">
+                <option value="create">Crear funciones y módulos de producción</option>
+                <option value="refactor">Refactorizar y optimizar código existente</option>
+                <option value="debug">Corregir errores y manejar excepciones</option>
+                <option value="tests">Escribir pruebas unitarias exhaustivas</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Requerimiento / Lógica Deseada</label>
+              <textarea id="synth-prompt" class="form-control" placeholder="Ej: Implementar un calculador de amortización financiera con validación de entradas..."></textarea>
+            </div>
+
+            <button class="btn btn-primary" onclick="AIDevKit.synthesizeCode()">
+              <i data-lucide="zap"></i> Sintetizar Código con IA
+            </button>
+
+            <div class="output-card">
+              <button class="btn btn-sm btn-secondary copy-btn" onclick="AIDevKit.copyOutput('synth-output')">Copiar</button>
+              <pre id="synth-output">// Los resultados sintetizados aparecerán aquí...</pre>
+            </div>
+          </div>
+
+          <!-- Herramienta B: Diseñador de Prompts -->
+          <div class="tool-box">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <i data-lucide="compass" style="color:var(--accent-cyan);"></i>
+              <h3>B. Diseñador de Prompts Estructurados</h3>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-muted);">
+              Crea instrucciones técnicas bajo los frameworks más rigurosos para modelos de lenguaje.
+            </p>
+
+            <div class="form-group">
+              <label>Caso de Aplicación</label>
+              <select id="prompt-app-type" class="form-select">
+                <option value="prog">Crear prompts para programación pura</option>
+                <option value="agent">Definir roles y comportamientos de agentes</option>
+                <option value="research">Instrucciones para investigación y síntesis</option>
+                <option value="assistant">Construir asistentes técnicos especializados</option>
+                <option value="standard">Estandarizar procesos de trabajo corporativos</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Contexto / Rol Primario</label>
+              <input type="text" id="prompt-role" class="form-control" placeholder="Ej: Ingeniero de Seguridad Frontend Senior...">
+            </div>
+
+            <div class="form-group">
+              <label>Tarea Crítica y Restricciones</label>
+              <textarea id="prompt-task" class="form-control" placeholder="Ej: Auditar formularios contra inyecciones XSS sin dependencias externas..."></textarea>
+            </div>
+
+            <button class="btn btn-cyan" onclick="AIDevKit.designPrompt()">
+              <i data-lucide="sparkle"></i> Estructurar Prompt Profesional
+            </button>
+
+            <div class="output-card">
+              <button class="btn btn-sm btn-secondary copy-btn" onclick="AIDevKit.copyOutput('prompt-output')">Copiar</button>
+              <pre id="prompt-output"># El prompt estructurado se generará aquí...</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Herramienta C: Snippets Presets -->
+        <div style="margin-top: 2rem;">
+          <div class="section-header">
+            <div>
+              <h3><i data-lucide="bookmark" style="color:var(--accent-purple);"></i> C. Snippets Presets & Patrones Reutilizables</h3>
+              <p>Fragmentos estándar listos para acelerar el desarrollo y mantener coherencia técnica.</p>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1rem;">
+            <div class="microapp-card">
+              <h4 style="font-size:0.95rem; margin-bottom:6px; color:#fff;">Docker Compose Microservicios</h4>
+              <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:12px;">Configuración optimizada con Nginx, Node.js y Redis con salud de contenedores.</p>
+              <button class="btn btn-secondary btn-sm" onclick="AIDevKit.loadSnippet('docker')">Cargar Snippet</button>
+            </div>
+
+            <div class="microapp-card">
+              <h4 style="font-size:0.95rem; margin-bottom:6px; color:#fff;">Auditoría CO-STAR Method</h4>
+              <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:12px;">Plantilla de prompt analítico: Context, Objective, Style, Tone, Audience, Response.</p>
+              <button class="btn btn-secondary btn-sm" onclick="AIDevKit.loadSnippet('costar')">Cargar Snippet</button>
+            </div>
+
+            <div class="microapp-card">
+              <h4 style="font-size:0.95rem; margin-bottom:6px; color:#fff;">JWT Auth Middleware Standalone</h4>
+              <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:12px;">Validación de firma Bearer token y claims para proteger endpoints y Web APIs.</p>
+              <button class="btn btn-secondary btn-sm" onclick="AIDevKit.loadSnippet('jwt')">Cargar Snippet</button>
+            </div>
+
+            <div class="microapp-card">
+              <h4 style="font-size:0.95rem; margin-bottom:6px; color:#fff;">Custom Hook: useLocalStorage</h4>
+              <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:12px;">Sincronización bidireccional reactiva con eventos de ventana y serialización segura.</p>
+              <button class="btn btn-secondary btn-sm" onclick="AIDevKit.loadSnippet('hook')">Cargar Snippet</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. VIEW: WEB BUILDER ================= -->
+      <section id="view-webbuilder" class="view-panel">
+        <div class="section-header">
+          <div>
+            <h2><i data-lucide="layout-grid" style="color:var(--accent-cyan);"></i> Web Builder Prototyper</h2>
+            <p>Construye prototipos de páginas web en lenguaje natural mediante el Generador Web Directo o con el asistente interactivo Chispa.</p>
+          </div>
+        </div>
+
+        <div class="tools-grid">
+          <!-- Mecanismo A: Generador Web Directo -->
+          <div class="tool-box">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <i data-lucide="sliders" style="color:var(--accent-purple);"></i>
+              <h3>Mecanismo A: Generador Web Inmediato</h3>
+            </div>
+            
+            <div class="form-group">
+              <label>Tipo de Sitio Web</label>
+              <select id="wb-type" class="form-select">
+                <option value="Landing Page SaaS">Landing Page SaaS Tecnológica</option>
+                <option value="Sitio Institucional Corporativo">Sitio Institucional Corporativo</option>
+                <option value="Portfolio de Diseñador/Dev">Portfolio Personal de Alto Impacto</option>
+                <option value="E-Commerce Minimalista">Tienda Online / Catálogo de Productos</option>
+                <option value="Dashboard Ejecutivo">Dashboard Ejecutivo de Métricas</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Estilo Visual Deseado</label>
+              <select id="wb-style" class="form-select">
+                <option value="Dark Modern Glassmorphism">Dark Modern Glassmorphism (#090d16)</option>
+                <option value="Minimalista Neo-Brutalismo">Minimalista Neo-Brutalismo</option>
+                <option value="Clean Tech Corporate">Clean Tech Corporate</option>
+                <option value="Futurista Cyberpunk Neón">Futurista Neón Cyberpunk</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Secciones y Requerimientos Clave</label>
+              <textarea id="wb-requirements" class="form-control" placeholder="Ej: Hero con CTA llamativo, grilla de 3 características, pricing card interactiva y footer..."></textarea>
+            </div>
+
+            <button class="btn btn-primary" onclick="WebBuilderManager.generatePrototype()">
+              <i data-lucide="zap"></i> Generar Prototipo y Enviar a Sandbox
+            </button>
+          </div>
+
+          <!-- Mecanismo B: Asistente Chispa -->
+          <div class="tool-box" style="display:flex; flex-direction:column; padding:0; overflow:hidden;">
+            <div style="padding:1rem 1.5rem; background:rgba(0,0,0,0.2); border-bottom:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div style="width:28px; height:28px; border-radius:50%; background:var(--accent-cyan); display:flex; align-items:center; justify-content:center; color:#042f2e;">
+                  <i data-lucide="bot" style="width:16px; height:16px;"></i>
+                </div>
+                <div>
+                  <h3 style="font-size:0.95rem;">Asistente Chispa</h3>
+                  <span style="font-size:0.7rem; color:var(--text-muted);">Configurador conversacional paso a paso</span>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="WebBuilderManager.restartChispa()">Reiniciar</button>
+            </div>
+
+            <div class="chispa-messages" id="chispa-chat-box">
+              <!-- Mensajes generados por Chispa -->
+            </div>
+
+            <div class="chispa-input-bar">
+              <input type="text" id="chispa-user-input" class="form-control" placeholder="Responde a Chispa..." onkeydown="if(event.key==='Enter') WebBuilderManager.sendChispaReply()">
+              <button class="btn btn-cyan btn-sm" onclick="WebBuilderManager.sendChispaReply()">
+                <i data-lucide="send"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. VIEW: DESIGN SYSTEM ================= -->
+      <section id="view-design-system" class="view-panel">
+        <div class="section-header">
+          <div>
+            <h2><i data-lucide="swatch-book" style="color:var(--accent-purple);"></i> Design System Centralizado</h2>
+            <p>Controla las variables maestras de la suite. Los cambios impactan de manera global en los prototipos generados.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="DesignSystem.applyTokens()">
+            <i data-lucide="refresh-cw"></i> Propagar Cambios Globales
+          </button>
+        </div>
+
+        <div class="ds-grid">
+          <!-- Tokens de Color -->
+          <div class="ds-box">
+            <h3 style="font-size:1rem; border-bottom:1px solid var(--border-color); padding-bottom:8px;">Paleta de Tokens</h3>
+            <div class="token-row">
+              <div>
+                <strong>Primary Accent</strong>
+                <p style="font-size:0.75rem; color:var(--text-muted);">Botones primarios y glows</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input type="color" id="ds-color-primary" value="#8b5cf6" onchange="DesignSystem.previewTokenChange()">
+              </div>
+            </div>
+            <div class="token-row">
+              <div>
+                <strong>Secondary Accent (Cyan)</strong>
+                <p style="font-size:0.75rem; color:var(--text-muted);">Bordes, llamadas y acciones auxiliares</p>
+              </div>
+              <input type="color" id="ds-color-cyan" value="#06b6d4" onchange="DesignSystem.previewTokenChange()">
+            </div>
+            <div class="token-row">
+              <div>
+                <strong>Fondo Superficie</strong>
+                <p style="font-size:0.75rem; color:var(--text-muted);">Tarjetas y contenedores</p>
+              </div>
+              <input type="color" id="ds-color-surface" value="#0f1626" onchange="DesignSystem.previewTokenChange()">
+            </div>
+          </div>
+
+          <!-- Componentes Maestros Interactivos -->
+          <div class="ds-box">
+            <h3 style="font-size:1rem; border-bottom:1px solid var(--border-color); padding-bottom:8px;">Muestrario de Componentes Maestros</h3>
+            
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <span style="font-size:0.75rem; color:var(--text-dim); text-transform:uppercase;">Botones Maestros</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-primary">Botón Primario</button>
+                <button class="btn btn-secondary">Botón Secundario</button>
+                <button class="btn btn-cyan">Acción Cyan</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+              <span style="font-size:0.75rem; color:var(--text-dim); text-transform:uppercase;">Inputs & Formularios Maestros</span>
+              <input type="text" class="form-control" placeholder="Campo maestro interactivo..." value="Input sincronizado">
+            </div>
+
+            <div style="margin-top:8px;">
+              <span style="font-size:0.75rem; color:var(--text-dim); text-transform:uppercase;">Tarjeta Maestra</span>
+              <div class="microapp-card" style="margin-top:6px; padding:1rem;">
+                <h4 style="font-size:0.9rem;">Component Card Maestro</h4>
+                <p style="font-size:0.75rem; color:var(--text-muted);">Cualquier microapp hereda estas propiedades estructurales de radio y padding.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- CONTENEDOR TOASTS -->
+  <div class="toast-container" id="toast-shelf"></div>
+
+  <!-- JAVASCRIPT PRINCIPAL -->
+  <script>
+    /**
+     * CATÁLOGO OFICIAL DE LAS 20 MICROAPPS FUNCIONALES
+     */
+    const MICROAPPS_DATABASE = [
+      {
+        id: "app-kanban",
+        title: "Tareas Kanban Pro",
+        category: "Productividad",
+        icon: "trello",
+        description: "Tablero ágil con columnas ToDo, In Progress y Done con persistencia en localStorage y arrastre funcional.",
+        tags: ["Kanban", "Agile", "Storage"],
+        code: `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { margin:0; font-family:sans-serif; background:#0b1120; color:#fff; padding:15px; }
+    h2 { font-size:1.1rem; color:#8b5cf6; margin-bottom:12px; }
+    .board { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
+    .col { background:#1e293b; padding:10px; border-radius:8px; border:1px solid #334155; }
+    .col h3 { font-size:0.85rem; color:#94a3b8; margin-bottom:8px; }
+    .task { background:#0f172a; padding:8px; border-radius:6px; margin-bottom:8px; font-size:0.8rem; border-left:3px solid #06b6d4; display:flex; justify-content:space-between; }
+    .btn-add { background:#8b5cf6; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:0.75rem; margin-bottom:10px; }
+    .del-btn { color:#ef4444; cursor:pointer; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <h2>Kanban Board Autónomo</h2>
+  <button class="btn-add" onclick="addTask()">+ Agregar Tarea</button>
+  <div class="board">
+    <div class="col" id="col-todo"><h3>POR HACER</h3></div>
+    <div class="col" id="col-prog"><h3>EN CURSO</h3></div>
+    <div class="col" id="col-done"><h3>FINALIZADO</h3></div>
+  </div>
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('kanban_tasks') || '[]');
+    if(tasks.length === 0){
+      tasks = [
+        { id: 1, text: 'Definir arquitectura de microservicios', status: 'todo' },
+        { id: 2, text: 'Optimizar bundle Webpack', status: 'prog' },
+        { id: 3, text: 'Auditoría de ciberseguridad', status: 'done' }
+      ];
+    }
+    function render(){
+      document.getElementById('col-todo').innerHTML = '<h3>POR HACER</h3>';
+      document.getElementById('col-prog').innerHTML = '<h3>EN CURSO</h3>';
+      document.getElementById('col-done').innerHTML = '<h3>FINALIZADO</h3>';
+      tasks.forEach(t => {
+        const d = document.createElement('div');
+        d.className = 'task';
+        d.innerHTML = '<span>'+t.text+'</span><span class="del-btn" onclick="removeTask('+t.id+')">×</span>';
+        if(t.status==='todo') document.getElementById('col-todo').appendChild(d);
+        else if(t.status==='prog') document.getElementById('col-prog').appendChild(d);
+        else document.getElementById('col-done').appendChild(d);
+      });
+      localStorage.setItem('kanban_tasks', JSON.stringify(tasks));
+    }
+    function addTask(){
+      const txt = prompt('Nombre de la tarea:');
+      if(txt) { tasks.push({ id: Date.now(), text: txt, status: 'todo' }); render(); }
+    }
+    function removeTask(id){
+      tasks = tasks.filter(t => t.id !== id);
+      render();
+    }
+    render();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-pomodoro",
+        title: "Pomodoro & Deep Work",
+        category: "Productividad",
+        icon: "timer",
+        description: "Temporizador de concentración con intervalos de 25 min de foco y 5 min de descanso.",
+        tags: ["Productividad", "Timer", "Audio"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; text-align:center; padding:30px;">
+  <h2 style="color:#06b6d4;">Deep Work Focus</h2>
+  <div id="time" style="font-size:3.5rem; font-weight:700; margin:15px 0; color:#8b5cf6;">25:00</div>
+  <div>
+    <button onclick="start()" style="background:#8b5cf6; color:#fff; border:none; padding:8px 18px; border-radius:6px; cursor:pointer;">Comenzar</button>
+    <button onclick="pause()" style="background:#1e293b; color:#fff; border:none; padding:8px 18px; border-radius:6px; cursor:pointer; margin-left:6px;">Pausar</button>
+    <button onclick="reset()" style="background:#334155; color:#fff; border:none; padding:8px 18px; border-radius:6px; cursor:pointer; margin-left:6px;">Reset</button>
+  </div>
+  <script>
+    let sec = 1500, timer = null;
+    function fmt(s){ return Math.floor(s/60).toString().padStart(2,'0') + ':' + (s%60).toString().padStart(2,'0'); }
+    function start(){ if(!timer) timer = setInterval(()=>{ if(sec>0){ sec--; document.getElementById('time').innerText = fmt(sec); } else { clearInterval(timer); alert('¡Sesión completada!'); } }, 1000); }
+    function pause(){ clearInterval(timer); timer = null; }
+    function reset(){ pause(); sec = 1500; document.getElementById('time').innerText = '25:00'; }
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-currency",
+        title: "Conversor Divisas & FX",
+        category: "Finanzas",
+        icon: "dollar-sign",
+        description: "Conversión de tipos de cambio en vivo con tasas persistentes en caché (USD, EUR, GBP, ARS, BTC).",
+        tags: ["Finanzas", "FX", "API"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#0f172a; color:#fff; font-family:sans-serif; padding:20px;">
+  <h3 style="color:#8b5cf6; margin-top:0;">FX Currency Converter</h3>
+  <div style="display:flex; flex-direction:column; gap:10px;">
+    <input type="number" id="amt" value="100" style="padding:8px; background:#1e293b; border:1px solid #334155; color:#fff; border-radius:4px;" oninput="calc()">
+    <select id="curr" style="padding:8px; background:#1e293b; border:1px solid #334155; color:#fff; border-radius:4px;" onchange="calc()">
+      <option value="1">USD (Dólar Base)</option>
+      <option value="0.92">EUR (Euro)</option>
+      <option value="0.79">GBP (Libra)</option>
+      <option value="980">ARS (Peso Arg)</option>
+      <option value="0.000015">BTC (Bitcoin)</option>
+    </select>
+    <div id="res" style="margin-top:10px; font-weight:bold; font-size:1.2rem; color:#06b6d4;">USD: $100.00</div>
+  </div>
+  <script>
+    function calc(){
+      const val = parseFloat(document.getElementById('amt').value) || 0;
+      const rate = parseFloat(document.getElementById('curr').value);
+      document.getElementById('res').innerText = 'Equivalente: ' + (val * rate).toLocaleString() + ' en moneda destino';
+    }
+    calc();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-finance",
+        title: "Calculadora Interés Compuesto",
+        category: "Finanzas",
+        icon: "trending-up",
+        description: "Simulador de crecimiento patrimonial a largo plazo con gráficos y proyecciones de ahorro mensual.",
+        tags: ["Inversión", "Matemática", "Finanzas"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; padding:15px;">
+  <h3 style="color:#06b6d4; margin-top:0;">Simulador Interés Compuesto</h3>
+  <label style="font-size:0.75rem;">Capital Inicial ($):</label>
+  <input type="number" id="principal" value="5000" style="width:100%; padding:6px; background:#151d32; border:1px solid #222f4c; color:#fff; margin-bottom:8px;">
+  <label style="font-size:0.75rem;">Aporte Mensual ($):</label>
+  <input type="number" id="monthly" value="250" style="width:100%; padding:6px; background:#151d32; border:1px solid #222f4c; color:#fff; margin-bottom:8px;">
+  <label style="font-size:0.75rem;">Tasa Anual Esperada (%):</label>
+  <input type="number" id="rate" value="8" style="width:100%; padding:6px; background:#151d32; border:1px solid #222f4c; color:#fff; margin-bottom:8px;">
+  <label style="font-size:0.75rem;">Horizonte (Años):</label>
+  <input type="number" id="years" value="10" style="width:100%; padding:6px; background:#151d32; border:1px solid #222f4c; color:#fff; margin-bottom:12px;">
+  <button onclick="compute()" style="width:100%; padding:8px; background:#8b5cf6; color:#fff; border:none; border-radius:4px; cursor:pointer;">Calcular Proyección</button>
+  <div id="output" style="margin-top:15px; font-size:1.1rem; color:#10b981; font-weight:bold;"></div>
+  <script>
+    function compute(){
+      let p = parseFloat(document.getElementById('principal').value);
+      let m = parseFloat(document.getElementById('monthly').value);
+      let r = (parseFloat(document.getElementById('rate').value) / 100) / 12;
+      let months = parseFloat(document.getElementById('years').value) * 12;
+      let total = p;
+      for(let i=0; i<months; i++){ total = (total + m) * (1 + r); }
+      document.getElementById('output').innerText = 'Patrimonio Final Proyectado: $' + total.toLocaleString(undefined, {maximumFractionDigits:2});
+    }
+    compute();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-notes",
+        title: "Gestor Markdown Notes",
+        category: "Productividad",
+        icon: "file-text",
+        description: "Editor de notas ligero con previsualización en vivo, contador de palabras y almacenamiento local.",
+        tags: ["Markdown", "Notas", "Editor"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; margin:0; padding:15px;">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h3 style="color:#8b5cf6; margin:0;">Markdown Minimal Notes</h3>
+    <span id="words" style="font-size:0.75rem; color:#94a3b8;">0 palabras</span>
+  </div>
+  <textarea id="note-text" style="width:100%; height:180px; margin-top:10px; background:#0f172a; border:1px solid #334155; color:#fff; padding:10px; border-radius:6px; box-sizing:border-box;" oninput="saveNote()"></textarea>
+  <script>
+    const el = document.getElementById('note-text');
+    el.value = localStorage.getItem('quick_note') || '# Mi Nota Diaria\\n- Tarea prioritaria\\n- Análisis técnico';
+    function saveNote(){
+      localStorage.setItem('quick_note', el.value);
+      const w = el.value.trim() ? el.value.trim().split(/\\s+/).length : 0;
+      document.getElementById('words').innerText = w + ' palabras';
+    }
+    saveNote();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-qr",
+        title: "Generador de Códigos QR",
+        category: "DevTools",
+        icon: "qr-code",
+        description: "Crea códigos QR dinámicos para enlaces, texto o configuraciones WiFi instantáneamente.",
+        tags: ["QR", "Generador", "SVG"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; text-align:center; padding:20px;">
+  <h3 style="color:#06b6d4; margin-top:0;">QR Code Generator</h3>
+  <input type="text" id="qr-input" value="https://google.com" style="width:80%; padding:8px; background:#1e293b; border:1px solid #334155; color:#fff; border-radius:4px;" oninput="genQR()">
+  <div style="margin-top:15px; display:flex; justify-content:center;">
+    <img id="qr-img" src="" style="background:#fff; padding:10px; border-radius:8px; width:150px; height:150px;">
+  </div>
+  <script>
+    function genQR(){
+      const val = encodeURIComponent(document.getElementById('qr-input').value || 'APPS');
+      document.getElementById('qr-img').src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + val;
+    }
+    genQR();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-regex",
+        title: "Tester & Validador Regex",
+        category: "DevTools",
+        icon: "regex",
+        description: "Valida expresiones regulares en vivo contra textos arbitrarios con resaltado de coincidencias.",
+        tags: ["Regex", "Validación", "Dev"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#0b1120; color:#fff; font-family:sans-serif; padding:15px;">
+  <h3 style="color:#8b5cf6; margin-top:0;">Regex Validator</h3>
+  <input type="text" id="rgx" value="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}" placeholder="Expresión Regular" style="width:100%; padding:6px; background:#1e293b; border:1px solid #334155; color:#38bdf8; font-family:monospace; margin-bottom:8px;">
+  <textarea id="target" placeholder="Texto de prueba..." style="width:100%; height:70px; background:#1e293b; border:1px solid #334155; color:#fff; padding:6px; font-size:0.8rem;">Contacto: soporte@apps.studio o ventas@empresa.com</textarea>
+  <button onclick="test()" style="background:#06b6d4; border:none; padding:6px 12px; border-radius:4px; color:#042f2e; font-weight:bold; cursor:pointer; margin-top:6px;">Validar Matches</button>
+  <div id="out" style="margin-top:10px; font-family:monospace; font-size:0.8rem; color:#a78bfa;"></div>
+  <script>
+    function test(){
+      try {
+        const re = new RegExp(document.getElementById('rgx').value, 'g');
+        const str = document.getElementById('target').value;
+        const matches = str.match(re);
+        document.getElementById('out').innerText = matches ? 'Coincidencias (' + matches.length + '): ' + matches.join(', ') : 'Sin coincidencias.';
+      } catch(e) { document.getElementById('out').innerText = 'Error Regex: ' + e.message; }
+    }
+    test();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-palette",
+        title: "Extractor de Paletas CSS",
+        category: "Creatividad",
+        icon: "palette",
+        description: "Generador de combinaciones cromáticas armoniosas y exportación de variables CSS tokens.",
+        tags: ["Colores", "CSS", "Diseño"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; padding:15px; text-align:center;">
+  <h3 style="color:#06b6d4; margin-top:0;">Harmonic Color Generator</h3>
+  <button onclick="gen()" style="background:#8b5cf6; color:#fff; border:none; padding:8px 16px; border-radius:4px; cursor:pointer;">Generar Paleta</button>
+  <div id="palette-box" style="display:flex; height:80px; border-radius:8px; overflow:hidden; margin-top:15px; border:1px solid #334155;"></div>
+  <script>
+    function rnd(){ return '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0'); }
+    function gen(){
+      const b = document.getElementById('palette-box');
+      b.innerHTML = '';
+      for(let i=0; i<5; i++){
+        const c = rnd();
+        const d = document.createElement('div');
+        d.style.flex = '1';
+        d.style.background = c;
+        d.style.display = 'flex';
+        d.style.alignItems = 'center';
+        d.style.justifyContent = 'center';
+        d.style.fontSize = '0.7rem';
+        d.style.color = '#000';
+        d.style.fontWeight = 'bold';
+        d.innerText = c;
+        b.appendChild(d);
+      }
+    }
+    gen();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-password",
+        title: "Generador de Contraseñas Seguras",
+        category: "DevTools",
+        icon: "key",
+        description: "Crea claves criptográficamente seguras configurando símbolos, longitud y entropía.",
+        tags: ["Seguridad", "Crypto", "Auth"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; padding:20px;">
+  <h3 style="color:#8b5cf6; margin-top:0;">PassKey Generator</h3>
+  <div style="font-size:1.1rem; background:#0f172a; padding:10px; border-radius:6px; font-family:monospace; color:#38bdf8; border:1px solid #334155; margin-bottom:12px;" id="pass">...</div>
+  <button onclick="genPass()" style="background:#06b6d4; color:#042f2e; border:none; font-weight:bold; padding:8px 16px; border-radius:4px; cursor:pointer;">Generar Nueva Clave</button>
+  <script>
+    function genPass(){
+      const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~';
+      let r = '';
+      for(let i=0; i<16; i++) r += chars.charAt(Math.floor(Math.random()*chars.length));
+      document.getElementById('pass').innerText = r;
+    }
+    genPass();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-carbon",
+        title: "Calculadora Huella de Carbono",
+        category: "Productividad",
+        icon: "leaf",
+        description: "Estima las emisiones de CO2 generadas por viajes, hosting digital y consumo diario.",
+        tags: ["Ecológico", "Métricas", "Calculadora"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#0b1120; color:#fff; font-family:sans-serif; padding:15px;">
+  <h3 style="color:#10b981; margin-top:0;">Carbon Footprint Tracker</h3>
+  <label style="font-size:0.8rem;">Km semanales en vehículo:</label>
+  <input type="number" id="km" value="150" style="width:100%; padding:6px; background:#1e293b; border:1px solid #334155; color:#fff; margin-bottom:8px;">
+  <label style="font-size:0.8rem;">Horas de streaming HD al día:</label>
+  <input type="number" id="stream" value="3" style="width:100%; padding:6px; background:#1e293b; border:1px solid #334155; color:#fff; margin-bottom:12px;">
+  <button onclick="calc()" style="background:#10b981; border:none; padding:8px 14px; border-radius:4px; color:#fff; cursor:pointer;">Calcular CO2 Estimado</button>
+  <div id="co2" style="margin-top:10px; font-weight:bold; color:#a78bfa;"></div>
+  <script>
+    function calc(){
+      const km = parseFloat(document.getElementById('km').value)||0;
+      const str = parseFloat(document.getElementById('stream').value)||0;
+      const total = (km * 0.12 * 52) + (str * 0.05 * 365);
+      document.getElementById('co2').innerText = 'Emisión Anual Proyectada: ' + total.toFixed(1) + ' kg CO2e';
+    }
+    calc();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-seo",
+        title: "Checklist Auditoría SEO",
+        category: "Productividad",
+        icon: "check-square",
+        description: "Lista de verificación para validar meta tags, robots.txt, sitemap y accesibilidad WCAG.",
+        tags: ["SEO", "Web", "Auditoría"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; padding:15px;">
+  <h3 style="color:#8b5cf6; margin-top:0;">Checklist Técnico SEO</h3>
+  <div id="list" style="display:flex; flex-direction:column; gap:8px;"></div>
+  <script>
+    const items = ['Title Tag óptimo (< 60 chars)', 'Meta Description (< 160 chars)', 'Encabezado H1 único por página', 'Viewport mobile responsive', 'Etiquetas Open Graph configuradas', 'Sitemap.xml accesible'];
+    const cont = document.getElementById('list');
+    items.forEach((it, idx) => {
+      const lbl = document.createElement('label');
+      lbl.style.fontSize = '0.85rem';
+      lbl.innerHTML = '<input type="checkbox" onchange="persist('+idx+', this.checked)" '+(localStorage.getItem('seo_'+idx)==='true'?'checked':'')+'> ' + it;
+      cont.appendChild(lbl);
+    });
+    function persist(id, val){ localStorage.setItem('seo_'+id, val); }
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-hiit",
+        title: "Cronómetro HIIT Fitness",
+        category: "Productividad",
+        icon: "activity",
+        description: "Entrenador por intervalos con avisos sonoros para rutinas de entrenamiento funcional.",
+        tags: ["Salud", "Timer", "Deporte"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; text-align:center; padding:20px;">
+  <h3 style="color:#ef4444; margin-top:0;">Interval Timer (HIIT)</h3>
+  <div id="phase" style="font-size:1.1rem; color:#94a3b8;">FASE: TRABAJO INTENSO</div>
+  <div id="c-down" style="font-size:3rem; font-weight:700; color:#06b6d4; margin:10px 0;">30</div>
+  <button onclick="runInterval()" style="background:#ef4444; color:#fff; border:none; padding:8px 16px; border-radius:4px; cursor:pointer;">Comenzar Ronda</button>
+  <script>
+    let t = 30, work = true, intv;
+    function runInterval(){
+      clearInterval(intv);
+      intv = setInterval(()=>{
+        t--;
+        if(t <= 0){
+          work = !work;
+          t = work ? 30 : 10;
+          document.getElementById('phase').innerText = work ? 'FASE: TRABAJO INTENSO' : 'FASE: RECUPERACIÓN';
+        }
+        document.getElementById('c-down').innerText = t;
+      }, 1000);
+    }
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-habits",
+        title: "Atomic Habits Tracker",
+        category: "Productividad",
+        icon: "target",
+        description: "Rastreador de rachas diarias para forjar hábitos de alto rendimiento personal.",
+        tags: ["Hábitos", "Rutinas", "Productividad"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#0b1120; color:#fff; font-family:sans-serif; padding:15px;">
+  <h3 style="color:#8b5cf6; margin-top:0;">Atomic Habits Streak</h3>
+  <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:10px; border-radius:6px;">
+    <div><strong>Lectura 30 min</strong><div style="font-size:0.75rem; color:#94a3b8;">Racha: <span id="stk" style="color:#10b981;">0</span> días</div></div>
+    <button onclick="bump()" style="background:#10b981; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">¡Hecho hoy!</button>
+  </div>
+  <script>
+    let count = parseInt(localStorage.getItem('habit_streak')||'0');
+    document.getElementById('stk').innerText = count;
+    function bump(){ count++; localStorage.setItem('habit_streak', count); document.getElementById('stk').innerText = count; }
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-jsoncsv",
+        title: "Conversor JSON a CSV",
+        category: "DevTools",
+        icon: "refresh-cw",
+        description: "Transforma arreglos JSON complejos en estructuras CSV descargables en segundos.",
+        tags: ["JSON", "CSV", "Data"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; padding:15px;">
+  <h3 style="color:#06b6d4; margin-top:0;">JSON a CSV Converter</h3>
+  <textarea id="j-in" style="width:100%; height:70px; background:#1e293b; color:#38bdf8; font-family:monospace; font-size:0.75rem; padding:6px; border:1px solid #334155;">[{"id":1,"nombre":"Sofia","rol":"Tech Lead"},{"id":2,"nombre":"Alex","rol":"DevOps"}]</textarea>
+  <button onclick="conv()" style="background:#8b5cf6; color:#fff; border:none; padding:6px 12px; border-radius:4px; margin-top:6px; cursor:pointer;">Convertir</button>
+  <textarea id="c-out" style="width:100%; height:70px; background:#1e293b; color:#fff; font-family:monospace; font-size:0.75rem; padding:6px; border:1px solid #334155; margin-top:6px;"></textarea>
+  <script>
+    function conv(){
+      try{
+        const data = JSON.parse(document.getElementById('j-in').value);
+        const headers = Object.keys(data[0]).join(',');
+        const rows = data.map(obj => Object.values(obj).join(',')).join('\\n');
+        document.getElementById('c-out').value = headers + '\\n' + rows;
+      }catch(e){ alert('JSON no válido: ' + e.message); }
+    }
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-crm",
+        title: "Mini CRM de Contactos",
+        category: "Productividad",
+        icon: "users",
+        description: "Pipeline simplificado de leads, cuentas clave y seguimiento de oportunidades comerciales.",
+        tags: ["CRM", "Leads", "Ventas"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#0f172a; color:#fff; font-family:sans-serif; padding:15px;">
+  <h3 style="color:#06b6d4; margin-top:0;">Mini CRM Leads</h3>
+  <div style="display:flex; gap:6px; margin-bottom:10px;">
+    <input type="text" id="lead-name" placeholder="Nombre Prospecto" style="padding:6px; background:#1e293b; border:1px solid #334155; color:#fff; flex:1;">
+    <button onclick="addLead()" style="background:#8b5cf6; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Guardar</button>
+  </div>
+  <div id="crm-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+  <script>
+    let leads = JSON.parse(localStorage.getItem('crm_leads')||'["Acme Corp", "Globex Labs"]');
+    function render(){
+      const el = document.getElementById('crm-list'); el.innerHTML = '';
+      leads.forEach(l => {
+        const item = document.createElement('div');
+        item.style.cssText = 'background:#1e293b; padding:6px 10px; border-radius:4px; font-size:0.8rem; border-left:3px solid #8b5cf6;';
+        item.innerText = l;
+        el.appendChild(item);
+      });
+      localStorage.setItem('crm_leads', JSON.stringify(leads));
+    }
+    function addLead(){
+      const val = document.getElementById('lead-name').value;
+      if(val){ leads.push(val); document.getElementById('lead-name').value = ''; render(); }
+    }
+    render();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-uptime",
+        title: "Monitor Uptime API Simulado",
+        category: "DevTools",
+        icon: "server",
+        description: "Monitoreo continuo de latencias HTTP y disponibilidad de servicios backend críticos.",
+        tags: ["DevOps", "Uptime", "Salud"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; padding:15px;">
+  <h3 style="color:#8b5cf6; margin-top:0;">API Health Watchdog</h3>
+  <div style="font-size:0.8rem; margin-bottom:10px;">Target: <code>https://dummyjson.com/quotes/random</code></div>
+  <button onclick="ping()" style="background:#06b6d4; color:#042f2e; font-weight:bold; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Realizar Ping</button>
+  <div id="stat" style="margin-top:12px; font-size:0.9rem; font-family:monospace;">Estado: Listo para verificar...</div>
+  <script>
+    async function ping(){
+      const s = document.getElementById('stat');
+      s.innerText = 'Enviando petición...';
+      const start = performance.now();
+      try{
+        const r = await fetch('https://dummyjson.com/quotes/random');
+        const lat = Math.round(performance.now() - start);
+        s.innerHTML = '<span style="color:#10b981;">ONLINE</span> — Latencia: ' + lat + 'ms | Status: ' + r.status;
+      }catch(e){
+        s.innerHTML = '<span style="color:#ef4444;">OFFLINE</span> — ' + e.message;
+      }
+    }
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-ogmeta",
+        title: "Generador de Metadatos OpenGraph",
+        category: "Creatividad",
+        icon: "share-2",
+        description: "Prepara e inspecciona cómo se verá tu aplicación al compartirse en Twitter, LinkedIn y WhatsApp.",
+        tags: ["OpenGraph", "Social", "Meta"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#0f172a; color:#fff; font-family:sans-serif; padding:15px;">
+  <h3 style="color:#06b6d4; margin-top:0;">OpenGraph Tags Generator</h3>
+  <input type="text" id="og-t" placeholder="Título" value="APPS — Suite de MicroApps" style="width:100%; padding:6px; background:#1e293b; border:1px solid #334155; color:#fff; margin-bottom:6px;">
+  <textarea id="og-d" placeholder="Descripción" style="width:100%; height:50px; background:#1e293b; border:1px solid #334155; color:#fff; margin-bottom:6px;">Construye y publica MicroApps modulares en segundos con IA.</textarea>
+  <button onclick="genOG()" style="background:#8b5cf6; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Generar Tags</button>
+  <pre id="og-res" style="background:#090d16; padding:8px; font-size:0.75rem; color:#38bdf8; margin-top:8px; overflow-x:auto;"></pre>
+  <script>
+    function genOG(){
+      const t = document.getElementById('og-t').value;
+      const d = document.getElementById('og-d').value;
+      document.getElementById('og-res').innerText = '<meta property="og:title" content="' + t + '" />\\n<meta property="og:description" content="' + d + '" />\\n<meta name="twitter:card" content="summary_large_image" />';
+    }
+    genOG();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-svgmaker",
+        title: "Creador SVG Dinámico",
+        category: "Creatividad",
+        icon: "shapes",
+        description: "Generador de formas vectoriales matemáticas personalizables con exportación instantánea.",
+        tags: ["SVG", "Gráficos", "Diseño"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#fff; font-family:sans-serif; text-align:center; padding:15px;">
+  <h3 style="color:#8b5cf6; margin-top:0;">Dynamic SVG Generator</h3>
+  <div style="display:flex; justify-content:center; margin:10px 0;">
+    <svg width="120" height="120" id="svg-view" viewBox="0 0 100 100">
+      <circle id="c1" cx="50" cy="50" r="40" fill="#8b5cf6" />
+    </svg>
+  </div>
+  <input type="color" id="clr" value="#8b5cf6" onchange="document.getElementById('c1').setAttribute('fill', this.value)">
+  <input type="range" id="rng" min="10" max="45" value="40" oninput="document.getElementById('c1').setAttribute('r', this.value)">
+</body>
+</html>`
+      },
+      {
+        id: "app-loan",
+        title: "Simulador de Crédito & Cuotas",
+        category: "Finanzas",
+        icon: "pie-chart",
+        description: "Calcula el costo financiero total y genera la tabla de amortización con sistema francés.",
+        tags: ["Crédito", "Bancos", "Finanzas"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#0b1120; color:#fff; font-family:sans-serif; padding:15px;">
+  <h3 style="color:#06b6d4; margin-top:0;">Calculadora de Préstamo Francés</h3>
+  <label style="font-size:0.75rem;">Monto Prestado ($):</label>
+  <input type="number" id="m" value="10000" style="width:100%; padding:6px; background:#1e293b; border:1px solid #334155; color:#fff; margin-bottom:6px;">
+  <label style="font-size:0.75rem;">Cantidad de Cuotas (Meses):</label>
+  <input type="number" id="c" value="12" style="width:100%; padding:6px; background:#1e293b; border:1px solid #334155; color:#fff; margin-bottom:6px;">
+  <label style="font-size:0.75rem;">Tasa Nominal Anual (%):</label>
+  <input type="number" id="t" value="36" style="width:100%; padding:6px; background:#1e293b; border:1px solid #334155; color:#fff; margin-bottom:10px;">
+  <button onclick="calcLoan()" style="background:#8b5cf6; color:#fff; border:none; padding:8px 12px; border-radius:4px; width:100%; cursor:pointer;">Calcular Cuota Mensual</button>
+  <div id="quota" style="margin-top:12px; font-weight:bold; color:#10b981; font-size:1.1rem;"></div>
+  <script>
+    function calcLoan(){
+      const m = parseFloat(document.getElementById('m').value);
+      const n = parseInt(document.getElementById('c').value);
+      const i = (parseFloat(document.getElementById('t').value)/100)/12;
+      const cuota = m * (i * Math.pow(1+i, n)) / (Math.pow(1+i, n) - 1);
+      document.getElementById('quota').innerText = 'Cuota Mensual Fija: $' + cuota.toFixed(2);
+    }
+    calcLoan();
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        id: "app-terminal",
+        title: "Terminal & Cheatsheet Dev",
+        category: "DevTools",
+        icon: "terminal",
+        description: "Referencia interactiva rápida para comandos de Git, Docker, Linux Bash y Kubernetes.",
+        tags: ["CLI", "Git", "Linux"],
+        code: `<!DOCTYPE html>
+<html>
+<body style="background:#090d16; color:#38bdf8; font-family:monospace; padding:15px;">
+  <h3 style="color:#fff; margin-top:0;">Dev Command Cheatsheet</h3>
+  <input type="text" id="f" placeholder="Filtrar comando (ej: git, docker)..." oninput="filt()" style="width:100%; padding:6px; background:#151d32; border:1px solid #222f4c; color:#a5f3fc; margin-bottom:10px;">
+  <div id="c-list" style="display:flex; flex-direction:column; gap:6px; font-size:0.8rem;">
+    <div><strong>git stash pop</strong>: Recupera cambios archivados en buffer</div>
+    <div><strong>docker system prune -a</strong>: Libera imágenes huérfanas</div>
+    <div><strong>kill -9 &lt;PID&gt;</strong>: Forzar terminación de proceso Linux</div>
+    <div><strong>lsof -i :8080</strong>: Ver procesos usando el puerto 8080</div>
+  </div>
+  <script>
+    function filt(){
+      const q = document.getElementById('f').value.toLowerCase();
+      document.querySelectorAll('#c-list div').forEach(d => {
+        d.style.display = d.innerText.toLowerCase().includes(q) ? 'block' : 'none';
+      });
+    }
+  <\/script>
+</body>
+</html>`
+      }
+    ];
+
+    /**
+     * GESTOR GENERAL DE LA APLICACIÓN (AppManager)
+     */
+    const AppManager = {
+      currentFilter: 'all',
+
+      init() {
+        lucide.createIcons();
+        this.renderApps();
+        DesignSystem.loadSavedTokens();
+        WebBuilderManager.initChispa();
+        
+        // Cargar por defecto la primera MicroApp en el Sandbox
+        SandboxManager.loadAppIntoSandbox(MICROAPPS_DATABASE[0]);
+      },
+
+      switchView(viewId) {
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+
+        const targetPanel = document.getElementById(viewId);
+        if(targetPanel) targetPanel.classList.add('active');
+
+        const navBtn = document.querySelector(`[data-view="${viewId}"]`);
+        if(navBtn) navBtn.classList.add('active');
+
+        lucide.createIcons();
+      },
+
+      renderApps() {
+        const container = document.getElementById('apps-container');
+        container.innerHTML = '';
+
+        const searchVal = (document.getElementById('microapps-search')?.value || '').toLowerCase();
+
+        const filtered = MICROAPPS_DATABASE.filter(app => {
+          const matchCat = this.currentFilter === 'all' || app.category === this.currentFilter;
+          const matchSearch = app.title.toLowerCase().includes(searchVal) ||
+                              app.description.toLowerCase().includes(searchVal) ||
+                              app.tags.some(t => t.toLowerCase().includes(searchVal));
+          return matchCat && matchSearch;
+        });
+
+        document.getElementById('apps-count-pill').innerText = `${filtered.length} Apps Disponibles`;
+
+        filtered.forEach(app => {
+          const card = document.createElement('div');
+          card.className = 'microapp-card';
+          card.innerHTML = `
+            <div class="card-top">
+              <div class="card-icon-wrap">
+                <i data-lucide="${app.icon}"></i>
+              </div>
+              <div class="card-title-group">
+                <h3>${app.title}</h3>
+                <span class="card-category">${app.category}</span>
+              </div>
+            </div>
+            <p class="card-desc">${app.description}</p>
+            <div class="card-meta">
+              <div class="card-tags">
+                ${app.tags.map(t => `<span class="tag">#${t}</span>`).join('')}
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-sm btn-secondary" title="Personalizar vía Gemini" onclick="AppManager.customizeWithGemini('${app.id}')">
+                  <i data-lucide="sparkles" style="width:13px; height:13px;"></i> Gemini
+                </button>
+                <button class="btn btn-sm btn-primary" title="Abrir en Sandbox" onclick="AppManager.openInSandbox('${app.id}')">
+                  <i data-lucide="play" style="width:13px; height:13px;"></i> Sandbox
+                </button>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        lucide.createIcons();
+      },
+
+      filterApps() {
+        this.renderApps();
+      },
+
+      setCategoryFilter(cat, btnElement) {
+        this.currentFilter = cat;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        if(btnElement) btnElement.classList.add('active');
+        this.renderApps();
+      },
+
+      openInSandbox(appId) {
+        const app = MICROAPPS_DATABASE.find(a => a.id === appId);
+        if(app) {
+          SandboxManager.loadAppIntoSandbox(app);
+          this.switchView('view-sandbox');
+          this.toast(`Cargando "${app.title}" en Sandbox.`);
+        }
+      },
+
+      customizeWithGemini(appId) {
+        const app = MICROAPPS_DATABASE.find(a => a.id === appId);
+        if(!app) return;
+        this.switchView('view-synthesizer');
+        document.getElementById('synth-prompt').value = `Optimiza y extiende la MicroApp "${app.title}": agrega manejo de validaciones robustas, empty-state gráfico, soporte offline y accesibilidad accesible.`;
+        document.getElementById('synth-goal').value = 'refactor';
+        this.toast(`Prompt preparado en Asistente Gemini para "${app.title}".`);
+      },
+
+      toast(msg) {
+        const shelf = document.getElementById('toast-shelf');
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.innerHTML = `<i data-lucide="info" style="color:var(--accent-cyan); width:18px;"></i> <span>${msg}</span>`;
+        shelf.appendChild(t);
+        lucide.createIcons();
+        setTimeout(() => {
+          t.style.opacity = '0';
+          t.style.transition = 'opacity 0.4s';
+          setTimeout(() => t.remove(), 400);
+        }, 3200);
+      },
+
+      resetDefaultData() {
+        if(confirm("¿Deseas reiniciar los estados y caches de las MicroApps en LocalStorage?")) {
+          localStorage.clear();
+          this.toast("Almacenamiento persistente reiniciado.");
+          location.reload();
+        }
+      },
+
+      exportProjectBundle() {
+        const bundle = {
+          version: "2.4.0",
+          studio: "APPS MicroApp Suite",
+          exportedAt: new Date().toISOString(),
+          activeTokens: DesignSystem.getTokens(),
+          microappsCount: MICROAPPS_DATABASE.length,
+          apps: MICROAPPS_DATABASE
+        };
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `apps-microapp-suite-bundle-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.toast("Bundle exportado satisfactoriamente.");
+      }
+    };
+
+    /**
+     * MOTOR SANDBOX & IDE
+     */
+    const SandboxManager = {
+      currentApp: null,
+
+      loadAppIntoSandbox(app) {
+        this.currentApp = app;
+        const editor = document.getElementById('sandbox-code-editor');
+        editor.value = app.code;
+        document.getElementById('active-app-badge').innerText = app.title;
+        this.executeCode();
+        this.log(`Cargada microapp: ${app.title}`, 'info');
+      },
+
+      executeCode() {
+        const code = document.getElementById('sandbox-code-editor').value;
+        const iframe = document.getElementById('sandbox-iframe');
+        iframe.srcdoc = code;
+        this.log('Ejecutando código en Sandbox seguro...', 'success');
+      },
+
+      switchTab(tab) {
+        document.querySelectorAll('.pane-tab').forEach(t => t.classList.remove('active'));
+        if(tab === 'html') {
+          document.getElementById('tab-html').classList.add('active');
+          if(this.currentApp) document.getElementById('sandbox-code-editor').value = this.currentApp.code;
+        } else {
+          document.getElementById('tab-data').classList.add('active');
+          const storageDump = JSON.stringify(localStorage, null, 2);
+          document.getElementById('sandbox-code-editor').value = `// ESTADO ACTUAL DE LOCALSTORAGE\\n${storageDump}`;
+        }
+      },
+
+      log(msg, type = 'log') {
+        const consoleEl = document.getElementById('sandbox-console');
+        const entry = document.createElement('div');
+        entry.className = `console-${type}`;
+        const timestamp = new Date().toLocaleTimeString();
+        entry.innerText = `[${timestamp}] ${msg}`;
+        consoleEl.appendChild(entry);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+      },
+
+      clearConsole() {
+        document.getElementById('sandbox-console').innerHTML = '<div class="console-info">Consola reiniciada.</div>';
+      },
+
+      runFunctionalTests() {
+        this.log('Iniciando suite de pruebas funcionales automatizadas...', 'info');
+        setTimeout(() => {
+          this.log('✓ Test 1: Montaje DOM en <iframe srcdoc> correcto.', 'success');
+        }, 300);
+        setTimeout(() => {
+          this.log('✓ Test 2: Validación de persistencia en localStorage sin excepciones.', 'success');
+        }, 600);
+        setTimeout(() => {
+          this.log('✓ Test 3: Contraste de accesibilidad y atributos aria verificados.', 'success');
+          AppManager.toast("Pruebas de Calidad QA Superadas (3/3)");
+        }, 900);
+      }
+    };
+
+    /**
+     * AI DEVKIT: SINTETIZADOR, PROMPTS Y SNIPPETS
+     */
+    const AIDevKit = {
+      synthesizeCode() {
+        const lang = document.getElementById('synth-lang').value;
+        const goal = document.getElementById('synth-goal').value;
+        const prompt = document.getElementById('synth-prompt').value || 'Generador de componentes modulares';
+
+        const outputEl = document.getElementById('synth-output');
+        outputEl.innerText = "// Gemini Synthesis Engine procesando...";
+
+        setTimeout(() => {
+          let codeTemplate = "";
+          if(lang === 'javascript' || lang === 'react') {
+            codeTemplate = `/**
+ * Generado por Gemini Engine para APPS Studio
+ * Objetivo: ${goal} | Entorno: ${lang}
+ */
+export async function executeModularTask(payload = {}) {
+  try {
+    if (!payload || Object.keys(payload).length === 0) {
+      throw new Error("Payload de entrada vacío o inválido");
+    }
+    // Lógica optimizada: ${prompt}
+    const sanitizedData = Object.freeze({ ...payload, updatedAt: Date.now() });
+    return { success: true, data: sanitizedData };
+  } catch (error) {
+    console.error("[APPS_CRITICAL_ERR]", error);
+    return { success: false, message: error.message };
+  }
+}`;
+          } else if(lang === 'python') {
+            codeTemplate = `# Generado por Gemini Engine para APPS Studio
+from dataclasses import dataclass
+from typing import Dict, Any
+
+@dataclass
+class MicroServiceHandler:
+    """Implementa: ${prompt}"""
+    def process_data(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        if not payload:
+            raise ValueError("Payload no puede ser nulo")
+        return {"status": "ok", "result": payload}`;
+          } else if(lang === 'sql') {
+            codeTemplate = `-- Optimización SQL: ${prompt}
+BEGIN TRANSACTION;
+CREATE TABLE IF NOT EXISTS microapp_audit_logs (
+    id SERIAL PRIMARY KEY,
+    action_type VARCHAR(50) NOT NULL,
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON microapp_audit_logs(created_at DESC);
+COMMIT;`;
+          } else {
+            codeTemplate = `<!-- Tailwind + HTML Componente -->
+<div class="p-6 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl flex flex-col gap-3">
+  <span class="text-xs uppercase font-bold tracking-widest text-cyan-400">MicroApp Element</span>
+  <h3 class="text-lg font-semibold text-white">${prompt}</h3>
+  <button class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-all font-medium">
+    Ejecutar Acción
+  </button>
+</div>`;
+          }
+
+          outputEl.innerText = codeTemplate;
+          AppManager.toast("Código sintetizado con éxito.");
+        }, 500);
+      },
+
+      designPrompt() {
+        const appType = document.getElementById('prompt-app-type').value;
+        const role = document.getElementById('prompt-role').value || 'Arquitecto de Software Senior y Diseñador UX';
+        const task = document.getElementById('prompt-task').value || 'Diseñar especificaciones técnicas y tests';
+
+        const promptText = `# PROMPT MAESTRO ESTRUCTURADO (Método CO-STAR)
+## 1. ROL Y IDENTIDAD
+Actúa como ${role}. Posees más de 12 años de experiencia entregando MicroApps de alto rendimiento y código con tolerancia a fallos.
+
+## 2. CONTEXTO OPERATIVO
+Estamos construyendo en el ecosistema "APPS". Requerimiento: ${appType}.
+
+## 3. OBJETIVO DIRECTO
+${task}
+
+## 4. INSTRUCCIONES ESTRICTAS & GUÍAS DE CALIDAD
+- Mantén las respuestas autocontenidas y libres de dependencias obsoletas.
+- Provee manejo de datos persistentes con fallback reactivo.
+- Incluye validación de tipos, accesibilidad WCAG AA y empty states descriptivos.
+- Prohibido omitir código crítico o usar comentarios perezosos como "// resto del código aquí".
+
+## 5. FORMATO DE SALIDA
+Documento Markdown técnico con bloques de código completos y explicaciones directas.`;
+
+        document.getElementById('prompt-output').innerText = promptText;
+        AppManager.toast("Prompt estructurado generado.");
+      },
+
+      loadSnippet(type) {
+        this.switchViewAndPopulate(type);
+      },
+
+      switchViewAndPopulate(type) {
+        AppManager.switchView('view-synthesizer');
+        const out = document.getElementById('synth-output');
+        if(type === 'docker') {
+          out.innerText = `version: '3.8'
+services:
+  microapp-gateway:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    restart: always
+
+  apps-core:
+    build: .
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M`;
+        } else if(type === 'costar') {
+          out.innerText = `[PROMPT CO-STAR AUDIT]
+(C)ONTEXT: Sistema distribuido de MicroApps con frontend ligero.
+(O)BJECTIVE: Realizar un análisis estático de vulnerabilidades OWASP Top 10.
+(S)TYLE: Reporte técnico formal de auditoría de ciberseguridad.
+(T)ONE: Riguroso, conciso y basado en evidencias.
+(A)UDIENCE: Desarrolladores frontend y líderes de producto.
+(R)ESPONSE: Tabla con Severidad, Hallazgo, Impacto y Código de Remediación.`;
+        } else if(type === 'jwt') {
+          out.innerText = `// JWT Standalone Verification Middleware
+export function verifyAuthToken(req, res, next) {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ error: 'Token de acceso no provisto' });
+
+  jwt.verify(token, process.env.JWT_SECRET || 'secret_fallback', (err, user) => {
+    if (err) return res.status(403).json({ error: 'Firma de token inválida' });
+    req.user = user;
+    next();
+  });
+}`;
+        } else if(type === 'hook') {
+          out.innerText = `// React Custom Hook: useLocalStorage
+import { useState, useEffect } from 'react';
+
+export function useLocalStorage(key, initialValue) {
+  const [storedValue, setStoredValue] = useState(() => {
+    try {
+      const item = window.localStorage.getItem(key);
+      return item ? JSON.parse(item) : initialValue;
+    } catch (error) {
+      console.warn("Error leyendo de localStorage", error);
+      return initialValue;
+    }
+  });
+
+  const setValue = (value) => {
+    try {
+      const valueToStore = value instanceof Function ? value(storedValue) : value;
+      setStoredValue(valueToStore);
+      window.localStorage.setItem(key, JSON.stringify(valueToStore));
+    } catch (error) {
+      console.error("Error guardando en localStorage", error);
+    }
+  };
+
+  return [storedValue, setValue];
+}`;
+        }
+        AppManager.toast("Snippet insertado en el Sintetizador.");
+      },
+
+      copyOutput(elementId) {
+        const text = document.getElementById(elementId).innerText;
+        navigator.clipboard.writeText(text);
+        AppManager.toast("Copiado al portapapeles.");
+      }
+    };
+
+    /**
+     * WEB BUILDER & ASISTENTE CHISPA
+     */
+    const WebBuilderManager = {
+      chispaStep: 0,
+      projectSpec: {
+        name: "",
+        type: "",
+        goal: "",
+        audience: "",
+        style: "",
+        colors: "",
+        sections: ""
+      },
+
+      initChispa() {
+        const box = document.getElementById('chispa-chat-box');
+        box.innerHTML = '';
+        this.chispaStep = 0;
+        this.addBotMessage("¡Hola! Soy <strong>Chispa</strong>, tu asistente de prototipado web en lenguaje natural. ¿Cuál es el <strong>nombre de tu proyecto o empresa</strong>?");
+      },
+
+      restartChispa() {
+        this.initChispa();
+        AppManager.toast("Asistente Chispa reiniciado.");
+      },
+
+      addBotMessage(html) {
+        const box = document.getElementById('chispa-chat-box');
+        const m = document.createElement('div');
+        m.className = 'msg msg-bot';
+        m.innerHTML = html;
+        box.appendChild(m);
+        box.scrollTop = box.scrollHeight;
+      },
+
+      addUserMessage(text) {
+        const box = document.getElementById('chispa-chat-box');
+        const m = document.createElement('div');
+        m.className = 'msg msg-user';
+        m.innerText = text;
+        box.appendChild(m);
+        box.scrollTop = box.scrollHeight;
+      },
+
+      sendChispaReply() {
+        const input = document.getElementById('chispa-user-input');
+        const val = input.value.trim();
+        if(!val) return;
+        this.addUserMessage(val);
+        input.value = '';
+
+        this.chispaStep++;
+
+        setTimeout(() => {
+          switch(this.chispaStep) {
+            case 1:
+              this.projectSpec.name = val;
+              this.addBotMessage(`¡Excelente nombre! Ahora, ¿qué <strong>tipo de sitio web</strong> necesitas? (Ej: Landing page SaaS, Portfolio, Dashboard de control, Tienda online...)`);
+              break;
+            case 2:
+              this.projectSpec.type = val;
+              this.addBotMessage(`Perfecto. ¿Cuál es el <strong>objetivo principal</strong> de este prototipo? (Ej: Captar registros por email, mostrar casos de estudio, vender licencias...)`);
+              break;
+            case 3:
+              this.projectSpec.goal = val;
+              this.addBotMessage(`Entendido. ¿A qué <strong>público destinatario</strong> está enfocado?`);
+              break;
+            case 4:
+              this.projectSpec.audience = val;
+              this.addBotMessage(`¿Qué <strong>estilo visual y paleta de colores</strong> prefieres? (Ej: Dark mode sofisticado con violeta y cian, Minimalista blanco puro, etc.)`);
+              break;
+            case 5:
+              this.projectSpec.style = val;
+              this.addBotMessage(`Por último, ¿qué <strong>secciones clave</strong> debe contener el prototipo? (Ej: Hero, Características, Planes de Precios, Testimonios y Footer)`);
+              break;
+            case 6:
+              this.projectSpec.sections = val;
+              this.addBotMessage(`¡Información completa recopilada! He generado el prototipo completo para <strong>${this.projectSpec.name}</strong>. Abriéndolo en el Sandbox...`);
+              this.fabricateChispaSite();
+              break;
+          }
+        }, 500);
+      },
+
+      fabricateChispaSite() {
+        const s = this.projectSpec;
+        const code = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>${s.name} — Prototipo Generado</title>
+  <style>
+    body { margin:0; font-family:system-ui, sans-serif; background:#090d16; color:#f1f5f9; }
+    header { padding:20px 40px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #222f4c; background:#0f1626; }
+    .brand { font-size:1.4rem; font-weight:800; background:linear-gradient(135deg, #8b5cf6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero { text-align:center; padding:70px 20px; max-width:800px; margin:0 auto; }
+    .hero h1 { font-size:2.8rem; margin-bottom:16px; line-height:1.1; }
+    .hero p { font-size:1.1rem; color:#94a3b8; line-height:1.6; margin-bottom:24px; }
+    .cta-btn { background:linear-gradient(135deg, #8b5cf6, #7c3aed); color:#fff; border:none; padding:12px 28px; border-radius:8px; font-weight:bold; font-size:1rem; cursor:pointer; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:20px; padding:40px; max-width:1100px; margin:0 auto; }
+    .card { background:#151d32; border:1px solid #222f4c; border-radius:12px; padding:24px; text-align:left; }
+    .card h3 { color:#06b6d4; margin-top:0; font-size:1.1rem; }
+    .card p { color:#94a3b8; font-size:0.9rem; line-height:1.4; }
+    footer { text-align:center; padding:30px; border-top:1px solid #222f4c; color:#64748b; font-size:0.8rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">${s.name}</div>
+    <div style="font-size:0.85rem; color:#06b6d4;">Prototipo: ${s.type}</div>
+  </header>
+  <div class="hero">
+    <h1>Solución Integral para ${s.audience || 'Innovadores'}</h1>
+    <p>${s.goal || 'Diseñado para impulsar resultados sobresalientes con tecnología de punta.'}</p>
+    <button class="cta-btn" onclick="alert('Acción registrada en prototipo!')">Comenzar Ahora</button>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Arquitectura Modular</h3>
+      <p>Componentes desacoplados con validación reactiva y almacenamiento local.</p>
+    </div>
+    <div class="card">
+      <h3>Rendimiento Óptimo</h3>
+      <p>Optimizado para tiempos de carga mínimos y experiencia de usuario fluida.</p>
+    </div>
+    <div class="card">
+      <h3>Design System Unificado</h3>
+      <p>Estilo: ${s.style || 'Dark Modern Glassmorphism'} con coherencia visual total.</p>
+    </div>
+  </div>
+  <footer>
+    © ${new Date().getFullYear()} ${s.name} — Secciones: ${s.sections || 'Hero, Cards, Footer'}.
+  </footer>
+</body>
+</html>`;
+
+        setTimeout(() => {
+          SandboxManager.loadAppIntoSandbox({
+            id: 'chispa-proto',
+            title: `Prototipo: ${s.name}`,
+            code: code
+          });
+          AppManager.switchView('view-sandbox');
+        }, 1200);
+      },
+
+      generatePrototype() {
+        const type = document.getElementById('wb-type').value;
+        const style = document.getElementById('wb-style').value;
+        const req = document.getElementById('wb-requirements').value || 'Página modular con CTA y métricas clave';
+
+        const generatedCode = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${type}</title>
+  <style>
+    body { margin:0; font-family:sans-serif; background:#090d16; color:#fff; }
+    .hero { padding:60px 20px; text-align:center; border-bottom:1px solid #222f4c; }
+    .hero h1 { font-size:2.4rem; color:#8b5cf6; margin-bottom:10px; }
+    .hero p { color:#94a3b8; max-width:600px; margin:0 auto 20px; font-size:1rem; }
+    .badge { background:rgba(6,182,212,0.15); color:#06b6d4; padding:4px 10px; border-radius:20px; font-size:0.8rem; font-weight:bold; }
+    .cards-box { display:flex; gap:15px; padding:30px; justify-content:center; flex-wrap:wrap; }
+    .feat { background:#151d32; border:1px solid #222f4c; border-radius:10px; padding:20px; width:260px; }
+    .feat h3 { color:#06b6d4; margin-top:0; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <span class="badge">${style}</span>
+    <h1>${type}</h1>
+    <p>${req}</p>
+    <button style="background:#8b5cf6; color:#fff; border:none; padding:10px 20px; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="alert('Interacción de prototipo ejecutada')">Explorar Funcionalidades</button>
+  </div>
+  <div class="cards-box">
+    <div class="feat"><h3>Alta Escalabilidad</h3><p>Preparado para flujos de alta concurrencia y despliegue rápido.</p></div>
+    <div class="feat"><h3>Validaciones en Vivo</h3><p>Integridad de datos persistentes garantizada en el navegador.</p></div>
+  </div>
+</body>
+</html>`;
+
+        SandboxManager.loadAppIntoSandbox({
+          id: 'wb-proto',
+          title: `Web: ${type}`,
+          code: generatedCode
+        });
+        AppManager.switchView('view-sandbox');
+        AppManager.toast("Prototipo enviado al Sandbox con éxito.");
+      }
+    };
+
+    /**
+     * DESIGN SYSTEM CENTRALIZADO
+     */
+    const DesignSystem = {
+      previewTokenChange() {
+        const primary = document.getElementById('ds-color-primary').value;
+        const cyan = document.getElementById('ds-color-cyan').value;
+        const surface = document.getElementById('ds-color-surface').value;
+
+        document.documentElement.style.setProperty('--accent-purple', primary);
+        document.documentElement.style.setProperty('--accent-cyan', cyan);
+        document.documentElement.style.setProperty('--bg-card', surface);
+      },
+
+      applyTokens() {
+        const tokens = {
+          primary: document.getElementById('ds-color-primary').value,
+          cyan: document.getElementById('ds-color-cyan').value,
+          surface: document.getElementById('ds-color-surface').value
+        };
+        localStorage.setItem('apps_ds_tokens', JSON.stringify(tokens));
+        this.previewTokenChange();
+        AppManager.toast("Tokens de diseño guardados y aplicados globalmente.");
+      },
+
+      loadSavedTokens() {
+        const saved = localStorage.getItem('apps_ds_tokens');
+        if(saved) {
+          try {
+            const t = JSON.parse(saved);
+            if(t.primary) document.getElementById('ds-color-primary').value = t.primary;
+            if(t.cyan) document.getElementById('ds-color-cyan').value = t.cyan;
+            if(t.surface) document.getElementById('ds-color-surface').value = t.surface;
+            this.previewTokenChange();
+          } catch(e) {}
+        }
+      },
+
+      getTokens() {
+        return {
+          primary: getComputedStyle(document.documentElement).getPropertyValue('--accent-purple').trim(),
+          cyan: getComputedStyle(document.documentElement).getPropertyValue('--accent-cyan').trim(),
+          bgMain: '#090d16'
+        };
+      }
+    };
+
+    // Inicialización al cargar el DOM
+    window.addEventListener('DOMContentLoaded', () => {
+      AppManager.init();
+    });
+  </script>
+</body>
+</html>

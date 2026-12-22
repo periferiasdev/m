@@ -1,0 +1,2228 @@
+﻿<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nexus AI Studio — Creación de Contenido AI</title>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: rgba(18, 26, 43, 0.75);
+      --bg-card-hover: rgba(28, 40, 65, 0.85);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(139, 92, 246, 0.5);
+      
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent-purple: #8b5cf6;
+      --accent-purple-glow: rgba(139, 92, 246, 0.35);
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-glow: 0 0 25px rgba(139, 92, 246, 0.15);
+      --sidebar-width: 260px;
+      --sidebar-width-collapsed: 72px;
+      --transition-speed: 0.25s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 10%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(6, 182, 212, 0.06) 0%, transparent 40%);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* App Layout */
+    #sidebar {
+      width: var(--sidebar-width);
+      background: rgba(13, 19, 32, 0.85);
+      backdrop-filter: blur(16px);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      transition: width var(--transition-speed) ease;
+      z-index: 20;
+      user-select: none;
+    }
+
+    body.sidebar-collapsed #sidebar {
+      width: var(--sidebar-width-collapsed);
+    }
+
+    .sidebar-header {
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 0 15px var(--accent-purple-glow);
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.5px;
+      background: linear-gradient(to right, #fff, var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: opacity var(--transition-speed);
+    }
+
+    body.sidebar-collapsed .logo-text,
+    body.sidebar-collapsed .nav-text,
+    body.sidebar-collapsed .nav-badge {
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      display: none;
+    }
+
+    .toggle-sidebar-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .toggle-sidebar-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      width: 100%;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(139, 92, 246, 0.15);
+      border-color: rgba(139, 92, 246, 0.3);
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
+    }
+
+    .nav-btn i {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--accent-purple);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Sidebar Footer */
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .api-status-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .api-status-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    body.sidebar-collapsed .api-status-card span {
+      display: none;
+    }
+
+    /* Main Content Area */
+    #mainContent {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: rgba(9, 13, 22, 0.6);
+    }
+
+    /* Topbar */
+    header.topbar {
+      height: 64px;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(13, 19, 32, 0.4);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Buttons & Inputs UI Elements */
+    .btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(139, 92, 246, 0.3);
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-emerald {
+      background: var(--accent-emerald);
+      color: #000;
+      font-weight: 700;
+    }
+    .btn-emerald:hover { opacity: 0.9; }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.3);
+      color: var(--accent-rose);
+    }
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.25);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      background: rgba(13, 19, 32, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+
+    select option {
+      background: #0f172a;
+      color: var(--text-main);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Glass Panels & Modules */
+    .module-container {
+      flex: 1;
+      padding: 24px 28px;
+      overflow-y: auto;
+      display: relative;
+    }
+
+    .module-view {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out forwards;
+    }
+
+    .module-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      margin-bottom: 24px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+    @media (max-width: 1024px) {
+      .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .badge-purple { background: rgba(139, 92, 246, 0.18); color: var(--accent-purple); border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-cyan { background: rgba(6, 182, 212, 0.18); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-success { background: rgba(16, 185, 129, 0.18); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-warning { background: rgba(245, 158, 11, 0.18); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    /* Output Containers */
+    .output-box {
+      background: rgba(5, 8, 15, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      max-height: 400px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* Module 4: Kanban Board */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .kanban-col {
+      background: rgba(13, 19, 32, 0.5);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kanban-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .kanban-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .kanban-card:hover {
+      border-color: var(--accent-purple);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .priority-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .priority-alta { background: rgba(244, 63, 94, 0.2); color: var(--accent-rose); }
+    .priority-media { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); }
+    .priority-baja { background: rgba(16, 185, 129, 0.2); color: var(--accent-emerald); }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-body {
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      width: 100%;
+      max-width: 540px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      transform: scale(0.95);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-overlay.open .modal-body {
+      transform: scale(1);
+    }
+
+    /* Runner Sandbox Modal */
+    .modal-runner-body {
+      background: #0d1322;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 90vw;
+      height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    /* MicroApp Card */
+    .app-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.2s;
+    }
+    .app-card:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-3px);
+    }
+
+    /* Tabs Component */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-purple);
+      border-bottom-color: var(--accent-purple);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      border: 1px solid var(--accent-purple);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 200;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Chispa Modal ("Crear Web") Styles adapted to Nexus Suite */
+    .chispa-modal-body {
+      background: linear-gradient(180deg, rgba(23, 10, 51, 0.96), rgba(10, 4, 23, 0.98));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(155, 77, 255, 0.45);
+      border-radius: 24px;
+      padding: 28px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 0 50px -12px rgba(155, 77, 255, 0.55), 0 20px 60px rgba(0, 0, 0, 0.7);
+      color: #F1ECFF;
+      transform: scale(0.95);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-overlay.open .chispa-modal-body {
+      transform: scale(1);
+    }
+
+    .chispa-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .chispa-wordmark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #F1ECFF;
+    }
+
+    .chispa-wordmark .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #FF3EC8 45%, #9B4DFF 100%);
+      box-shadow: 0 0 12px rgba(255, 62, 200, 0.8);
+    }
+
+    .chispa-progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(155, 77, 255, 0.28);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .chispa-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9B4DFF, #FF3EC8 60%, #31F1FF);
+      box-shadow: 0 0 12px rgba(255, 62, 200, 0.65);
+      width: 0%;
+      transition: width 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .chispa-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(155, 77, 255, 0.16);
+      border: 1px solid rgba(155, 77, 255, 0.4);
+      color: #E6D6FF;
+      font-weight: 600;
+      font-size: 0.74rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .chispa-question {
+      font-size: 1.4rem;
+      line-height: 1.25;
+      font-weight: 700;
+      margin: 0 0 8px;
+      background: linear-gradient(100deg, #FFFFFF 20%, #E9D2FF 55%, #FF3EC8);
+      -webkit-background-clip:text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .chispa-subtitle {
+      font-size: 0.9rem;
+      color: #B3A2DE;
+      margin: 0 0 18px;
+      line-height: 1.45;
+    }
+
+    .chispa-input, .chispa-textarea {
+      width: 100%;
+      border: 1.5px solid rgba(155, 77, 255, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.94rem;
+      color: #F1ECFF;
+      background: rgba(255, 255, 255, 0.04);
+      resize: vertical;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .chispa-input:focus, .chispa-textarea:focus {
+      outline: none;
+      border-color: #31F1FF;
+      box-shadow: 0 0 0 3px rgba(49, 241, 255, 0.16);
+    }
+
+    .chispa-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chispa-chip {
+      border: 1.5px solid rgba(155, 77, 255, 0.35);
+      background: rgba(255, 255, 255, 0.03);
+      color: #F1ECFF;
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chispa-chip:hover {
+      border-color: #31F1FF;
+    }
+
+    .chispa-chip[aria-pressed="true"] {
+      background: linear-gradient(135deg, #9B4DFF, #FF3EC8);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 18px -3px rgba(255, 62, 200, 0.75);
+    }
+
+    .chispa-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 24px;
+      gap: 10px;
+    }
+
+    .chispa-btn-primary {
+      background: linear-gradient(135deg, #FF3EC8, #9B4DFF);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      box-shadow: 0 0 22px -4px rgba(255, 62, 200, 0.75);
+    }
+
+    .chispa-btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .chispa-prompt-box {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      background: rgba(5, 8, 15, 0.75);
+      border: 1.5px dashed rgba(155, 77, 255, 0.5);
+      border-radius: 14px;
+      padding: 14px;
+      max-height: 260px;
+      overflow-y: auto;
+      color: #F1ECFF;
+      margin: 14px 0;
+    }
+  </style>
+</head>
+<body data-spa-module="content">
+<!-- Sidebar Navigation -->
+<aside id="sidebar">
+<div class="sidebar-header">
+<div class="logo-container">
+<div class="logo-icon"><svg aria-hidden="true" class="lucide lucide-sparkles" data-lucide="sparkles" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg></div>
+<span class="logo-text">Nexus · Creación de Contenido AI</span>
+</div>
+<button class="toggle-sidebar-btn" onclick="toggleSidebar()" title="Colapsar panel">
+<svg aria-hidden="true" class="lucide lucide-chevron-left" data-lucide="chevron-left" fill="none" height="24" id="sidebarToggleIcon" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m15 18-6-6 6-6"></path></svg>
+</button>
+</div>
+<ul class="nav-list">
+
+<li class="nav-item">
+<button class="nav-btn active" id="navBtn-content" onclick="switchModule('content')">
+<svg aria-hidden="true" class="lucide lucide-pen-tool" data-lucide="pen-tool" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18"></path><path d="M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z"></path><path d="m3 3 6.586 6.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+<span class="nav-text">Contenido AI</span>
+</button>
+</li>
+
+
+
+
+
+</ul>
+<div class="sidebar-footer">
+<div class="api-status-card" onclick="openApiKeyModal()">
+<svg aria-hidden="true" class="lucide lucide-key" data-lucide="key" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="color: var(--accent-purple);" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m2 21 9.6-9.6"></path><path d="m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19"></path><circle cx="15.5" cy="7.5" r="5.5"></circle></svg>
+<div style="display:flex; flex-direction:column;">
+<span style="font-size:0.75rem; font-weight:700; color:var(--text-main);">Gemini API Key</span>
+<span class="badge badge-success" id="apiKeyBadge" style="margin-top:2px;">Key Activa</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Viewport -->
+<main id="mainContent">
+<header class="topbar">
+<div class="topbar-title">
+<span id="topbarTitle">Creación de Contenido AI</span>
+</div>
+<div class="topbar-actions">
+<button class="btn btn-secondary btn-sm" onclick="openApiKeyModal()">
+<svg aria-hidden="true" class="lucide lucide-settings" data-lucide="settings" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="width:14px;" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg> API Key
+        </button>
+</div>
+</header>
+<div class="module-container">
+<!-- MODULE 1: HUB PRINCIPAL -->
+
+<!-- MODULE 2: CONTENT GENERATION -->
+<div class="module-view active" id="mod-content">
+<div class="grid-2">
+<div class="glass-panel">
+<h3 style="margin-bottom:18px; font-weight:700;">Generador de Contenido</h3>
+<div class="form-group">
+<label class="form-label">Tipo de Contenido</label>
+<select id="contentType">
+<option value="Artículo de Blog SEO">Artículo de Blog SEO</option>
+<option value="Post de Redes Sociales (LinkedIn/Twitter)">Post de Redes Sociales</option>
+<option value="Copywriter / Correo de Ventas">Copywriting / Email Ventas</option>
+<option value="Resumen Ejecutivo">Resumen Ejecutivo</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label">Tono de Voz</label>
+<select id="contentTone">
+<option value="Profesional y Persuasivo">Profesional y Persuasivo</option>
+<option value="Casual y Cercano">Casual y Cercano</option>
+<option value="Técnico y Autorritativo">Técnico y Analítico</option>
+<option value="Inspiracional / Creativo">Inspiracional</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label">Tema / Prompt de Referencia</label>
+<textarea id="contentPrompt" placeholder="Ej: Importancia del desarrollo asistido por Inteligencia Artificial en startups de software en 2026..." rows="4"></textarea>
+</div>
+<button class="btn btn-primary" onclick="generateAIContent()" style="width:100%; margin-top:8px;">
+<svg aria-hidden="true" class="lucide lucide-sparkles" data-lucide="sparkles" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg> Generar Contenido
+            </button>
+</div>
+<div class="glass-panel">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+<h3 style="font-weight:700;">Resultado Generado</h3>
+<button class="btn btn-secondary btn-sm" onclick="copyOutput('contentOutput')">
+<svg aria-hidden="true" class="lucide lucide-copy" data-lucide="copy" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="width:14px;" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg> Copiar
+              </button>
+</div>
+<div class="output-box" id="contentOutput">El contenido generado aparecerá aquí...</div>
+</div>
+</div>
+</div>
+<!-- MODULE 3: CODE & PROMPT PRO STUDIO -->
+
+<!-- MODULE 4: GESTOR DE TAREAS AI (KANBAN) -->
+
+<!-- MODULE 5: MICROAPPS STUDIO -->
+
+<!-- MODULE 6: ARTE AI STUDIO -->
+
+<!-- MODULE 7: WEB BUILDER PRO -->
+
+</div>
+</main>
+<!-- API Key Modal -->
+<div class="modal-overlay" id="modalApiKey">
+<div class="modal-body">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+<h3 style="font-weight:700; font-size:1.1rem;">Configurar Gemini API Key</h3>
+<button onclick="closeApiKeyModal()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><svg aria-hidden="true" class="lucide lucide-x" data-lucide="x" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+<p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:16px;">
+        Ingresa tu Gemini API Key para habilitar la generación de texto, código e imágenes.
+      </p>
+<div class="form-group">
+<label class="form-label">Google Gemini API Key</label>
+<input id="inputApiKey" placeholder="AIzaSy..." type="password"/>
+</div>
+<div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+<button class="btn btn-secondary" onclick="closeApiKeyModal()">Cancelar</button>
+<button class="btn btn-primary" onclick="saveApiKey()">Guardar Key</button>
+</div>
+</div>
+</div>
+<!-- Task Detail Modal -->
+<div class="modal-overlay" id="modalTaskDetail">
+<div class="modal-body" style="max-width:680px; max-height:90vh; overflow-y:auto;">
+<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; gap:12px;">
+<div style="flex:1;">
+<span class="priority-badge priority-media" id="modalTaskPriorityBadge">Media</span>
+<h3 id="modalTaskTitle" style="font-weight:700; font-size:1.2rem; margin-top:6px;">Título de la Tarea</h3>
+</div>
+<button onclick="closeTaskDetailModal()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><svg aria-hidden="true" class="lucide lucide-x" data-lucide="x" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+<div style="display:flex; gap:16px; font-size:0.8rem; color:var(--text-muted); border-bottom:1px solid var(--border-color); padding-bottom:12px; margin-bottom:16px;">
+<div><strong>Tiempo Est.:</strong> <span id="modalTaskTime">1h</span></div>
+<div><strong>Estado:</strong> <span id="modalTaskStatus">Pendiente</span></div>
+<div><strong>Subtareas completadas:</strong> <span id="modalTaskSubtasksRatio">0/0</span></div>
+</div>
+<!-- Subtasks Interactive Checklist -->
+<div style="margin-bottom:20px;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+<h4 style="font-weight:700; font-size:0.9rem;">Checklist de Subtareas</h4>
+<button class="btn btn-secondary btn-sm" onclick="addManualSubtaskFromModal()"><svg aria-hidden="true" class="lucide lucide-plus" data-lucide="plus" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="width:12px;" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Subtarea</button>
+</div>
+<div id="modalSubtasksList" style="display:flex; flex-direction:column; gap:8px;"></div>
+</div>
+<!-- AI Assistance Dedicated Section inside Modal -->
+<div style="background:rgba(139, 92, 246, 0.08); border:1px solid rgba(139, 92, 246, 0.25); border-radius:var(--radius-md); padding:16px; margin-bottom:20px;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+<span style="font-weight:700; font-size:0.88rem; color:var(--accent-purple); display:flex; align-items:center; gap:6px;">
+<svg aria-hidden="true" class="lucide lucide-bot" data-lucide="bot" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="width:16px;" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8V4H8"></path><rect height="12" rx="2" width="16" x="4" y="8"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg> Asistencia Inteligente con Gemini
+          </span>
+<button class="btn btn-primary btn-sm" onclick="generateTaskAIAssist()"><svg aria-hidden="true" class="lucide lucide-sparkles" data-lucide="sparkles" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="width:12px;" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg> Consultar IA</button>
+</div>
+<div id="modalAIAssistBox" style="font-size:0.83rem; color:#e2e8f0; line-height:1.5; white-space:pre-wrap; max-height:180px; overflow-y:auto;">
+          Haz clic en "Consultar IA" para obtener recomendaciones de ejecución paso a paso o solución técnica para esta tarea.
+        </div>
+</div>
+<!-- Footer Buttons -->
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<button class="btn btn-danger btn-sm" onclick="deleteCurrentTaskFromModal()"><svg aria-hidden="true" class="lucide lucide-trash-2" data-lucide="trash-2" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="width:14px;" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg> Eliminar Tarea</button>
+<div style="display:flex; gap:8px;">
+<button class="btn btn-secondary btn-sm" onclick="enrichCurrentTaskWithAI()"><svg aria-hidden="true" class="lucide lucide-wand-2" data-lucide="wand-2" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="width:14px;" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3"></path><path d="M5 6v4"></path><path d="M19 14v4"></path><path d="M10 2v2"></path><path d="M7 8H3"></path><path d="M21 16h-4"></path><path d="M11 3H9"></path></svg> Re-Enriquecer con IA</button>
+<button class="btn btn-emerald btn-sm" onclick="closeTaskDetailModal()">Guardar &amp; Cerrar</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Runner Modal (MicroApps Sandbox Executer) -->
+<div class="modal-overlay" id="modalRunner">
+<div class="modal-runner-body">
+<div style="padding:12px 20px; background:rgba(0,0,0,0.5); border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+<div style="display:flex; align-items:center; gap:10px;">
+<span id="runnerIcon" style="font-size:1.2rem;">🚀</span>
+<span id="runnerTitle" style="font-weight:700; font-size:0.95rem;">MicroApp Sandbox</span>
+</div>
+<button class="btn btn-danger btn-sm" onclick="closeRunner()"><svg aria-hidden="true" class="lucide lucide-x" data-lucide="x" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="width:14px;" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg> Cerrar App</button>
+</div>
+<iframe id="runnerFrame" style="flex:1; width:100%; border:none; background:#ffffff;"></iframe>
+</div>
+</div>
+<!-- Create Web Modal (Chispa Prompt Builder) -->
+<div class="modal-overlay" id="modalCreateWeb" onclick="if(event.target === this) closeCreateWebModal()">
+<div class="chispa-modal-body">
+<div class="chispa-topbar">
+<div class="chispa-wordmark">
+<span class="dot"></span> Chispa — Crear Web
+        </div>
+<div style="display:flex; align-items:center; gap:10px;">
+<span id="chispaStepCounter" style="font-size:0.78rem; color:#B3A2DE; font-weight:600;"></span>
+<button onclick="closeCreateWebModal()" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); color:#F1ECFF; border-radius:8px; padding:4px 8px; cursor:pointer;" title="Cerrar">
+<svg aria-hidden="true" class="lucide lucide-x" data-lucide="x" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="width:16px; height:16px;" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+</button>
+</div>
+</div>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="chispa-progress-track" id="chispaProgressTrack" role="progressbar">
+<div class="chispa-progress-fill" id="chispaProgressFill"></div>
+</div>
+<div id="chispaCardInner"></div>
+</div>
+</div>
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+<svg aria-hidden="true" class="lucide lucide-check-circle-2" data-lucide="check-circle-2" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="width:18px; color:var(--accent-purple);" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+<span id="toastText">Notificación</span>
+</div>
+<!-- JavaScript Application Engine -->
+<script>
+    // Constants & State
+    const MODEL_NAME = 'gemini-2.5-flash';
+    
+    const MODULE_TITLES = {
+      'hub': 'Inicio / Hub Principal',
+      'content': 'Creación de Contenido AI',
+      'code': 'Código & Prompts Pro Studio',
+      'tasks': 'Gestor de Tareas AI (Kanban)',
+      'microapps': 'MicroApps Studio',
+      'art': 'Arte Visual AI Studio',
+      'webbuilder': 'Chispa Web Builder'
+    };
+
+    const DEFAULT_APPS = [
+      {
+        id: 'app-calc',
+        name: 'Calculadora Estilizada',
+        category: 'Utilidades',
+        icon: '🧮',
+        description: 'Calculadora rápida con diseño glassmorphism e historial de operaciones.',
+        code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{background:#0f172a;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;}.calc{background:#1e293b;padding:20px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.5);width:260px;}#dis{width:100%;height:50px;background:#090d16;border:none;border-radius:8px;color:#00ffcc;font-size:1.4rem;text-align:right;padding:10px;box-sizing:border-box;margin-bottom:15px;}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}button{padding:14px;border:none;border-radius:8px;background:#334155;color:#fff;font-weight:bold;cursor:pointer;font-size:1rem;}button:hover{background:#475569;}.op{background:#8b5cf6;}.op:hover{background:#7c3aed;}</style></head><body><div class="calc"><input type="text" id="dis" readonly><div class="grid"><button onclick="c()">C</button><button onclick="a('/')" class="op">/</button><button onclick="a('*')" class="op">*</button><button onclick="a('-')" class="op">-</button><button onclick="a('7')">7</button><button onclick="a('8')">8</button><button onclick="a('9')">9</button><button onclick="a('+')" class="op">+</button><button onclick="a('4')">4</button><button onclick="a('5')">5</button><button onclick="a('6')">6</button><button onclick="e()" class="op">=</button><button onclick="a('1')">1</button><button onclick="a('2')">2</button><button onclick="a('3')">3</button><button onclick="a('0')">0</button></div></div><script>let d=document.getElementById('dis');function a(v){d.value+=v;}function c(){d.value='';}function e(){try{d.value=eval(d.value);}catch(x){d.value='Error';}}<\/script></body></html>`
+      },
+      {
+        id: 'app-pomodoro',
+        name: 'Reloj Pomodoro Pro',
+        category: 'Productividad',
+        icon: '⏱️',
+        description: 'Temporizador de enfoque de 25 minutos con controles de pausa y sonido.',
+        code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{background:#0b1329;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;margin:0;}h1{font-size:4rem;margin:20px 0;color:#ec4899;}.btns{display:flex;gap:10px;}button{padding:12px 24px;border:none;border-radius:8px;background:#8b5cf6;color:#fff;font-weight:bold;cursor:pointer;}button:hover{opacity:0.9;}</style></head><body><h2>Pomodoro Timer</h2><h1 id="t">25:00</h1><div class="btns"><button onclick="s()">Iniciar</button><button onclick="p()">Pausar</button><button onclick="r()">Reiniciar</button></div><script>let sec=1500,tm=null;function u(){let m=Math.floor(sec/60),s=sec%60;document.getElementById('t').innerText=\`\${m.toString().padStart(2,'0')}:\${s.toString().padStart(2,'0')}\`;}function s(){if(!tm)tm=setInterval(()=>{if(sec>0){sec--;u();}else{clearInterval(tm);alert('¡Tiempo terminado!');}},1000);}function p(){clearInterval(tm);tm=null;}function r(){p();sec=1500;u();}<\/script></body></html>`
+      },
+      {
+        id: 'app-notes',
+        name: 'Bloc de Notas Rápido',
+        category: 'Productividad',
+        icon: '📝',
+        description: 'Anota ideas al instante con guardado automático local y contador de palabras.',
+        code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{background:#090d16;color:#f1f5f9;font-family:sans-serif;margin:0;padding:24px;display:flex;flex-direction:column;height:100vh;box-sizing:border-box;}h2{margin:0 0 12px;color:#38bdf8;}textarea{flex:1;background:#111827;color:#f1f5f9;border:1px solid #334155;border-radius:12px;padding:16px;font-size:1rem;resize:none;outline:none;}textarea:focus{border-color:#8b5cf6;}.bar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#94a3b8;font-size:0.85rem;}button{background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;}</style></head><body><h2>Notas Rápidas</h2><textarea id="note" placeholder="Escribe tus ideas aquí..."></textarea><div class="bar"><span id="stats">0 palabras</span><button onclick="clearNote()">Limpiar</button></div><script>const n=document.getElementById('note'),s=document.getElementById('stats');n.value=localStorage.getItem('micro_note')||'';function upd(){localStorage.setItem('micro_note',n.value);const w=n.value.trim()?n.value.trim().split(/\\s+/).length:0;s.innerText=w+' palabras';}function clearNote(){n.value='';upd();}n.addEventListener('input',upd);upd();<\/script></body></html>`
+      },
+      {
+        id: 'app-palette',
+        name: 'Generador de Paletas',
+        category: 'Diseño',
+        icon: '🎨',
+        description: 'Crea combinaciones cromáticas armónicas con códigos HEX listos para copiar.',
+        code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{background:#090d16;color:#fff;font-family:sans-serif;margin:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;box-sizing:border-box;}.pal{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:20px 0;}.sw{width:110px;height:160px;border-radius:14px;display:flex;align-items:flex-end;justify-content:center;padding:10px;box-sizing:border-box;font-weight:bold;font-size:0.85rem;text-shadow:0 1px 4px rgba(0,0,0,0.8);cursor:pointer;transition:transform 0.15s;}.sw:hover{transform:translateY(-4px);}button{background:#8b5cf6;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:0.95rem;}</style></head><body><h2>Generador de Paletas HEX</h2><div class="pal" id="pal"></div><button onclick="gen()">Nueva Paleta</button><script>const pal=document.getElementById('pal');function randHex(){return '#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0').toUpperCase();}function gen(){pal.innerHTML='';for(let i=0;i<5;i++){const c=randHex();const d=document.createElement('div');d.className='sw';d.style.background=c;d.innerText=c;d.onclick=()=>{navigator.clipboard?.writeText(c);d.innerText='¡Copiado!';setTimeout(()=>d.innerText=c,900);};pal.appendChild(d);}}gen();<\/script></body></html>`
+      }
+    ];
+
+    let storeApps = [...DEFAULT_APPS];
+    let installedAppIds = ['app-calc', 'app-pomodoro'];
+
+    let tasksList = [
+      {
+        id: 101,
+        title: 'Diseñar arquitectura del backend en Node.js',
+        priority: 'Alta',
+        estimatedTime: '3h',
+        status: 'todo',
+        subtasks: [
+          { id: 1, text: 'Definir endpoints REST principales', done: true },
+          { id: 2, text: 'Estructurar middleware de autenticación JWT', done: false },
+          { id: 3, text: 'Crear diagramas de esquemas SQL', done: false }
+        ],
+        aiAdvice: ''
+      },
+      {
+        id: 102,
+        title: 'Crear componentes UI del Dashboard',
+        priority: 'Media',
+        estimatedTime: '2h',
+        status: 'doing',
+        subtasks: [
+          { id: 1, text: 'Diseñar badges de estado', done: true },
+          { id: 2, text: 'Configurar animaciones de entrada', done: true }
+        ],
+        aiAdvice: ''
+      }
+    ];
+
+    let currentTaskDetailId = null;
+    let taskCreationMode = 'ai';
+
+    // Initialize application
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      checkApiKey();
+      initSidebarState();
+      if (document.getElementById('colTodo')) renderKanban();
+      if (document.getElementById('storeAppsGrid')) renderStoreApps();
+    });
+
+    // API Key Management & Gemini Integration
+    function getApiKey() {
+      return localStorage.getItem('nexus_gemini_key') || '';
+    }
+
+    function checkApiKey() {
+      const key = getApiKey();
+      const badge = document.getElementById('apiKeyBadge');
+      if (key) {
+        badge.textContent = 'Key Activa';
+        badge.className = 'badge badge-success';
+      } else {
+        badge.textContent = 'Sin Key';
+        badge.className = 'badge badge-warning';
+      }
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('inputApiKey').value = getApiKey();
+      document.getElementById('modalApiKey').classList.add('open');
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('modalApiKey').classList.remove('open');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('inputApiKey').value.trim();
+      if (val) {
+        localStorage.setItem('nexus_gemini_key', val);
+        showToast('Gemini API Key guardada correctamente');
+      } else {
+        localStorage.removeItem('nexus_gemini_key');
+        showToast('API Key eliminada');
+      }
+      checkApiKey();
+      closeApiKeyModal();
+    }
+
+    async function callGemini(promptText, systemInstruction = '') {
+      const key = getApiKey();
+      if (!key) {
+        openApiKeyModal();
+        throw new Error('Por favor configura tu Gemini API Key para continuar.');
+      }
+
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }]
+      };
+
+      if (systemInstruction) {
+        payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${key}`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson?.error?.message || `Error HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const candidate = data?.candidates?.[0];
+      const text = candidate?.content?.parts?.map(p => p.text).join('\n') || '';
+      return text;
+    }
+
+    // Navigation & Layout Logic
+    function toggleSidebar() {
+      document.body.classList.toggle('sidebar-collapsed');
+      const isCollapsed = document.body.classList.contains('sidebar-collapsed');
+      localStorage.setItem('nexus_sidebar_collapsed', isCollapsed ? 'true' : 'false');
+      
+      const icon = document.getElementById('sidebarToggleIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', isCollapsed ? 'chevron-right' : 'chevron-left');
+        lucide.createIcons();
+      }
+    }
+
+    function initSidebarState() {
+      if (localStorage.getItem('nexus_sidebar_collapsed') === 'true') {
+        document.body.classList.add('sidebar-collapsed');
+      }
+    }
+
+    function switchModule(modId) {
+      document.querySelectorAll('.module-view').forEach(m => m.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      const activeMod = document.getElementById(`mod-${modId}`);
+      const activeNav = document.getElementById(`navBtn-${modId}`);
+
+      if (activeMod) activeMod.classList.add('active');
+      if (activeNav) activeNav.classList.add('active');
+
+      document.getElementById('topbarTitle').textContent = MODULE_TITLES[modId] || 'Nexus Studio';
+      
+      if (modId === 'tasks') {
+        renderKanban();
+      } else if (modId === 'microapps') {
+        renderStoreApps();
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    function copyOutput(elemId) {
+      const elem = document.getElementById(elemId);
+      if (!elem) return;
+      const text = elem.innerText || elem.value;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Texto copiado al portapapeles');
+      }).catch(() => {
+        showToast('Error al copiar el texto');
+      });
+    }
+
+    // Content Module
+    async function generateAIContent() {
+      const type = document.getElementById('contentType').value;
+      const tone = document.getElementById('contentTone').value;
+      const prompt = document.getElementById('contentPrompt').value.trim();
+      const out = document.getElementById('contentOutput');
+
+      if (!prompt) {
+        showToast('Por favor escribe un tema o prompt.');
+        return;
+      }
+
+      out.textContent = '✨ Generando contenido con Gemini 3 Flash...';
+
+      try {
+        const sys = `Eres un redactor experto en marketing digital y creación de contenido estratégico. Estilo: ${tone}. Formato objetivo: ${type}.`;
+        const fullPrompt = `Crea un contenido impactante del tipo "${type}" con el tono "${tone}".\nTema central: ${prompt}`;
+        const res = await callGemini(fullPrompt, sys);
+        out.textContent = res;
+        showToast('Contenido generado exitosamente');
+      } catch (e) {
+        out.textContent = `Error: ${e.message}`;
+      }
+    }
+
+    // Code & Prompt Studio Logic
+    function switchCodeTab(tab) {
+      ['Synth', 'Prompt', 'Snippets'].forEach(t => {
+        const btn = document.getElementById(`tabCode${t}`);
+        if (btn) btn.classList.remove('active');
+      });
+      ['Synth', 'Prompt', 'Snippets'].forEach(t => {
+        const pane = document.getElementById(`codePane${t}`);
+        if (pane) pane.style.display = 'none';
+      });
+
+      if (tab === 'synth') {
+        document.getElementById('tabCodeSynth').classList.add('active');
+        document.getElementById('codePaneSynth').style.display = 'block';
+      } else if (tab === 'prompt') {
+        document.getElementById('tabCodePrompt').classList.add('active');
+        document.getElementById('codePanePrompt').style.display = 'block';
+      } else if (tab === 'snippets') {
+        document.getElementById('tabCodeSnippets').classList.add('active');
+        document.getElementById('codePaneSnippets').style.display = 'block';
+      }
+    }
+
+    async function generateAICode() {
+      const lang = document.getElementById('codeLang').value;
+      const task = document.getElementById('codeTask').value;
+      const prompt = document.getElementById('codePrompt').value.trim();
+      const out = document.getElementById('codeOutput');
+
+      if (!prompt) {
+        showToast('Ingresa la descripción del código requerida.');
+        return;
+      }
+
+      out.textContent = '// Sintetizando código con Gemini 3 Flash...\n// Por favor espera...';
+
+      try {
+        const sys = `Eres un Arquitecto de Software Experto. Genera código limpio, bien documentado y listo para producción en ${lang}.`;
+        const reqPrompt = `Tarea: ${task}\nLenguaje: ${lang}\nRequerimiento: ${prompt}\n\nDevuelve únicamente el código bien formateado.`;
+        const result = await callGemini(reqPrompt, sys);
+        out.textContent = result;
+        showToast('Código sintetizado con éxito');
+      } catch (e) {
+        out.textContent = `// Error: ${e.message}`;
+      }
+    }
+
+    async function explainAICode() {
+      const code = document.getElementById('codeOutput').textContent;
+      if (!code || code.startsWith('// Error') || code.startsWith('// El código')) {
+        showToast('Primero genera código para poder explicarlo.');
+        return;
+      }
+
+      const box = document.getElementById('codeExplanationBox');
+      const textElem = document.getElementById('codeExplanationText');
+      box.style.display = 'block';
+      textElem.textContent = 'Analizando código y generando desglose explicativo...';
+
+      try {
+        const prompt = `Explica brevemente y paso a paso el siguiente código fuente, destacando su lógica principal y algoritmos usados:\n\n${code}`;
+        const explanation = await callGemini(prompt, 'Eres un profesor de desarrollo de software claro y didáctico.');
+        textElem.textContent = explanation;
+      } catch (e) {
+        textElem.textContent = `Error al explicar: ${e.message}`;
+      }
+    }
+
+    function runCodeInSandbox() {
+      const code = document.getElementById('codeOutput').textContent;
+      if (!code || code.startsWith('// Error') || code.startsWith('// El código')) {
+        showToast('No hay código para ejecutar.');
+        return;
+      }
+
+      document.getElementById('runnerIcon').textContent = '⚡';
+      document.getElementById('runnerTitle').textContent = 'Sandbox de Pruebas Rápidas';
+      const modal = document.getElementById('modalRunner');
+      const frame = document.getElementById('runnerFrame');
+
+      modal.classList.add('open');
+      const doc = frame.contentWindow.document;
+      doc.open();
+      
+      if (code.includes('<html') || code.includes('<div') || code.includes('<script')) {
+        doc.write(code);
+      } else {
+        doc.write(`<!DOCTYPE html><html><head><style>body{background:#0d1527;color:#00ffcc;font-family:monospace;padding:20px;}</style></head><body><h3>Consola Sandbox JavaScript</h3><pre id="out"></pre><script>const log=console.log;console.log=(...a)=>{log(...a);document.getElementById('out').innerText+=a.join(' ')+'\\n';};try{ ${code} }catch(e){console.log('Error de ejecución: '+e.message);}<\/script></body></html>`);
+      }
+      doc.close();
+    }
+
+    function downloadCodeFile() {
+      const code = document.getElementById('codeOutput').textContent;
+      if (!code) return;
+      const blob = new Blob([code], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'nexus_generated_code.txt';
+      a.click();
+      showToast('Archivo descargado');
+    }
+
+    function updatePromptTemplateHint() {
+      const framework = document.getElementById('promptFramework').value;
+      const objArea = document.getElementById('promptObjective');
+      if (framework.startsWith('CO-STAR')) {
+        objArea.placeholder = 'Contexto: Startup B2B...\nObjetivo: Crear email de prospección...\nEstilo: Directo...\nTono: Profesional...\nAudiencia: Directores de IT...';
+      } else {
+        objArea.placeholder = 'Ingresa los detalles clave para estructurar el prompt perfecto...';
+      }
+    }
+
+    async function generateAIPrompt() {
+      const framework = document.getElementById('promptFramework').value;
+      const targetModel = document.getElementById('promptTargetModel').value;
+      const objective = document.getElementById('promptObjective').value.trim();
+      const out = document.getElementById('promptStudioOutput');
+
+      if (!objective) {
+        showToast('Describe el objetivo de tu prompt.');
+        return;
+      }
+
+      out.textContent = '// Diseñando prompt optimizado...';
+
+      try {
+        const sys = `Eres un Prompt Engineer Senior experto en crear prompts de alto rendimiento para ${targetModel} utilizando la metodología ${framework}.`;
+        const prompt = `Diseña un prompt altamente efectivo utilizando el framework ${framework} para el siguiente requerimiento:\n"${objective}"\n\nOptimizado específicamente para: ${targetModel}.`;
+        const res = await callGemini(prompt, sys);
+        out.textContent = res;
+        showToast('Prompt estructurado generado');
+      } catch (e) {
+        out.textContent = `// Error: ${e.message}`;
+      }
+    }
+
+    const SNIPPETS_PRESETS = {
+      'api_fetch': `// Fetch API con Exponential Backoff y Timeouts\nasync function fetchWithRetry(url, options = {}, retries = 3, backoff = 500) {\n  try {\n    const controller = new AbortController();\n    const timeoutId = setTimeout(() => controller.abort(), 8000);\n    const res = await fetch(url, { ...options, signal: controller.signal });\n    clearTimeout(timeoutId);\n    if (!res.ok) throw new Error(\`HTTP \${res.status}\`);\n    return await res.json();\n  } catch (err) {\n    if (retries <= 0) throw err;\n    await new Promise(r => setTimeout(r, backoff));\n    return fetchWithRetry(url, options, retries - 1, backoff * 2);\n  }\n}`,
+      'sql_schema': `-- Schema Relacional PostgreSQL para E-Commerce\nCREATE TABLE users (\n    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n    email VARCHAR(255) UNIQUE NOT NULL,\n    full_name VARCHAR(100) NOT NULL,\n    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()\n);\n\nCREATE TABLE products (\n    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n    title VARCHAR(200) NOT NULL,\n    price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),\n    stock INT NOT NULL DEFAULT 0\n);`,
+      'react_hook': `// Custom Hook useLocalStorage en React con TypeScript\nimport { useState, useEffect } from 'react';\n\nexport function useLocalStorage<T>(key: string, initialValue: T) {\n  const [storedValue, setStoredValue] = useState<T>(() => {\n    try {\n      const item = window.localStorage.getItem(key);\n      return item ? JSON.parse(item) : initialValue;\n    } catch (error) {\n      return initialValue;\n    }\n  });\n\n  useEffect(() => {\n    window.localStorage.setItem(key, JSON.stringify(storedValue));\n  }, [key, storedValue]);\n\n  return [storedValue, setStoredValue] as const;\n}`,
+      'python_scraper': `# Scraper Asíncrono con aiohttp y BeautifulSoup\nimport asyncio\nimport aiohttp\nfrom bs4 import BeautifulSoup\n\nasync function fetch_page(session, url):\n    async with session.get(url) as response:\n        return await response.text()\n\nasync function main(urls):\n    async with aiohttp.ClientSession() as session:\n        tasks = [fetch_page(session, url) for url in urls]\n        pages = await asyncio.gather(*tasks)\n        for page in pages:\n            soup = BeautifulSoup(page, 'html.parser')\n            print("Título:", soup.title.string if soup.title else "N/A")`,
+      'docker_compose': `# Docker Compose Full-Stack Node.js & PostgreSQL\nversion: '3.8'\nservices:\n  app:\n    build: .\n    ports:\n      - "3000:3000"\n    environment:\n      - DATABASE_URL=postgres://user:pass@db:5432/myapp\n    depends_on:\n      - db\n  db:\n    image: postgres:15-alpine\n    environment:\n      POSTGRES_USER: user\n      POSTGRES_PASSWORD: pass\n      POSTGRES_DB: myapp`,
+      'prompt_costar': `# PROMPT CO-STAR: AUDITORÍA DE CÓDIGO FUENTE\nCONTEXT: Eres un auditor de ciberseguridad y desarrollador senior especializado en aplicaciones web.\nOBJECTIVE: Auditar el código adjunto buscando vulnerabilidades OWASP Top 10.\nSTYLE: Informe técnico estructurado con ejemplos de corrección en código.\nTONE: Riguroso, analítico y preventivo.`
+    };
+
+    function loadSnippet(key) {
+      const code = SNIPPETS_PRESETS[key];
+      if (code) {
+        if (key === 'prompt_costar') {
+          switchCodeTab('prompt');
+          document.getElementById('promptObjective').value = code;
+        } else {
+          switchCodeTab('synth');
+          document.getElementById('codeOutput').textContent = code;
+        }
+        showToast('Preset cargado en el editor');
+      }
+    }
+
+    // Task & Kanban Logic
+    function setTaskCreationMode(mode) {
+      taskCreationMode = mode;
+      const btnAI = document.getElementById('btnModeAICreate');
+      const btnManual = document.getElementById('btnModeManualCreate');
+      const formAI = document.getElementById('formTaskAI');
+      const formManual = document.getElementById('formTaskManual');
+
+      if (mode === 'ai') {
+        btnAI.className = 'btn btn-primary btn-sm';
+        btnManual.className = 'btn btn-secondary btn-sm';
+        formAI.style.display = 'block';
+        formManual.style.display = 'none';
+      } else {
+        btnAI.className = 'btn btn-secondary btn-sm';
+        btnManual.className = 'btn btn-primary btn-sm';
+        formAI.style.display = 'none';
+        formManual.style.display = 'block';
+      }
+    }
+
+    function addManualTask() {
+      const title = document.getElementById('manualTaskTitle').value.trim();
+      const priority = document.getElementById('manualTaskPriority').value;
+      const time = document.getElementById('manualTaskTime').value.trim() || '1h';
+
+      if (!title) {
+        showToast('Por favor ingresa un título para la tarea');
+        return;
+      }
+
+      const newTask = {
+        id: Date.now(),
+        title: title,
+        priority: priority,
+        estimatedTime: time,
+        status: 'todo',
+        subtasks: [],
+        aiAdvice: ''
+      };
+
+      tasksList.unshift(newTask);
+      document.getElementById('manualTaskTitle').value = '';
+      document.getElementById('manualTaskTime').value = '';
+      renderKanban();
+      showToast('Tarea creada manualmente');
+    }
+
+    async function addAITaskBreakdown() {
+      const title = document.getElementById('aiTaskTitle').value.trim();
+      if (!title) {
+        showToast('Ingresa un título u objetivo para el desglose.');
+        return;
+      }
+
+      showToast('Analizando y desglosando tarea con IA...');
+
+      try {
+        const sys = `Eres un gestor de proyectos técnico. Devuelve un objeto JSON con la siguiente estructura exacta:
+{
+  "priority": "Alta" | "Media" | "Baja",
+  "estimatedTime": "ej: 4h",
+  "subtasks": ["subtarea 1", "subtarea 2", "subtarea 3"]
+}`;
+        const prompt = `Desglosa el siguiente objetivo en un plan de acción con subtareas clave: "${title}". Responde únicamente en JSON.`;
+        const resText = await callGemini(prompt, sys);
+        
+        let jsonRes;
+        try {
+          const match = resText.match(/\{[\s\S]*\}/);
+          jsonRes = JSON.parse(match ? match[0] : resText);
+        } catch {
+          jsonRes = {
+            priority: 'Media',
+            estimatedTime: '2h',
+            subtasks: ['Definir requerimientos', 'Implementar prototipo', 'Realizar pruebas']
+          };
+        }
+
+        const newTask = {
+          id: Date.now(),
+          title: title,
+          priority: jsonRes.priority || 'Media',
+          estimatedTime: jsonRes.estimatedTime || '2h',
+          status: 'todo',
+          subtasks: (jsonRes.subtasks || []).map((st, i) => ({ id: i + 1, text: st, done: false })),
+          aiAdvice: ''
+        };
+
+        tasksList.unshift(newTask);
+        document.getElementById('aiTaskTitle').value = '';
+        renderKanban();
+        showToast('Tarea desglosada y agregada exitosamente');
+      } catch (e) {
+        showToast(`Error al desglosar: ${e.message}`);
+      }
+    }
+
+    function renderKanban() {
+      const colTodo = document.getElementById('colTodo');
+      const colDoing = document.getElementById('colDoing');
+      const colDone = document.getElementById('colDone');
+      if (!colTodo || !colDoing || !colDone) return;
+
+      colTodo.innerHTML = '';
+      colDoing.innerHTML = '';
+      colDone.innerHTML = '';
+
+      const searchVal = (document.getElementById('taskSearchInput')?.value || '').toLowerCase();
+      const priorityFilter = document.getElementById('taskPriorityFilter')?.value || 'ALL';
+
+      let countTodo = 0, countDoing = 0, countDone = 0;
+
+      tasksList.forEach(task => {
+        if (priorityFilter !== 'ALL' && task.priority !== priorityFilter) return;
+        
+        const matchesSearch = task.title.toLowerCase().includes(searchVal) || 
+          task.subtasks.some(st => st.text.toLowerCase().includes(searchVal));
+        if (!matchesSearch) return;
+
+        const card = document.createElement('div');
+        card.className = 'kanban-card';
+        card.onclick = () => openTaskDetailModal(task.id);
+
+        const doneCount = task.subtasks.filter(st => st.done).length;
+        const totalCount = task.subtasks.length;
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+            <span class="priority-badge priority-${task.priority.toLowerCase()}">${task.priority}</span>
+            <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">⏱️ ${task.estimatedTime}</span>
+          </div>
+          <h4 style="font-size:0.92rem; font-weight:700; color:var(--text-main); margin-bottom:10px;">${task.title}</h4>
+          ${totalCount > 0 ? `
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--text-muted); border-top:1px solid rgba(255,255,255,0.05); padding-top:8px;">
+              <span>Subtareas</span>
+              <span style="font-weight:700; color:${doneCount === totalCount ? 'var(--accent-emerald)' : 'var(--accent-purple)'}">${doneCount}/${totalCount}</span>
+            </div>
+          ` : ''}
+          <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:10px;" onclick="event.stopPropagation()">
+            ${task.status !== 'todo' ? `<button class="btn btn-secondary btn-sm" onclick="moveTaskStatus(${task.id}, 'prev')">&larr;</button>` : ''}
+            ${task.status !== 'done' ? `<button class="btn btn-secondary btn-sm" onclick="moveTaskStatus(${task.id}, 'next')">&rarr;</button>` : ''}
+          </div>
+        `;
+
+        if (task.status === 'todo') {
+          colTodo.appendChild(card);
+          countTodo++;
+        } else if (task.status === 'doing') {
+          colDoing.appendChild(card);
+          countDoing++;
+        } else if (task.status === 'done') {
+          colDone.appendChild(card);
+          countDone++;
+        }
+      });
+
+      document.getElementById('countTodo').textContent = countTodo;
+      document.getElementById('countDoing').textContent = countDoing;
+      document.getElementById('countDone').textContent = countDone;
+
+      document.getElementById('dashTasksNum').textContent = tasksList.filter(t => t.status !== 'done').length;
+      document.getElementById('badgeTasksCount').textContent = tasksList.filter(t => t.status !== 'done').length;
+    }
+
+    function moveTaskStatus(taskId, dir) {
+      const task = tasksList.find(t => t.id === taskId);
+      if (!task) return;
+
+      const states = ['todo', 'doing', 'done'];
+      let idx = states.indexOf(task.status);
+      if (dir === 'next' && idx < states.length - 1) idx++;
+      if (dir === 'prev' && idx > 0) idx--;
+
+      task.status = states[idx];
+      renderKanban();
+    }
+
+    function openTaskDetailModal(taskId) {
+      currentTaskDetailId = taskId;
+      const task = tasksList.find(t => t.id === taskId);
+      if (!task) return;
+
+      document.getElementById('modalTaskTitle').textContent = task.title;
+      document.getElementById('modalTaskTime').textContent = task.estimatedTime;
+      
+      const badge = document.getElementById('modalTaskPriorityBadge');
+      badge.textContent = task.priority;
+      badge.className = `priority-badge priority-${task.priority.toLowerCase()}`;
+
+      const statusNames = { 'todo': 'Pendiente', 'doing': 'En Proceso', 'done': 'Completado' };
+      document.getElementById('modalTaskStatus').textContent = statusNames[task.status] || task.status;
+
+      renderModalSubtasks(task);
+      document.getElementById('modalAIAssistBox').textContent = task.aiAdvice || 'Haz clic en "Consultar IA" para obtener recomendaciones paso a paso.';
+
+      document.getElementById('modalTaskDetail').classList.add('open');
+    }
+
+    function closeTaskDetailModal() {
+      document.getElementById('modalTaskDetail').classList.remove('open');
+      currentTaskDetailId = null;
+      renderKanban();
+    }
+
+    function renderModalSubtasks(task) {
+      const listContainer = document.getElementById('modalSubtasksList');
+      listContainer.innerHTML = '';
+
+      const doneCount = task.subtasks.filter(s => s.done).length;
+      document.getElementById('modalTaskSubtasksRatio').textContent = `${doneCount}/${task.subtasks.length}`;
+
+      task.subtasks.forEach((sub) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.03); padding:8px 12px; border-radius:6px;';
+        row.innerHTML = `
+          <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtask(${task.id}, ${sub.id})" style="width:16px; height:16px; cursor:pointer;">
+          <span style="flex:1; font-size:0.85rem; ${sub.done ? 'text-decoration:line-through; color:var(--text-dim);' : 'color:var(--text-main);'}">${sub.text}</span>
+          <button onclick="removeSubtask(${task.id}, ${sub.id})" style="background:none; border:none; color:var(--text-dim); cursor:pointer;"><i data-lucide="trash" style="width:14px;"></i></button>
+        `;
+        listContainer.appendChild(row);
+      });
+      lucide.createIcons();
+    }
+
+    function toggleSubtask(taskId, subId) {
+      const task = tasksList.find(t => t.id === taskId);
+      if (!task) return;
+      const sub = task.subtasks.find(s => s.id === subId);
+      if (sub) {
+        sub.done = !sub.done;
+        renderModalSubtasks(task);
+      }
+    }
+
+    function removeSubtask(taskId, subId) {
+      const task = tasksList.find(t => t.id === taskId);
+      if (!task) return;
+      task.subtasks = task.subtasks.filter(s => s.id !== subId);
+      renderModalSubtasks(task);
+    }
+
+    function addManualSubtaskFromModal() {
+      if (!currentTaskDetailId) return;
+      const task = tasksList.find(t => t.id === currentTaskDetailId);
+      if (!task) return;
+
+      const text = prompt('Ingrese la nueva subtarea:');
+      if (text && text.trim()) {
+        task.subtasks.push({
+          id: Date.now(),
+          text: text.trim(),
+          done: false
+        });
+        renderModalSubtasks(task);
+      }
+    }
+
+    async function generateTaskAIAssist() {
+      if (!currentTaskDetailId) return;
+      const task = tasksList.find(t => t.id === currentTaskDetailId);
+      if (!task) return;
+
+      const box = document.getElementById('modalAIAssistBox');
+      box.textContent = '✨ Generando recomendación estratégica con Gemini...';
+
+      try {
+        const prompt = `Entrega una guía concisa de 3 pasos técnicos y mejores prácticas para completar la tarea: "${task.title}".`;
+        const res = await callGemini(prompt, 'Eres un Lead Tech Strategist.');
+        task.aiAdvice = res;
+        box.textContent = res;
+        showToast('Asistencia de IA actualizada');
+      } catch (e) {
+        box.textContent = `Error: ${e.message}`;
+      }
+    }
+
+    function deleteCurrentTaskFromModal() {
+      if (!currentTaskDetailId) return;
+      if (confirm('¿Estás seguro de que deseas eliminar esta tarea?')) {
+        tasksList = tasksList.filter(t => t.id !== currentTaskDetailId);
+        closeTaskDetailModal();
+        showToast('Tarea eliminada');
+      }
+    }
+
+    async function enrichCurrentTaskWithAI() {
+      if (!currentTaskDetailId) return;
+      const task = tasksList.find(t => t.id === currentTaskDetailId);
+      if (!task) return;
+
+      showToast('Enriqueciendo subtareas con IA...');
+      try {
+        const prompt = `Para la tarea "${task.title}", sugiere 3 subtareas adicionales concretas en formato JSON array string.`;
+        const res = await callGemini(prompt);
+        const match = res.match(/\[[\s\S]*\]/);
+        if (match) {
+          const newSubs = JSON.parse(match[0]);
+          newSubs.forEach(sText => {
+            task.subtasks.push({ id: Date.now() + Math.random(), text: sText, done: false });
+          });
+          renderModalSubtasks(task);
+          showToast('Nuevas subtareas agregadas por IA');
+        }
+      } catch (e) {
+        showToast('Error al enriquecer subtareas');
+      }
+    }
+
+    // MicroApps Studio Logic
+    function switchMicroTab(tab) {
+      ['Store', 'Installed', 'Gen', 'IDE'].forEach(t => {
+        const b = document.getElementById(`tabApp${t}`);
+        if (b) b.classList.remove('active');
+        const p = document.getElementById(`microView${t}`);
+        if (p) p.style.display = 'none';
+      });
+
+      if (tab === 'store') {
+        document.getElementById('tabAppStore').classList.add('active');
+        document.getElementById('microViewStore').style.display = 'block';
+      } else if (tab === 'installed') {
+        document.getElementById('tabAppInstalled').classList.add('active');
+        document.getElementById('microViewInstalled').style.display = 'block';
+        renderInstalledApps();
+      } else if (tab === 'generator') {
+        document.getElementById('tabAppGen').classList.add('active');
+        document.getElementById('microViewGen').style.display = 'block';
+      } else if (tab === 'ide') {
+        document.getElementById('tabAppIDE').classList.add('active');
+        document.getElementById('microViewIDE').style.display = 'block';
+      }
+    }
+
+    function renderStoreApps() {
+      const grid = document.getElementById('storeAppsGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      storeApps.forEach(app => {
+        const isInstalled = installedAppIds.includes(app.id);
+        const card = document.createElement('div');
+        card.className = 'app-card';
+        card.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:1.8rem;">${app.icon}</span>
+              <span class="badge badge-purple">${app.category}</span>
+            </div>
+            <h4 style="font-weight:700; margin-bottom:4px;">${app.name}</h4>
+            <p style="font-size:0.8rem; color:var(--text-muted);">${app.description}</p>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            ${isInstalled ? 
+              `<button class="btn btn-emerald btn-sm" style="flex:1;" onclick="runMicroApp('${app.id}')">Ejecutar</button>` :
+              `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="installMicroApp('${app.id}')">Instalar</button>`
+            }
+            <button class="btn btn-secondary btn-sm" onclick="editAppInIDE('${app.id}')"><i data-lucide="code" style="width:14px;"></i></button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('dashAppsNum').textContent = installedAppIds.length;
+      document.getElementById('badgeAppsCount').textContent = installedAppIds.length;
+      lucide.createIcons();
+    }
+
+    function renderInstalledApps() {
+      const grid = document.getElementById('installedAppsGrid');
+      grid.innerHTML = '';
+
+      const installedList = storeApps.filter(a => installedAppIds.includes(a.id));
+      installedList.forEach(app => {
+        const card = document.createElement('div');
+        card.className = 'app-card';
+        card.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:1.8rem;">${app.icon}</span>
+              <span class="badge badge-success">Instalada</span>
+            </div>
+            <h4 style="font-weight:700; margin-bottom:4px;">${app.name}</h4>
+            <p style="font-size:0.8rem; color:var(--text-muted);">${app.description}</p>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button class="btn btn-emerald btn-sm" style="flex:1;" onclick="runMicroApp('${app.id}')">Ejecutar</button>
+            <button class="btn btn-secondary btn-sm" onclick="editAppInIDE('${app.id}')">Editar</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function installMicroApp(appId) {
+      if (!installedAppIds.includes(appId)) {
+        installedAppIds.push(appId);
+        renderStoreApps();
+        showToast('MicroApp instalada en tu workspace');
+      }
+    }
+
+    function runMicroApp(appId) {
+      const app = storeApps.find(a => a.id === appId);
+      if (!app) return;
+
+      document.getElementById('runnerIcon').textContent = app.icon;
+      document.getElementById('runnerTitle').textContent = app.name;
+
+      const modal = document.getElementById('modalRunner');
+      const frame = document.getElementById('runnerFrame');
+      
+      modal.classList.add('open');
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(app.code);
+      doc.close();
+    }
+
+    function closeRunner() {
+      document.getElementById('modalRunner').classList.remove('open');
+    }
+
+    async function generateAIMicroApp() {
+      const name = document.getElementById('microGenName').value.trim();
+      const cat = document.getElementById('microGenCat').value;
+      const prompt = document.getElementById('microGenPrompt').value.trim();
+
+      if (!name || !prompt) {
+        showToast('Ingresa un nombre y descripción para la app.');
+        return;
+      }
+
+      showToast('Generando código completo de la MicroApp...');
+
+      try {
+        const sys = `Eres un desarrollador web frontend senior. Tu trabajo es generar una aplicación HTML/CSS/JS autocontenida completa y funcional en un único archivo. Retorna únicamente el HTML final dentro de un bloque <!DOCTYPE html>.`;
+        const reqPrompt = `Crea una MicroApp web funcional llamada "${name}".\nCategoría: ${cat}.\nDescripción/Funcionalidades: ${prompt}.\nDebe incluir HTML, CSS moderno estilizado y JavaScript interactivo completo sin dependencias externas complejas.`;
+        
+        const codeRes = await callGemini(reqPrompt, sys);
+
+        const newApp = {
+          id: `app-gen-${Date.now()}`,
+          name: name,
+          category: cat,
+          icon: '✨',
+          description: prompt.substring(0, 80) + '...',
+          code: codeRes
+        };
+
+        storeApps.push(newApp);
+        installedAppIds.push(newApp.id);
+        renderStoreApps();
+        
+        showToast('MicroApp creada e instalada con éxito');
+        switchMicroTab('installed');
+      } catch (e) {
+        showToast(`Error al crear app: ${e.message}`);
+      }
+    }
+
+    function editAppInIDE(appId) {
+      const app = storeApps.find(a => a.id === appId);
+      if (!app) return;
+
+      switchMicroTab('ide');
+      document.getElementById('ideFileName').textContent = `${app.id}.html`;
+      document.getElementById('ideCodeText').value = app.code;
+      runIDECode();
+    }
+
+    function runIDECode() {
+      const code = document.getElementById('ideCodeText').value;
+      const frame = document.getElementById('idePreviewFrame');
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(code);
+      doc.close();
+    }
+
+    function saveIDEApp() {
+      const filename = document.getElementById('ideFileName').textContent;
+      const code = document.getElementById('ideCodeText').value;
+      const appId = filename.replace('.html', '');
+
+      const app = storeApps.find(a => a.id === appId);
+      if (app) {
+        app.code = code;
+        showToast('Cambios guardados en la MicroApp');
+      } else {
+        showToast('Código guardado en Sandbox');
+      }
+    }
+
+    // Visual Art AI Studio
+    async function generateAIArt() {
+      const prompt = document.getElementById('artPrompt').value.trim();
+      const style = document.getElementById('artStyle').value;
+      const ratio = document.getElementById('artRatio').value;
+
+      if (!prompt) {
+        showToast('Escribe un prompt para generar arte.');
+        return;
+      }
+
+      document.getElementById('artPlaceholder').style.display = 'none';
+      document.getElementById('artResult').style.display = 'none';
+      document.getElementById('artLoading').style.display = 'flex';
+
+      try {
+        const fullPrompt = `${prompt}, en estilo ${style}, aspect ratio ${ratio}, altamente detallado.`;
+        
+        // Simulación visual utilizando SVG parametrizado con texto y gradientes para renderizado instantáneo si no hay servicio de generación de imágenes binarias.
+        setTimeout(() => {
+          const encodedText = encodeURIComponent(`${style} - ${prompt.substring(0, 30)}...`);
+          const svgUrl = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%238b5cf6"/><stop offset="100%" stop-color="%2306b6d4"/></linearGradient></defs><rect width="100%" height="100%" fill="url(%23g)"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" fill="%23ffffff" font-family="sans-serif" font-size="22" font-weight="bold">🎨 Arte Renderizado IA</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" fill="%23e2e8f0" font-family="sans-serif" font-size="14">${encodedText}</text></svg>`;
+          
+          document.getElementById('artImgDisplay').src = svgUrl;
+          document.getElementById('artDownloadLink').href = svgUrl;
+          document.getElementById('artLoading').style.display = 'none';
+          document.getElementById('artResult').style.display = 'flex';
+          showToast('Renderizado completado');
+        }, 1500);
+
+      } catch (e) {
+        document.getElementById('artLoading').style.display = 'none';
+        document.getElementById('artPlaceholder').style.display = 'flex';
+        showToast(`Error en renderizado: ${e.message}`);
+      }
+    }
+
+    // Web Builder Pro
+    async function generateAIWebBuilder() {
+      const type = document.getElementById('webType').value;
+      const style = document.getElementById('webStyle').value;
+      const prompt = document.getElementById('webPrompt').value.trim();
+      const out = document.getElementById('webOutput');
+
+      out.textContent = '<!-- Construyendo prototipo web completo con Gemini 3 Flash... -->';
+
+      try {
+        const sys = `Eres un Desarrollador Web Full Stack y Diseñador UX/UI de élite. Genera código HTML/CSS estilizado con Tailwind CSS.`;
+        const reqPrompt = `Diseña una página web completa de tipo "${type}" con estilo visual "${style}".\nRequerimientos específicos: ${prompt || 'Diseño moderno, responsive y profesional'}.\n\nDevuelve solo el código HTML completo.`;
+        
+        const res = await callGemini(reqPrompt, sys);
+        out.textContent = res;
+        showToast('Prototipo Web generado con éxito');
+      } catch (e) {
+        out.textContent = `<!-- Error: ${e.message} -->`;
+      }
+    }
+
+    // Create Web Modal (Chispa Wizard) Controller
+    const chispaSteps = [
+      { id:'nombre', kind:'text', question:'¿Cómo se va a llamar tu proyecto?', subtitle:'El nombre de tu marca, producto o web.', placeholder:'Ej: Lunaria, Migas, TruequeApp…' },
+      { id:'tipo', kind:'single', question:'¿Qué tipo de web quieres crear?', subtitle:'Elige la opción que más se acerque.', options:['🚀 Landing page','🧑&zwj;🎨 Portfolio personal','🛍️ Tienda online','📰 Blog o revista','📊 Dashboard interno','💬 Red social o comunidad','🧰 Web de servicios','✨ Otro tipo'] },
+      { id:'objetivo', kind:'textarea', question:'¿Cuál es el objetivo principal?', subtitle:'¿Qué quieres que haga la gente al entrar? Comprar, registrarse, escribirte, leer…', placeholder:'Ej: que la gente reserve una cita en menos de un minuto.' },
+      { id:'publico', kind:'text', question:'¿A quién va dirigida?', subtitle:'Describe a tu público en pocas palabras.', placeholder:'Ej: jóvenes creadores de contenido, pymes locales…' },
+      { id:'estilo', kind:'multi', question:'¿Qué estilo visual te representa?', subtitle:'Puedes elegir más de uno.', options:['🌈 Colorido y divertido','⚪ Minimalista','🖤 Oscuro y dramático','🕹️ Futurista / tech','📼 Retro / vintage','🎨 Ilustrado a mano','🏢 Corporativo','💎 Elegante y sobrio'] },
+      { id:'colores', kind:'text', optional:true, question:'¿Colores o referencias de marca?', subtitle:'Opcional: colores, logo, webs que te inspiren.', placeholder:'Ej: morado y amarillo, estilo Duolingo…' },
+      { id:'secciones', kind:'multi', question:'¿Qué secciones necesitas?', subtitle:'Marca todas las que apliquen.', options:['🏠 Inicio / Hero','🙋 Sobre nosotros','🧰 Servicios o productos','💳 Precios','⭐ Testimonios','❓ Preguntas frecuentes','📝 Blog','✉️ Contacto','🔐 Login / Registro','🖼️ Galería'] },
+      { id:'funciones', kind:'multi', question:'¿Qué funcionalidades necesitas?', subtitle:'Marca todas las que apliquen.', options:['✉️ Formulario de contacto','🛒 Carrito de compra','🔐 Inicio de sesión','🌙 Modo oscuro','🎬 Animaciones','🌍 Multi-idioma','🗂️ Panel de administración','🤖 Integración con IA','💾 Base de datos'] },
+      { id:'tono', kind:'single', question:'¿Qué tono de voz tiene tu marca?', subtitle:'El que mejor la describa.', options:['😄 Divertido y cercano','💼 Profesional','🌟 Inspirador','🔥 Atrevido','🤗 Cálido y humano','🛠️ Técnico y directo'] },
+      { id:'tecnologia', kind:'single', question:'¿Alguna preferencia técnica?', subtitle:"Si no lo sabes, elige 'lo decide la IA'.", options:['⚛️ React','🧱 HTML, CSS y JS puro','💚 Vue','🤷 Sin preferencia, lo decide la IA'] },
+      { id:'extra', kind:'textarea', optional:true, question:'¿Algo más que la IA deba saber?', subtitle:'Opcional: contenido ya escrito, restricciones, plazos, inspiración…', placeholder:'Ej: ya tengo los textos de la sección Sobre nosotros, úsalos tal cual…' }
+    ];
+
+    const CHISPA_TOTAL = chispaSteps.length;
+    let chispaCurrent = -1;
+    const chispaAnswers = {};
+    chispaSteps.forEach(s => chispaAnswers[s.id] = s.kind === 'multi' ? [] : '');
+
+    function openCreateWebModal() {
+      document.getElementById('modalCreateWeb').classList.add('open');
+      renderChispa();
+      lucide.createIcons();
+    }
+
+    function closeCreateWebModal() {
+      document.getElementById('modalCreateWeb').classList.remove('open');
+    }
+
+    function updateChispaProgress() {
+      const fill = document.getElementById('chispaProgressFill');
+      const track = document.getElementById('chispaProgressTrack');
+      const counter = document.getElementById('chispaStepCounter');
+
+      if (chispaCurrent < 0) {
+        fill.style.width = '0%';
+        track.setAttribute('aria-valuenow', '0');
+        counter.textContent = '';
+      } else if (chispaCurrent >= CHISPA_TOTAL) {
+        fill.style.width = '100%';
+        track.setAttribute('aria-valuenow', '100');
+        counter.textContent = '¡Listo!';
+      } else {
+        const pct = Math.round((chispaCurrent / (CHISPA_TOTAL - 1)) * 100);
+        fill.style.width = pct + '%';
+        track.setAttribute('aria-valuenow', String(pct));
+        counter.textContent = `Paso ${chispaCurrent + 1} de ${CHISPA_TOTAL}`;
+      }
+    }
+
+    function isChispaStepValid(step) {
+      if (step.optional) return true;
+      const val = chispaAnswers[step.id];
+      if (step.kind === 'multi') return val.length > 0;
+      return Boolean(val && val.trim().length > 0);
+    }
+
+    function renderChispa() {
+      const container = document.getElementById('chispaCardInner');
+      container.innerHTML = '';
+
+      if (chispaCurrent === -1) {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'text-align:center; padding:8px 4px;';
+        wrap.innerHTML = `
+          <div style="font-size:2.4rem; margin-bottom:8px;">⚡</div>
+          <h2 class="chispa-question" style="font-size:1.65rem;">Crea el prompt perfecto para tu próxima web</h2>
+          <p class="chispa-subtitle" style="max-width:410px; margin:0 auto 22px;">Responde unas preguntas rápidas y al final obtendrás un prompt listo para generar tu SPA o enviarlo directo a Web Builder.</p>
+        `;
+        const btn = document.createElement('button');
+        btn.className = 'chispa-btn-primary';
+        btn.style.margin = '0 auto';
+        btn.textContent = 'Empezar';
+        btn.addEventListener('click', () => { chispaCurrent = 0; renderChispa(); });
+        wrap.appendChild(btn);
+        container.appendChild(wrap);
+      } else if (chispaCurrent >= CHISPA_TOTAL) {
+        const promptStr = buildChispaPrompt();
+        container.innerHTML = `
+          <h2 class="chispa-question" style="margin-bottom:6px;">🎉 ¡Tu prompt está listo!</h2>
+          <p class="chispa-subtitle" style="margin-bottom:10px;">Cópialo o envíalo directamente a Web Builder Pro.</p>
+          <pre class="chispa-prompt-box" id="chispaPromptOutput">${promptStr}</pre>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-emerald btn-sm" id="chispaCopyBtn">Copiar prompt</button>
+            <button class="btn btn-primary btn-sm" id="chispaSendBuilderBtn">Enviar a Web Builder</button>
+            <button class="btn btn-secondary btn-sm" id="chispaEditBtn">Editar</button>
+            <button class="btn btn-secondary btn-sm" id="chispaResetBtn">Reiniciar</button>
+          </div>
+        `;
+        document.getElementById('chispaCopyBtn').addEventListener('click', () => {
+          copyOutput('chispaPromptOutput');
+        });
+        document.getElementById('chispaSendBuilderBtn').addEventListener('click', () => {
+          document.getElementById('webPrompt').value = promptStr;
+          closeCreateWebModal();
+          switchModule('webbuilder');
+          showToast('Prompt enviado a Web Builder Pro');
+        });
+        document.getElementById('chispaEditBtn').addEventListener('click', () => {
+          chispaCurrent = CHISPA_TOTAL - 1;
+          renderChispa();
+        });
+        document.getElementById('chispaResetBtn').addEventListener('click', () => {
+          chispaSteps.forEach(s => chispaAnswers[s.id] = s.kind === 'multi' ? [] : '');
+          chispaCurrent = -1;
+          renderChispa();
+        });
+      } else {
+        const step = chispaSteps[chispaCurrent];
+        const tag = document.createElement('div');
+        tag.className = 'chispa-eyebrow';
+        tag.textContent = step.optional ? '💭 Opcional' : '📝 Cuéntanos';
+        container.appendChild(tag);
+
+        const q = document.createElement('h2');
+        q.className = 'chispa-question';
+        q.textContent = step.question;
+        container.appendChild(q);
+
+        if (step.subtitle) {
+          const sub = document.createElement('p');
+          sub.className = 'chispa-subtitle';
+          sub.textContent = step.subtitle;
+          container.appendChild(sub);
+        }
+
+        if (step.kind === 'text') {
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'chispa-input';
+          inp.placeholder = step.placeholder || '';
+          inp.value = chispaAnswers[step.id];
+          inp.addEventListener('input', e => {
+            chispaAnswers[step.id] = e.target.value;
+            document.getElementById('chispaNextBtn').disabled = !isChispaStepValid(step);
+          });
+          container.appendChild(inp);
+        } else if (step.kind === 'textarea') {
+          const ta = document.createElement('textarea');
+          ta.className = 'chispa-textarea';
+          ta.rows = 3;
+          ta.placeholder = step.placeholder || '';
+          ta.value = chispaAnswers[step.id];
+          ta.addEventListener('input', e => {
+            chispaAnswers[step.id] = e.target.value;
+            document.getElementById('chispaNextBtn').disabled = !isChispaStepValid(step);
+          });
+          container.appendChild(ta);
+        } else {
+          const grid = document.createElement('div');
+          grid.className = 'chispa-chip-grid';
+          step.options.forEach(opt => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'chispa-chip';
+            chip.textContent = opt;
+            const active = step.kind === 'multi' ? chispaAnswers[step.id].includes(opt) : chispaAnswers[step.id] === opt;
+            chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+            chip.addEventListener('click', () => {
+              if (step.kind === 'multi') {
+                const idx = chispaAnswers[step.id].indexOf(opt);
+                if (idx > -1) chispaAnswers[step.id].splice(idx, 1);
+                else chispaAnswers[step.id].push(opt);
+                chip.setAttribute('aria-pressed', chispaAnswers[step.id].includes(opt) ? 'true' : 'false');
+              } else {
+                chispaAnswers[step.id] = opt;
+                grid.querySelectorAll('.chispa-chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+                chip.setAttribute('aria-pressed', 'true');
+              }
+              document.getElementById('chispaNextBtn').disabled = !isChispaStepValid(step);
+            });
+            grid.appendChild(chip);
+          });
+          container.appendChild(grid);
+        }
+
+        const nav = document.createElement('div');
+        nav.className = 'chispa-nav-row';
+
+        if (chispaCurrent > 0) {
+          const back = document.createElement('button');
+          back.className = 'btn btn-secondary btn-sm';
+          back.textContent = '← Atrás';
+          back.addEventListener('click', () => { chispaCurrent--; renderChispa(); });
+          nav.appendChild(back);
+        } else {
+          nav.appendChild(document.createElement('span'));
+        }
+
+        if (step.optional) {
+          const skip = document.createElement('button');
+          skip.className = 'btn btn-secondary btn-sm';
+          skip.textContent = 'Omitir';
+          skip.addEventListener('click', () => { chispaCurrent++; renderChispa(); });
+          nav.appendChild(skip);
+        }
+
+        const next = document.createElement('button');
+        next.className = 'chispa-btn-primary';
+        next.id = 'chispaNextBtn';
+        next.textContent = chispaCurrent === CHISPA_TOTAL - 1 ? 'Generar prompt ✨' : 'Siguiente →';
+        next.disabled = !isChispaStepValid(step);
+        next.addEventListener('click', () => { chispaCurrent++; renderChispa(); });
+        nav.appendChild(next);
+
+        container.appendChild(nav);
+      }
+
+      updateChispaProgress();
+    }
+
+    function buildChispaPrompt() {
+      const a = chispaAnswers;
+      const list = arr => arr.length ? arr.map(x => '- ' + x.replace(/^[^\s]+\s/, '')).join('\n') : '- (sin especificar, propón las más adecuadas)';
+      const clean = s => (s ? s.replace(/^[^\s]+\s/, '') : '');
+
+      return `Actúa como un/a desarrollador/a frontend senior y diseñador/a de producto. Quiero que me ayudes a crear una Single Page Application (SPA) completa, con buen diseño visual y código funcional.
+## Proyecto
+- Nombre: ${a.nombre || '(por definir)'}
+- Tipo de web: ${clean(a.tipo) || '(por definir)'}
+## Objetivo principal
+${a.objetivo || '(por definir)'}
+## Público objetivo
+${a.publico || '(por definir)'}
+## Estilo visual
+- Estilo deseado: ${a.estilo.length ? a.estilo.map(clean).join(', ') : '(sorpréndeme, algo coherente con la marca)'}
+- Colores / referencias: ${a.colores || 'Sin preferencia definida, propone una paleta acorde al estilo y al público.'}
+## Secciones necesarias
+${list(a.secciones)}
+## Funcionalidades necesarias
+${list(a.funciones)}
+## Tono de comunicación
+${clean(a.tono) || '(coherente con el público objetivo)'}
+## Tecnología
+${clean(a.tecnologia) || 'Sin preferencia, elige la más adecuada.'}
+## Notas adicionales
+${a.extra || 'Ninguna.'}
+Instrucciones finales: genera el código completo de la SPA (HTML, CSS y JS, o el stack indicado arriba), con diseño responsive, tipografía cuidada, animaciones sutiles y buenas prácticas de accesibilidad.`;
+    }
+  </script>
+</body></html>

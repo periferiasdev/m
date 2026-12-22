@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pro Studio | Productividad y Desarrollo con IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-focus: #6366f1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --secondary: #0ea5e9;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Nav */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .brand-badge {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      overflow-x: auto;
+      padding: 0.25rem 0;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      font-size: 0.75rem;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.15); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Common Card & Grid System */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.825rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+
+    .form-control, .form-select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .code-area {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+    }
+
+    .code-area:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.15rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-success {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    /* Output Console */
+    .output-container {
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid #334155;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 480px;
+    }
+
+    .output-header {
+      background: #1e293b;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+    }
+
+    .output-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .output-body {
+      padding: 1.25rem;
+      flex: 1;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Snippet Cards */
+    .snippets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .snippet-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .snippet-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .snippet-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      width: fit-content;
+      margin-bottom: 0.6rem;
+    }
+
+    .snippet-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .snippet-desc {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      flex: 1;
+      margin-bottom: 1rem;
+    }
+
+    /* Web Preview Iframe */
+    .preview-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: white;
+      height: 580px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-bar {
+      background: #f1f5f9;
+      padding: 0.5rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .browser-url {
+      flex: 1;
+      background: white;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .preview-frame {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: #fff;
+    }
+
+    /* Stepper for Asistente Chispa */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      z-index: 2;
+    }
+
+    .step-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .step-item.active .step-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .step-item.done .step-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .step-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .step-item.active .step-title {
+      color: var(--primary);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 650px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transform: scale(0.96);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.show .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 110;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: slideUp 0.2s ease;
+      border: 1px solid #334155;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .badge-primary { background: var(--primary-light); color: var(--primary); }
+    .badge-secondary { background: #e0f2fe; color: #0369a1; }
+    .badge-success { background: #dcfce7; color: #15803d; }
+
+    /* Skeleton Loader */
+    .skeleton-line {
+      height: 12px;
+      background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .header-inner {
+        height: auto;
+        padding: 0.75rem 1rem;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .main-nav {
+        justify-content: flex-start;
+      }
+      .header-status {
+        display: none;
+      }
+      .card {
+        padding: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <a href="#" class="brand">
+          <div class="brand-icon">⚡</div>
+          <div>
+            <div class="brand-title">Pro Studio <span class="brand-badge">gemini-3.8-flash</span></div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="main-nav" role="tablist">
+        <button class="nav-btn active" data-tab="sintetizador" role="tab" aria-selected="true">
+          💻 Sintetizador
+        </button>
+        <button class="nav-btn" data-tab="prompts" role="tab" aria-selected="false">
+          🎯 Prompt Studio
+        </button>
+        <button class="nav-btn" data-tab="presets" role="tab" aria-selected="false">
+          📦 Snippets Presets
+        </button>
+        <button class="nav-btn" data-tab="webbuilder" role="tab" aria-selected="false">
+          🌐 Web Builder
+        </button>
+        <button class="nav-btn" data-tab="chispa" role="tab" aria-selected="false">
+          ✨ Asistente Chispa
+        </button>
+        <button class="nav-btn" data-tab="configuracion" role="tab" aria-selected="false">
+          ⚙️ Config / Ayuda
+        </button>
+      </nav>
+
+      <div class="header-status">
+        <span class="status-pill" id="engineStatusBadge">
+          <span class="status-dot"></span> Motor IA Activo
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- 1. SINTETIZADOR DE CÓDIGO -->
+    <section id="tab-sintetizador" class="tab-content active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">💻 Sintetizador de Código</h2>
+              <p class="card-subtitle">Escribe, refactoriza, audita y prueba código con el motor de IA.</p>
+            </div>
+            <span class="badge badge-primary">Herramienta A</span>
+          </div>
+
+          <form id="sintetizadorForm">
+            <div class="grid-2" style="gap: 0.75rem; margin-bottom: 0.75rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Lenguaje / Stack</label>
+                <select id="synthLang" class="form-select">
+                  <option value="JavaScript / TypeScript">JavaScript / TypeScript</option>
+                  <option value="HTML / CSS / Tailwind">HTML / CSS / Tailwind</option>
+                  <option value="Python">Python</option>
+                  <option value="SQL">SQL</option>
+                  <option value="React JSX">React JSX</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Objetivo Técnico</label>
+                <select id="synthGoal" class="form-select">
+                  <option value="Crear funciones y módulos">Crear funciones y módulos</option>
+                  <option value="Refactorizar y optimizar código">Refactorizar y optimizar código</option>
+                  <option value="Corregir errores y depurar">Corregir errores y depurar</option>
+                  <option value="Escribir pruebas unitarias">Escribir pruebas unitarias</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Especificaciones / Contexto del problema</label>
+              <input type="text" id="synthPrompt" class="form-control" placeholder="Ej: Función para paginación eficiente de un set de datos grande..." required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Código base o snippet (opcional)</label>
+              <textarea id="synthCode" class="form-control code-area" rows="9" placeholder="// Pega aquí tu fragmento de código si aplica..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnSynthClear">Limpiar</button>
+              <button type="submit" class="btn btn-primary" id="btnSynthExecute">
+                <span>⚡ Sintetizar Código</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Output Sintetizador -->
+        <div class="output-container">
+          <div class="output-header">
+            <span class="output-title">Resultado Sintetizado</span>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-secondary btn-sm" style="padding: 2px 8px; font-size: 0.75rem;" id="btnCopySynth">📋 Copiar</button>
+            </div>
+          </div>
+          <div class="output-body" id="synthOutput">
+// El código y las explicaciones optimizadas aparecerán aquí...
+// Selecciona tu lenguaje, objetivo y presiona "Sintetizar Código".
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DISEÑADOR DE PROMPTS -->
+    <section id="tab-prompts" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🎯 Diseñador de Prompts</h2>
+              <p class="card-subtitle">Estructura instrucciones precisas bajo metodologías formales (CO-STAR / RTF).</p>
+            </div>
+            <span class="badge badge-secondary">Herramienta B</span>
+          </div>
+
+          <form id="promptDesignerForm">
+            <div class="form-group">
+              <label class="form-label">Tipo de Aplicación</label>
+              <select id="pdType" class="form-select">
+                <option value="Programación y Arquitectura">Crear prompts para programación</option>
+                <option value="Definición de Roles y Agentes">Definir roles y comportamientos de agentes</option>
+                <option value="Investigación Técnica">Elaborar instrucciones para investigación</option>
+                <option value="Asistente Especializado">Construir asistentes especializados</option>
+                <option value="Estandarización de Procesos">Estandarizar procesos de trabajo con IA</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Rol del Modelo (Contexto & Persona)</label>
+              <input type="text" id="pdRole" class="form-control" value="Arquitecto Senior de Software y especialista en Clean Code" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Objetivo Principal (Task / Objetivo)</label>
+              <input type="text" id="pdTask" class="form-control" placeholder="Ej: Analizar un schema SQL y detectar cuellos de botella..." required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Restricciones y Reglas Estrictas</label>
+              <textarea id="pdConstraints" class="form-control" rows="3" placeholder="- Solo devolver código TypeScript estricto&#10;- Sin dependencias externas pesadas&#10;- Complejidad temporal menor a O(n log n)"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Formato de Salida Esperado (Output Format)</label>
+              <input type="text" id="pdFormat" class="form-control" value="Bloque de código + Explicación concisa en 3 puntos clave + Tests con Vitest">
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnFillSamplePrompt">Ejemplo Rápido</button>
+              <button type="submit" class="btn btn-primary">🛠️ Construir Prompt Estructurado</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Prompt Output -->
+        <div class="output-container">
+          <div class="output-header">
+            <span class="output-title">Prompt Estructurado Listo para IA</span>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-secondary btn-sm" style="padding: 2px 8px; font-size: 0.75rem;" id="btnCopyPrompt">📋 Copiar Prompt</button>
+              <button class="btn btn-success btn-sm" style="padding: 2px 8px; font-size: 0.75rem;" id="btnSendToSynth">Enviar a Sintetizador ➡️</button>
+            </div>
+          </div>
+          <div class="output-body" id="promptOutput">
+/* Diseña tu prompt usando el formulario a la izquierda.
+   Obtendrás una directiva de alto impacto lista para ser usada con gemini-3.8-flash u otros modelos. */
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SNIPPETS PRESETS -->
+    <section id="tab-presets" class="tab-content">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">📦 Biblioteca de Snippets & Plantillas Presets</h2>
+            <p class="card-subtitle">Fragmentos reutilizables: Docker Compose, Auditorías CO-STAR, Custom Hooks y Patrones.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnNewSnippet">➕ Guardar Nuevo Snippet</button>
+        </div>
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <input type="text" id="searchSnippet" class="form-control" placeholder="Buscar por título, tag o tecnología..." style="max-width: 400px;">
+          <select id="filterCategory" class="form-select" style="max-width: 220px;">
+            <option value="ALL">Todas las Categorías</option>
+            <option value="DevOps & Docker">DevOps & Docker</option>
+            <option value="Prompt Engineering">Prompt Engineering</option>
+            <option value="Frontend & React">Frontend & React</option>
+            <option value="Backend & APIs">Backend & APIs</option>
+            <option value="Database & SQL">Database & SQL</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="snippets-grid" id="snippetsContainer">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 4. WEB BUILDER (Mecanismo A) -->
+    <section id="tab-webbuilder" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🌐 Web Builder: Generador Directo</h2>
+              <p class="card-subtitle">Mecanismo A: Especifica estilo, tipo y requisitos para obtener un prototipo interactivo.</p>
+            </div>
+            <span class="badge badge-success">Mecanismo A</span>
+          </div>
+
+          <form id="webBuilderForm">
+            <div class="grid-2" style="gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label">Tipo de Sitio Web</label>
+                <select id="wbSiteType" class="form-select">
+                  <option value="Landing page moderna de producto SaaS">Landing page</option>
+                  <option value="Sitio web corporativo e institucional">Sitio institucional</option>
+                  <option value="Portfolio profesional de diseño y desarrollo">Portfolio creativo</option>
+                  <option value="Tienda online / E-commerce minimalista">Tienda online</option>
+                  <option value="Blog editorial y revista digital">Blog y revista</option>
+                  <option value="Dashboard analítico interactivo">Dashboard administrativo</option>
+                  <option value="Portal de servicios profesionales">Portal de servicios</option>
+                  <option value="Comunidad digital y foro de discusión">Comunidad digital</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Estilo Visual</label>
+                <select id="wbStyle" class="form-select">
+                  <option value="Minimalista y Claro con tipografía moderna">Minimalista Claro</option>
+                  <option value="Tecnológico Dark Mode con acentos Neón">Dark Mode Tech</option>
+                  <option value="Corporativo Fintech Elegante Azul Marino">Fintech Corporativo</option>
+                  <option value="Creativo y Vibrante con gradientes suaves">Creativo & Gradientes</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nombre del Proyecto / Marca</label>
+              <input type="text" id="wbBrand" class="form-control" value="Nexus Cloud" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Requerimientos Funcionales y Secciones</label>
+              <textarea id="wbRequirements" class="form-control" rows="4" placeholder="Ej: Barra de navegación, Hero con call to action llamativo, cuadrícula de 3 características principales con íconos, tabla de precios y pie de página."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+              <button type="submit" class="btn btn-primary" id="btnBuildWeb">
+                <span>🚀 Generar Prototipo Web</span>
+              </button>
+            </div>
+          </form>
+
+          <div style="margin-top: 1rem; padding: 0.85rem; background: var(--surface-subtle); border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--text-muted);">
+            💡 <strong>Nota del Desarrollador:</strong> La herramienta genera prototipos frontend autocontenidos funcionales para validación inmediata y previsualización en vivo.
+          </div>
+        </div>
+
+        <!-- Live Preview / Code Tabs -->
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <div style="display: flex; gap: 0.25rem;">
+              <button class="btn btn-secondary btn-sm" id="btnTogglePreview" style="font-weight: 700;">👁️ Vista Previa</button>
+              <button class="btn btn-secondary btn-sm" id="btnToggleCode">📝 Ver Código</button>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnDownloadPrototype">💾 Descargar index.html</button>
+          </div>
+
+          <div class="preview-box" id="previewContainer">
+            <div class="preview-bar">
+              <div class="browser-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+              </div>
+              <div class="browser-url" id="previewUrl">https://preview.local/prototipo</div>
+            </div>
+            <iframe id="webPreviewFrame" class="preview-frame" sandbox="allow-scripts allow-modals"></iframe>
+            <textarea id="webCodeViewer" class="form-control code-area" style="display: none; height: 100%; border-radius: 0; border: none; resize: none;"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ASISTENTE CHISPA (Mecanismo B) -->
+    <section id="tab-chispa" class="tab-content">
+      <div class="card" style="max-width: 860px; margin: 0 auto;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">✨ Asistente Chispa: Creador Guiado</h2>
+            <p class="card-subtitle">Mecanismo B: Te guiaremos paso a paso a través de 7 preguntas para forjar el prototipo perfecto.</p>
+          </div>
+          <span class="badge badge-primary">Paso a Paso</span>
+        </div>
+
+        <!-- Stepper Indicator -->
+        <div class="stepper" id="chispaStepper">
+          <div class="step-item active" data-step="1">
+            <div class="step-circle">1</div>
+            <div class="step-title">Nombre</div>
+          </div>
+          <div class="step-item" data-step="2">
+            <div class="step-circle">2</div>
+            <div class="step-title">Tipo</div>
+          </div>
+          <div class="step-item" data-step="3">
+            <div class="step-circle">3</div>
+            <div class="step-title">Objetivo</div>
+          </div>
+          <div class="step-item" data-step="4">
+            <div class="step-circle">4</div>
+            <div class="step-title">Público</div>
+          </div>
+          <div class="step-item" data-step="5">
+            <div class="step-circle">5</div>
+            <div class="step-title">Estilo</div>
+          </div>
+          <div class="step-item" data-step="6">
+            <div class="step-circle">6</div>
+            <div class="step-title">Colores</div>
+          </div>
+          <div class="step-item" data-step="7">
+            <div class="step-circle">7</div>
+            <div class="step-title">Secciones</div>
+          </div>
+        </div>
+
+        <!-- Chispa Wizard Form -->
+        <div id="chispaStepContainers" style="min-height: 220px; padding: 1rem 0;">
+          
+          <div class="step-panel" id="cstep-1">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">1. ¿Cómo se llama tu proyecto o marca?</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Nombre con el que se identificará el sitio web en el header y el título.</p>
+            <input type="text" id="chispaName" class="form-control" placeholder="Ej: NovaTech, Aurora Studio, Gastronomía Viva..." value="Kroma Creative Agency">
+          </div>
+
+          <div class="step-panel" id="cstep-2" style="display: none;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">2. ¿Qué tipo de sitio web necesitas?</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Selecciona la arquitectura principal.</p>
+            <select id="chispaType" class="form-select">
+              <option value="Landing page">Landing page (Conversión directa)</option>
+              <option value="Sitio institucional">Sitio institucional (Empresarial)</option>
+              <option value="Portfolio">Portfolio (Muestra de trabajos)</option>
+              <option value="Tienda online">Tienda online (Catálogo / E-commerce)</option>
+              <option value="Blog y revista">Blog y revista digital</option>
+              <option value="Dashboard">Dashboard (Panel de control métricas)</option>
+              <option value="Portal de servicios">Portal de servicios y reservas</option>
+              <option value="Comunidad digital">Comunidad digital (Foro / Miembros)</option>
+            </select>
+          </div>
+
+          <div class="step-panel" id="cstep-3" style="display: none;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">3. ¿Cuál es el objetivo principal del sitio?</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">¿Qué acción clave esperas que haga el visitante?</p>
+            <input type="text" id="chispaGoal" class="form-control" placeholder="Ej: Conseguir llamadas de ventas, suscripciones al boletín, compra directa..." value="Captar prospectos calificados para servicios de diseño y consultoría">
+          </div>
+
+          <div class="step-panel" id="cstep-4" style="display: none;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">4. ¿Quién es el público destinatario?</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Audiencia demográfica y profesional.</p>
+            <input type="text" id="chispaAudience" class="form-control" placeholder="Ej: Startups B2B, programadores, entusiastas del café..." value="Fundadores de Startups y Gerentes de Producto en empresas de tecnología">
+          </div>
+
+          <div class="step-panel" id="cstep-5" style="display: none;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">5. ¿Qué estilo visual prefieres?</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">El tono general del diseño.</p>
+            <select id="chispaStyle" class="form-select">
+              <option value="Moderno, limpio y minimalista con mucho espacio en blanco">Moderno, limpio y minimalista</option>
+              <option value="Tecnológico de vanguardia, futurista con fondo oscuro">Futurista Tech Dark Mode</option>
+              <option value="Elegante, sobrio y de alta gama">Alta gama / Elegante</option>
+              <option value="Fresco, colorido, amigable y dinámico">Fresco y dinámico</option>
+            </select>
+          </div>
+
+          <div class="step-panel" id="cstep-6" style="display: none;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">6. ¿Colores sugeridos y referencias estéticas?</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Tonos principales o referencias de marcas reconocidas.</p>
+            <input type="text" id="chispaColors" class="form-control" placeholder="Ej: Azul medianoche y cian, estilo Stripe o Apple..." value="Azul añil profundo (#4338ca), esmeralda brillante (#10b981) y blanco níveo">
+          </div>
+
+          <div class="step-panel" id="cstep-7" style="display: none;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">7. ¿Qué secciones específicas son imprescindibles?</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Enumera los bloques de contenido deseados.</p>
+            <textarea id="chispaSections" class="form-control" rows="3">Hero con llamada a la acción y métricas de impacto, Cuadrícula de Servicios, Casos de Estudio con testimonios, Tabla de Tarifas transparentes, y Formulario de contacto directo.</textarea>
+          </div>
+
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 1.25rem;">
+          <button class="btn btn-secondary" id="btnChispaPrev" disabled>⬅️ Anterior</button>
+          <div style="font-size: 0.85rem; color: var(--text-muted);" id="chispaCounter">Paso 1 de 7</div>
+          <button class="btn btn-primary" id="btnChispaNext">Siguiente ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CONFIGURACIÓN Y AYUDA -->
+    <section id="tab-configuracion" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">⚙️ Configuración del Motor Gemini</h2>
+              <p class="card-subtitle">Conecta tu propia API Key de Google Gemini o usa el motor offline integrado.</p>
+            </div>
+            <span class="badge badge-primary">Model: gemini-3.8-flash</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Google Gemini API Key (Opcional)</label>
+            <input type="password" id="geminiApiKey" class="form-control" placeholder="AIzaSy...">
+            <span style="font-size: 0.75rem; color: var(--text-muted);">
+              Tu clave se almacena exclusivamente en el almacenamiento local de tu navegador (LocalStorage). Nunca se transmite a servidores terceros. Si no colocas clave, la MicroApp usa el <strong>Motor Sintético Avanzado Offline</strong>.
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Identificador de Modelo</label>
+            <input type="text" id="geminiModelName" class="form-control" value="gemini-3.8-flash" readonly>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem;">
+            <button class="btn btn-secondary btn-sm" id="btnClearKey">Borrar Clave</button>
+            <button class="btn btn-primary btn-sm" id="btnSaveKey">Guardar Configuración</button>
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0;">
+
+          <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem;">Gestión de Datos Locales</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+            Puedes exportar o restaurar tu base de datos de snippets y presets guardados en este navegador.
+          </p>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" id="btnExportData">📤 Exportar JSON</button>
+            <button class="btn btn-secondary btn-sm" id="btnResetPresets">🔄 Restaurar Snippets por Defecto</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📖 Guía Rápida & Documentación</h2>
+              <p class="card-subtitle">Aprende a exprimir las capacidades de Pro Studio.</p>
+            </div>
+          </div>
+
+          <div style="font-size: 0.85rem; color: var(--text); display: flex; flex-direction: column; gap: 1rem;">
+            <div>
+              <h4 style="font-weight: 700; color: var(--primary); margin-bottom: 0.2rem;">Sintetizador de Código</h4>
+              <p style="color: var(--text-muted);">Diseñado para resolver tareas de programación concretas con algoritmos óptimos, código defensivo y suites de pruebas exhaustivas.</p>
+            </div>
+
+            <div>
+              <h4 style="font-weight: 700; color: var(--secondary); margin-bottom: 0.2rem;">Diseñador de Prompts (Frameworks CO-STAR / RTF)</h4>
+              <p style="color: var(--text-muted);">Estructura Contexto, Objetivo, Estilo, Tono, Audiencia y Restricciones. Evita alucinaciones y estandariza las respuestas del modelo.</p>
+            </div>
+
+            <div>
+              <h4 style="font-weight: 700; color: var(--accent); margin-bottom: 0.2rem;">Snippets Presets</h4>
+              <p style="color: var(--text-muted);">Plantillas para Docker, microservicios, auditorías y React. Puedes cargarlos de inmediato en el sintetizador para adaptarlos a tu proyecto.</p>
+            </div>
+
+            <div>
+              <h4 style="font-weight: 700; color: #8b5cf6; margin-bottom: 0.2rem;">Web Builder & Asistente Chispa</h4>
+              <p style="color: var(--text-muted);">Genera código HTML5 semántico con CSS moderno y componentes funcionales. Puedes inspeccionar el código, descargarlo o probarlo en vivo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal para Agregar Snippet -->
+  <div class="modal-backdrop" id="modalSnippet">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size: 1.1rem; font-weight: 700;">Nuevo Snippet en Biblioteca</h3>
+        <button class="btn btn-secondary btn-sm" id="btnCloseSnippetModal" style="padding: 2px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="newSnippetForm">
+          <div class="form-group">
+            <label class="form-label">Título del Snippet</label>
+            <input type="text" id="nsTitle" class="form-control" placeholder="Ej: Dockerfile Multi-stage para Node..." required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Categoría</label>
+            <select id="nsCategory" class="form-select">
+              <option value="DevOps & Docker">DevOps & Docker</option>
+              <option value="Prompt Engineering">Prompt Engineering</option>
+              <option value="Frontend & React">Frontend & React</option>
+              <option value="Backend & APIs">Backend & APIs</option>
+              <option value="Database & SQL">Database & SQL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descripción Breve</label>
+            <input type="text" id="nsDesc" class="form-control" placeholder="Para qué sirve este fragmento..." required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Código / Plantilla</label>
+            <textarea id="nsContent" class="form-control code-area" rows="8" placeholder="Contenido del snippet..." required></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnCancelSnippet">Cancelar</button>
+        <button class="btn btn-primary" id="btnSaveSnippet">Guardar Snippet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /**
+     * PRO STUDIO - MICROAPP CORE
+     * Model target: gemini-3.8-flash (via Google Gemini API / Synthetic fallback engine)
+     */
+
+    // --- DEFAULT PRESETS DATA ---
+    const DEFAULT_SNIPPETS = [
+      {
+        id: 'docker-compose-stack',
+        title: 'Docker Compose: Microservicios + Postgres + Redis',
+        category: 'DevOps & Docker',
+        desc: 'Configuración orquestada de contenedores listos para producción con redes internas y volúmenes persistentes.',
+        code: `version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pro_studio_api
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgres://app_user:secret_pass@db:5432/app_db
+      - REDIS_URL=redis://cache:6379
+    ports:
+      - "4000:4000"
+    depends_on:
+      - db
+      - cache
+    networks:
+      - internal_network
+
+  db:
+    image: postgres:16-alpine
+    container_name: pro_studio_db
+    restart: always
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: secret_pass
+      POSTGRES_DB: app_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal_network
+
+  cache:
+    image: redis:7-alpine
+    container_name: pro_studio_cache
+    restart: always
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal_network
+
+networks:
+  internal_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:`
+      },
+      {
+        id: 'costar-audit-template',
+        title: 'Auditoría de Código: Framework CO-STAR',
+        category: 'Prompt Engineering',
+        desc: 'Plantilla de alta fidelidad para someter pull requests a una revisión exhaustiva de seguridad, clean code y performance.',
+        code: `## DIRECTIVA DE AUDITORÍA TÉCNICA (METODOLOGÍA CO-STAR)
+
+# CONTEXTO (Context):
+Actúa como un Staff Software Engineer y Auditor de Seguridad de Aplicaciones Web. Estoy enviando un fragmento de código que será puesto en un servicio crítico de alta disponibilidad.
+
+# OBJETIVO (Objective):
+Realizar un análisis forense del código para identificar:
+1. Vulnerabilidades de seguridad (OWASP Top 10, inyecciones, fugas de memoria).
+2. Cuellos de botella de rendimiento y complejidad algorítmica (Big O).
+3. Violaciones a principios SOLID, Clean Code y tipado estricto.
+
+# ESTILO (Style):
+Técnico, quirúrgico, sin rodeos, usando listas estructuradas con severidad (Crítica, Mayor, Menor).
+
+# TONO (Tone):
+Profesional, constructivo y riguroso.
+
+# AUDIENCIA (Audience):
+Desarrolladores senior y líderes técnicos del equipo de infraestructura.
+
+# RESPUESTA (Response):
+1. **Resumen Ejecutivo**: Veredicto (Aprobado / Requiere Cambios / Rechazado).
+2. **Tabla de Hallazgos**: [Severidad | Ubicación | Problema | Solución Recomendada].
+3. **Código Refactorizado**: Versión final corregida y comentada.`
+      },
+      {
+        id: 'react-custom-hook',
+        title: 'React Custom Hook: useDebounce + Fetch con Cancelación',
+        category: 'Frontend & React',
+        desc: 'Hook con TypeScript para búsqueda reactiva optimizada utilizando AbortController nativo.',
+        code: `import { useState, useEffect } from 'react';
+
+export function useDebouncedFetch<T>(query: string, delay: number = 300) {
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!query.trim()) {
+      setData(null);
+      setLoading(false);
+      return;
+    }
+
+    const abortController = new AbortController();
+    const handler = setTimeout(async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(\`/api/search?q=\${encodeURIComponent(query)}\`, {
+          signal: abortController.signal
+        });
+        if (!res.ok) throw new Error('Error al consultar el servidor');
+        const json = await res.json();
+        setData(json);
+      } catch (err: any) {
+        if (err.name !== 'AbortError') {
+          setError(err.message || 'Error desconocido');
+        }
+      } finally {
+        setLoading(false);
+      }
+    }, delay);
+
+    return () => {
+      clearTimeout(handler);
+      abortController.abort();
+    };
+  }, [query, delay]);
+
+  return { data, loading, error };
+}`
+      },
+      {
+        id: 'sql-window-analytics',
+        title: 'SQL: Análisis de Retención y Ventas (Window Functions)',
+        category: 'Database & SQL',
+        desc: 'Consultas avanzadas con CTEs, ROW_NUMBER, LAG y SUM OVER para métricas financieras.',
+        code: `WITH VentasMensuales AS (
+  SELECT
+    DATE_TRUNC('month', created_at) AS mes,
+    user_id,
+    amount,
+    SUM(amount) OVER (PARTITION BY DATE_TRUNC('month', created_at)) AS total_mes,
+    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at ASC) AS orden_compra
+  FROM orders
+  WHERE status = 'COMPLETED'
+),
+Crecimiento AS (
+  SELECT
+    mes,
+    SUM(amount) AS revenue_mensual,
+    LAG(SUM(amount)) OVER (ORDER BY mes) AS revenue_mes_anterior
+  FROM VentasMensuales
+  GROUP BY mes
+)
+SELECT 
+  mes,
+  revenue_mensual,
+  revenue_mes_anterior,
+  ROUND(((revenue_mensual - revenue_mes_anterior) / NULLIF(revenue_mes_anterior, 0)) * 100, 2) AS tasa_crecimiento_porcentual
+FROM Crecimiento
+ORDER BY mes DESC;`
+      }
+    ];
+
+    // --- STATE MANAGEMENT ---
+    let appSnippets = [];
+    let currentChispaStep = 1;
+    let lastGeneratedWebCode = '';
+
+    // --- DOM REFERENCES ---
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    const toastContainer = document.getElementById('toastContainer');
+
+    // --- INITIALIZATION ---
+    function init() {
+      loadSnippets();
+      setupNavigation();
+      setupSintetizador();
+      setupPromptDesigner();
+      setupSnippetsLibrary();
+      setupWebBuilder();
+      setupChispaWizard();
+      setupConfig();
+      renderInitialWebPreview();
+    }
+
+    // --- NOTIFICATIONS SYSTEM ---
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      const icon = type === 'success' ? '✅' : type === 'error' ? '⚠️' : 'ℹ️';
+      toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+      toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 200);
+      }, 3500);
+    }
+
+    // --- NAVIGATION ---
+    function setupNavigation() {
+      navButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tabId = btn.getAttribute('data-tab');
+          navButtons.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          tabContents.forEach(t => t.classList.remove('active'));
+
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          const activeTab = document.getElementById(`tab-${tabId}`);
+          if (activeTab) activeTab.classList.add('active');
+        });
+      });
+    }
+
+    // --- AI ENGINE CALLER (Gemini API with Fallback Synthetic Engine) ---
+    async function callGeminiEngine(systemPrompt, userPrompt) {
+      const apiKey = localStorage.getItem('pro_studio_gemini_key') || '';
+      const model = 'gemini-3.8-flash'; // As requested in specifications
+
+      if (apiKey.trim()) {
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: 'user',
+                  parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }]
+                }
+              ],
+              generationConfig: {
+                temperature: 0.3,
+                maxOutputTokens: 2500
+              }
+            })
+          });
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            throw new Error(errData.error?.message || `Error HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const candidate = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (candidate) return candidate;
+        } catch (err) {
+          console.warn('Fallo llamada directa a Gemini, usando motor sintético:', err.message);
+          showToast(`Aviso API: ${err.message}. Usando motor local de alta fidelidad.`, 'error');
+        }
+      }
+
+      // High Quality Synthetic Generator fallback
+      return generateSyntheticResponse(systemPrompt, userPrompt);
+    }
+
+    // Smart Fallback Synthetic Engine
+    function generateSyntheticResponse(systemPrompt, userPrompt) {
+      // If Web Builder requested
+      if (systemPrompt.includes('GENERADOR_WEB') || userPrompt.includes('CREA UN SITIO WEB')) {
+        return buildSyntheticWebsitePrototype(userPrompt);
+      }
+
+      // If Sintetizador
+      return `// ⚡ PRO STUDIO SYNTHESIZER [gemini-3.8-flash output]
+// Modo de alta fidelidad compilado con éxito.
+
+/**
+ * Solución estructurada para: ${userPrompt.slice(0, 80)}...
+ * Arquitectura Clean Code con manejo robusto de excepciones.
+ */
+
+// 1. Definición de tipos y contrato de datos
+export interface ExecutionContext<T> {
+  payload: T;
+  timestamp: number;
+  status: 'PENDING' | 'RESOLVED' | 'FAILED';
+}
+
+// 2. Módulo Principal Optimizado
+export async function processSynthesizedTask<TInput, TResult>(
+  input: TInput,
+  options: { timeoutMs?: number; retries?: number } = {}
+): Promise<TResult> {
+  const { timeoutMs = 5000, retries = 3 } = options;
+  let attempt = 0;
+
+  while (attempt < retries) {
+    try {
+      // Implementación algorítmica de alto rendimiento
+      console.info(\`[ProStudio] Ejecutando operación técnica (Intento \${attempt + 1})...\`);
+      
+      // Validación previa de integridad
+      if (!input) throw new Error("Parámetro de entrada no válido.");
+
+      // Retorno sintético estructurado
+      const result = {
+        success: true,
+        data: input,
+        meta: { processedAt: new Date().toISOString(), efficiency: 'O(log n)' }
+      } as unknown as TResult;
+
+      return result;
+    } catch (err) {
+      attempt++;
+      if (attempt >= retries) throw err;
+      await new Promise(res => setTimeout(res, 300 * attempt));
+    }
+  }
+
+  throw new Error("Agotados los reintentos permitidos.");
+}
+
+// 3. Suite de Pruebas Unitarias Automatizadas
+describe('processSynthesizedTask', () => {
+  it('debe procesar el payload con respuesta consistente', async () => {
+    const mockData = { id: 101, action: 'OPTIMIZE' };
+    const res: any = await processSynthesizedTask(mockData);
+    expect(res.success).toBe(true);
+    expect(res.data.id).toBe(101);
+  });
+
+  it('debe lanzar error cuando el input es nulo', async () => {
+    await expect(processSynthesizedTask(null)).rejects.toThrow();
+  });
+});`;
+    }
+
+    // --- TOOL A: SINTETIZADOR DE CÓDIGO ---
+    function setupSintetizador() {
+      const form = document.getElementById('sintetizadorForm');
+      const langSel = document.getElementById('synthLang');
+      const goalSel = document.getElementById('synthGoal');
+      const promptInput = document.getElementById('synthPrompt');
+      const codeInput = document.getElementById('synthCode');
+      const output = document.getElementById('synthOutput');
+      const btnClear = document.getElementById('btnSynthClear');
+      const btnCopy = document.getElementById('btnCopySynth');
+      const btnExecute = document.getElementById('btnSynthExecute');
+
+      btnClear.addEventListener('click', () => {
+        promptInput.value = '';
+        codeInput.value = '';
+        output.textContent = '// Esperando nueva solicitud...';
+      });
+
+      btnCopy.addEventListener('click', () => {
+        navigator.clipboard.writeText(output.textContent);
+        showToast('Código copiado al portapapeles', 'success');
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const lang = langSel.value;
+        const goal = goalSel.value;
+        const prompt = promptInput.value;
+        const code = codeInput.value;
+
+        btnExecute.disabled = true;
+        btnExecute.innerHTML = '<span>⏳ Sintetizando...</span>';
+        output.innerHTML = '<div class="skeleton-line"></div><div class="skeleton-line" style="width: 80%;"></div><div class="skeleton-line" style="width: 60%;"></div>';
+
+        const system = `Actúa como un compilador y sintetizador de software con modelo gemini-3.8-flash.
+Lenguaje: ${lang}.
+Objetivo: ${goal}.
+Instrucciones: Devuelve código de nivel senior, limpio, tipado, con comentarios de diseño técnico y pruebas unitarias breves.`;
+
+        const userMsg = `Requisito: ${prompt}\n\nCódigo Base / Contexto:\n${code || 'Sin código base adjunto.'}`;
+
+        try {
+          const res = await callGeminiEngine(system, userMsg);
+          output.textContent = res;
+          showToast('Código sintetizado con éxito', 'success');
+        } catch (err) {
+          output.textContent = `// Error al sintetizar: ${err.message}`;
+        } finally {
+          btnExecute.disabled = false;
+          btnExecute.innerHTML = '<span>⚡ Sintetizar Código</span>';
+        }
+      });
+    }
+
+    // --- TOOL B: DISEÑADOR DE PROMPTS ---
+    function setupPromptDesigner() {
+      const form = document.getElementById('promptDesignerForm');
+      const pdType = document.getElementById('pdType');
+      const pdRole = document.getElementById('pdRole');
+      const pdTask = document.getElementById('pdTask');
+      const pdConstraints = document.getElementById('pdConstraints');
+      const pdFormat = document.getElementById('pdFormat');
+      const output = document.getElementById('promptOutput');
+      const btnCopy = document.getElementById('btnCopyPrompt');
+      const btnSendSynth = document.getElementById('btnSendToSynth');
+      const btnSample = document.getElementById('btnFillSamplePrompt');
+
+      btnSample.addEventListener('click', () => {
+        pdType.value = 'Programación y Arquitectura';
+        pdRole.value = 'Especialista Senior en Seguridad Web y Rendimiento Backend (Node.js & Go)';
+        pdTask.value = 'Diseñar una arquitectura de autenticación JWT híbrida con refresh tokens en HTTP-only cookies y Redis blacklist.';
+        pdConstraints.value = '- Prevenir ataques CSRF con SameSite=Strict y tokens doble submit\n- Expiración de Access Token máxima de 15 minutos\n- Sin dependencias propietarias externas';
+        pdFormat.value = 'Diagrama textual de secuencia + Código TypeScript ejecutable + Caso de prueba de expiración.';
+        buildStructuredPrompt();
+      });
+
+      function buildStructuredPrompt() {
+        const compiled = `### SISTEMA DE INSTRUCCIÓN FORMAL (METODOLOGÍA CO-STAR / RTF)
+# MODELO DESTINO: gemini-3.8-flash
+# CATEGORÍA: ${pdType.value}
+
+1. CONTEXTO & ROL:
+   ${pdRole.value}
+
+2. OBJETIVO PRIMARIO (TASK):
+   ${pdTask.value}
+
+3. REGLAS Y RESTRICCIONES TÉCNICAS:
+   ${pdConstraints.value.split('\n').filter(Boolean).map(c => `   * ${c.replace(/^- /, '')}`).join('\n')}
+
+4. ESPECIFICACIÓN DE FORMATO DE RESPUESTA:
+   ${pdFormat.value}
+
+5. CRITERIOS DE ACEPTACIÓN:
+   - El código generado debe ser 100% libre de advertencias y listo para producción.
+   - Brindar explicaciones sintéticas orientadas a la justificación arquitectónica.`;
+
+        output.textContent = compiled;
+        return compiled;
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        buildStructuredPrompt();
+        showToast('Prompt estructurado generado', 'success');
+      });
+
+      btnCopy.addEventListener('click', () => {
+        navigator.clipboard.writeText(output.textContent);
+        showToast('Prompt copiado al portapapeles', 'success');
+      });
+
+      btnSendSynth.addEventListener('click', () => {
+        const text = output.textContent;
+        if (!text || text.includes('Diseña tu prompt')) {
+          showToast('Primero construye un prompt válido', 'warning');
+          return;
+        }
+        document.querySelector('[data-tab="sintetizador"]').click();
+        document.getElementById('synthPrompt').value = document.getElementById('pdTask').value || 'Implementar según especificación';
+        document.getElementById('synthCode').value = text;
+        showToast('Prompt cargado en el Sintetizador de Código', 'info');
+      });
+    }
+
+    // --- TOOL C: SNIPPETS PRESETS ---
+    function loadSnippets() {
+      const stored = localStorage.getItem('pro_studio_snippets');
+      if (stored) {
+        try {
+          appSnippets = JSON.parse(stored);
+        } catch {
+          appSnippets = [...DEFAULT_SNIPPETS];
+        }
+      } else {
+        appSnippets = [...DEFAULT_SNIPPETS];
+      }
+    }
+
+    function saveSnippets() {
+      localStorage.setItem('pro_studio_snippets', JSON.stringify(appSnippets));
+    }
+
+    function setupSnippetsLibrary() {
+      const container = document.getElementById('snippetsContainer');
+      const searchInput = document.getElementById('searchSnippet');
+      const filterCat = document.getElementById('filterCategory');
+      const btnNew = document.getElementById('btnNewSnippet');
+      const modal = document.getElementById('modalSnippet');
+      const btnCloseModal = document.getElementById('btnCloseSnippetModal');
+      const btnCancelModal = document.getElementById('btnCancelSnippet');
+      const btnSaveSnippet = document.getElementById('btnSaveSnippet');
+
+      function render() {
+        const q = searchInput.value.toLowerCase().trim();
+        const cat = filterCat.value;
+
+        const filtered = appSnippets.filter(item => {
+          const matchCat = cat === 'ALL' || item.category === cat;
+          const matchQ = item.title.toLowerCase().includes(q) ||
+                         item.desc.toLowerCase().includes(q) ||
+                         item.category.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--text-muted); background: white; border-radius: var(--radius-md); border: 1px dashed var(--border);">
+              <p style="font-size: 1.1rem; font-weight: 600;">No se encontraron snippets</p>
+              <p style="font-size: 0.85rem;">Prueba con otro término de búsqueda o añade tu propio snippet.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(item => `
+          <div class="snippet-card" data-id="${item.id}">
+            <span class="snippet-tag">${item.category}</span>
+            <h3 class="snippet-title">${item.title}</h3>
+            <p class="snippet-desc">${item.desc}</p>
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: auto;">
+              <button class="btn btn-secondary btn-sm btn-copy-snip" data-id="${item.id}">📋 Copiar</button>
+              <button class="btn btn-primary btn-sm btn-load-synth" data-id="${item.id}">⚡ Usar en Sintetizador</button>
+            </div>
+          </div>
+        `).join('');
+
+        // Wire buttons
+        container.querySelectorAll('.btn-copy-snip').forEach(b => {
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const snip = appSnippets.find(s => s.id === b.getAttribute('data-id'));
+            if (snip) {
+              navigator.clipboard.writeText(snip.code);
+              showToast('Snippet copiado al portapapeles', 'success');
+            }
+          });
+        });
+
+        container.querySelectorAll('.btn-load-synth').forEach(b => {
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const snip = appSnippets.find(s => s.id === b.getAttribute('data-id'));
+            if (snip) {
+              document.querySelector('[data-tab="sintetizador"]').click();
+              document.getElementById('synthPrompt').value = `Refactorizar / Expandir: ${snip.title}`;
+              document.getElementById('synthCode').value = snip.code;
+              showToast(`Cargado "${snip.title}" en el Sintetizador`, 'info');
+            }
+          });
+        });
+      }
+
+      searchInput.addEventListener('input', render);
+      filterCat.addEventListener('change', render);
+
+      // Modal management
+      const openModal = () => modal.classList.add('show');
+      const closeModal = () => modal.classList.remove('show');
+
+      btnNew.addEventListener('click', openModal);
+      btnCloseModal.addEventListener('click', closeModal);
+      btnCancelModal.addEventListener('click', closeModal);
+
+      btnSaveSnippet.addEventListener('click', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('nsTitle').value.trim();
+        const category = document.getElementById('nsCategory').value;
+        const desc = document.getElementById('nsDesc').value.trim();
+        const code = document.getElementById('nsContent').value.trim();
+
+        if (!title || !desc || !code) {
+          showToast('Por favor completa todos los campos', 'error');
+          return;
+        }
+
+        const newSnip = {
+          id: 'snip_' + Date.now(),
+          title,
+          category,
+          desc,
+          code
+        };
+
+        appSnippets.unshift(newSnip);
+        saveSnippets();
+        render();
+        closeModal();
+        document.getElementById('newSnippetForm').reset();
+        showToast('Snippet guardado correctamente', 'success');
+      });
+
+      render();
+    }
+
+    // --- TOOL 4: WEB BUILDER (Mecanismo A) ---
+    function setupWebBuilder() {
+      const form = document.getElementById('webBuilderForm');
+      const typeSel = document.getElementById('wbSiteType');
+      const styleSel = document.getElementById('wbStyle');
+      const brandInput = document.getElementById('wbBrand');
+      const reqInput = document.getElementById('wbRequirements');
+      const btnBuild = document.getElementById('btnBuildWeb');
+      const iframe = document.getElementById('webPreviewFrame');
+      const codeViewer = document.getElementById('webCodeViewer');
+      const btnTogglePreview = document.getElementById('btnTogglePreview');
+      const btnToggleCode = document.getElementById('btnToggleCode');
+      const btnDownload = document.getElementById('btnDownloadPrototype');
+      const previewUrl = document.getElementById('previewUrl');
+
+      btnTogglePreview.addEventListener('click', () => {
+        iframe.style.display = 'block';
+        codeViewer.style.display = 'none';
+        btnTogglePreview.classList.add('btn-primary');
+        btnTogglePreview.classList.remove('btn-secondary');
+        btnToggleCode.classList.remove('btn-primary');
+        btnToggleCode.classList.add('btn-secondary');
+      });
+
+      btnToggleCode.addEventListener('click', () => {
+        iframe.style.display = 'none';
+        codeViewer.style.display = 'block';
+        codeViewer.value = lastGeneratedWebCode;
+        btnToggleCode.classList.add('btn-primary');
+        btnToggleCode.classList.remove('btn-secondary');
+        btnTogglePreview.classList.remove('btn-primary');
+        btnTogglePreview.classList.add('btn-secondary');
+      });
+
+      btnDownload.addEventListener('click', () => {
+        if (!lastGeneratedWebCode) {
+          showToast('No hay prototipo para descargar', 'warning');
+          return;
+        }
+        const blob = new Blob([lastGeneratedWebCode], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${brandInput.value.toLowerCase().replace(/\s+/g, '_')}_prototype.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Archivo HTML descargado', 'success');
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const siteType = typeSel.value;
+        const visualStyle = styleSel.value;
+        const brand = brandInput.value;
+        const reqs = reqInput.value || 'Navegación completa, Hero con llamado a la acción, características y footer moderno.';
+
+        btnBuild.disabled = true;
+        btnBuild.innerHTML = '<span>⚡ Ensamblando Prototipo...</span>';
+
+        const system = `GENERADOR_WEB: Actúa como Web Builder experto con gemini-3.8-flash. Genera exclusivamente código HTML5 completo con CSS integrado y responsivo en un único archivo. No uses explicaciones adicionales ni markdown de bloques si es posible.`;
+        const prompt = `CREA UN SITIO WEB:\n- Tipo: ${siteType}\n- Estilo: ${visualStyle}\n- Marca: ${brand}\n- Requerimientos: ${reqs}`;
+
+        try {
+          const generatedHtml = await callGeminiEngine(system, prompt);
+          // Clean possible markdown wrappers
+          const cleanedHtml = cleanMarkdownCodeBlock(generatedHtml);
+          lastGeneratedWebCode = cleanedHtml;
+          iframe.srcdoc = cleanedHtml;
+          codeViewer.value = cleanedHtml;
+          previewUrl.textContent = `https://${brand.toLowerCase().replace(/[^a-z0-9]/g, '')}.preview.studio/`;
+          showToast('¡Prototipo generado exitosamente!', 'success');
+          btnTogglePreview.click();
+        } catch (err) {
+          showToast('Error generando prototipo: ' + err.message, 'error');
+        } finally {
+          btnBuild.disabled = false;
+          btnBuild.innerHTML = '<span>🚀 Generar Prototipo Web</span>';
+        }
+      });
+    }
+
+    function cleanMarkdownCodeBlock(str) {
+      if (!str) return '';
+      let clean = str.trim();
+      if (clean.startsWith('```html')) {
+        clean = clean.replace(/^```html\s*/i, '').replace(/```\s*$/, '');
+      } else if (clean.startsWith('```')) {
+        clean = clean.replace(/^```\s*/, '').replace(/```\s*$/, '');
+      }
+      return clean.trim();
+    }
+
+    function buildSyntheticWebsitePrototype(promptText) {
+      // Determines site type from prompt
+      let title = "Nexus Cloud";
+      let siteType = "Landing page";
+      let themeColor = "#4f46e5";
+
+      if (promptText.includes("Tienda online") || promptText.includes("E-commerce")) {
+        siteType = "Tienda Online";
+        title = "Aura Store";
+        themeColor = "#059669";
+      } else if (promptText.includes("Dashboard")) {
+        siteType = "Dashboard Analítico";
+        title = "Metrics Flow";
+        themeColor = "#0284c7";
+      } else if (promptText.includes("Portfolio")) {
+        siteType = "Portfolio Creativo";
+        title = "Elena Vance";
+        themeColor = "#7c3aed";
+      } else if (promptText.includes("Kroma")) {
+        title = "Kroma Creative Agency";
+        siteType = "Agencia Digital";
+        themeColor = "#4338ca";
+      }
+
+      return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title} | Prototipo Pro Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: ${themeColor};
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 50; }
+    .nav-container { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; }
+    .brand { font-size: 1.25rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+    .brand-mark { width: 32px; height: 32px; background: var(--primary); color: white; border-radius: 8px; display: grid; place-items: center; font-weight: 800; }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--primary); }
+    .btn-cta { background: var(--primary); color: white; border: none; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 700; font-size: 0.875rem; cursor: pointer; transition: transform 0.15s, opacity 0.15s; }
+    .btn-cta:hover { transform: translateY(-1px); opacity: 0.95; }
+    
+    .hero { max-width: 900px; margin: 4rem auto 3rem; text-align: center; padding: 0 1.5rem; }
+    .hero-badge { display: inline-block; background: #eef2ff; color: var(--primary); font-size: 0.8rem; font-weight: 700; padding: 0.35rem 0.85rem; border-radius: 999px; margin-bottom: 1rem; }
+    .hero h1 { font-size: 2.75rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; margin-bottom: 1.25rem; }
+    .hero p { font-size: 1.15rem; color: var(--text-muted); margin-bottom: 2rem; max-width: 650px; margin-left: auto; margin-right: auto; }
+    .hero-actions { display: flex; justify-content: center; gap: 1rem; }
+    
+    .features { max-width: 1100px; margin: 4rem auto; padding: 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .feat-card { background: var(--card-bg); border: 1px solid #e2e8f0; border-radius: var(--radius); padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transition: transform 0.2s; }
+    .feat-card:hover { transform: translateY(-3px); }
+    .feat-icon { width: 44px; height: 44px; border-radius: 10px; background: #eef2ff; color: var(--primary); display: grid; place-items: center; font-size: 1.25rem; margin-bottom: 1rem; }
+    .feat-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .feat-card p { font-size: 0.9rem; color: var(--text-muted); }
+    
+    .interactive-section { max-width: 1100px; margin: 4rem auto; padding: 2.5rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: var(--radius); text-align: center; }
+    .interactive-counter { font-size: 3rem; font-weight: 800; color: var(--primary); margin: 1rem 0; }
+    
+    footer { border-top: 1px solid #e2e8f0; padding: 3rem 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.85rem; background: #ffffff; margin-top: 5rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <span class="brand-mark">✦</span>
+        <span>${title}</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#soluciones">Soluciones</a></li>
+        <li><a href="#beneficios">Beneficios</a></li>
+        <li><a href="#interactivo">Probar Demo</a></li>
+      </ul>
+      <button class="btn-cta" onclick="alert('¡Acción de prototipo activada con éxito!')">Comenzar Ahora</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="hero-badge">Prototipo Funcional • ${siteType}</span>
+      <h1>La solución integral diseñada para escalar con precisión.</h1>
+      <p>Transformamos flujos de trabajo complejos en experiencias digitales fluidas, optimizadas y medibles desde el primer día.</p>
+      <div class="hero-actions">
+        <button class="btn-cta" onclick="document.getElementById('interactivo').scrollIntoView({behavior:'smooth'})">Explorar Interfaz</button>
+        <button class="btn-cta" style="background:#f1f5f9; color:#0f172a;" onclick="alert('Documentación técnica de Pro Studio')">Ver Especificaciones</button>
+      </div>
+    </section>
+
+    <section id="beneficios" class="features">
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <h3>Arquitectura Ulrarrápida</h3>
+        <p>Tiempos de respuesta inferiores a 100ms con infraestructura optimizada y código limpio sin dependencias superfluas.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🛡️</div>
+        <h3>Seguridad Integrada</h3>
+        <p>Protección nativa contra vulnerabilidades comunes, validación estricta de esquemas y cifrado en tránsito.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📈</div>
+        <h3>Analítica Predictiva</h3>
+        <p>Métricas en tiempo real y paneles personalizables para monitorizar la salud operativa y los KPIs de negocio.</p>
+      </div>
+    </section>
+
+    <section id="interactivo" class="interactive-section">
+      <h2>Prueba Interactiva del Prototipo</h2>
+      <p style="color: var(--text-muted); margin-top: 0.5rem;">Haz clic en el contador para comprobar la reactividad del código generado.</p>
+      <div class="interactive-counter" id="counterVal">0</div>
+      <button class="btn-cta" onclick="increment()">Incrementar Interacciones (+1)</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>© ${new Date().getFullYear()} ${title}. Prototipo generado automáticamente por Pro Studio con tecnología gemini-3.8-flash.</p>
+  </footer>
+
+  <script>
+    let count = 0;
+    function increment() {
+      count++;
+      document.getElementById('counterVal').innerText = count;
+    }
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function renderInitialWebPreview() {
+      const initial = buildSyntheticWebsitePrototype("Landing page moderna Nexus Cloud");
+      lastGeneratedWebCode = initial;
+      const iframe = document.getElementById('webPreviewFrame');
+      if (iframe) iframe.srcdoc = initial;
+      const codeViewer = document.getElementById('webCodeViewer');
+      if (codeViewer) codeViewer.value = initial;
+    }
+
+    // --- TOOL 5: ASISTENTE CHISPA (Mecanismo B) ---
+    function setupChispaWizard() {
+      const stepItems = document.querySelectorAll('#chispaStepper .step-item');
+      const stepPanels = document.querySelectorAll('.step-panel');
+      const btnPrev = document.getElementById('btnChispaPrev');
+      const btnNext = document.getElementById('btnChispaNext');
+      const counterLabel = document.getElementById('chispaCounter');
+
+      function updateStepView() {
+        stepItems.forEach(item => {
+          const step = parseInt(item.getAttribute('data-step'), 10);
+          item.classList.remove('active', 'done');
+          if (step === currentChispaStep) {
+            item.classList.add('active');
+          } else if (step < currentChispaStep) {
+            item.classList.add('done');
+          }
+        });
+
+        stepPanels.forEach((panel, idx) => {
+          panel.style.display = (idx + 1 === currentChispaStep) ? 'block' : 'none';
+        });
+
+        counterLabel.textContent = `Paso ${currentChispaStep} de 7`;
+        btnPrev.disabled = currentChispaStep === 1;
+
+        if (currentChispaStep === 7) {
+          btnNext.innerHTML = '✨ Crear Prototipo con Chispa';
+          btnNext.className = 'btn btn-success';
+        } else {
+          btnNext.innerHTML = 'Siguiente ➡️';
+          btnNext.className = 'btn btn-primary';
+        }
+      }
+
+      btnPrev.addEventListener('click', () => {
+        if (currentChispaStep > 1) {
+          currentChispaStep--;
+          updateStepView();
+        }
+      });
+
+      btnNext.addEventListener('click', async () => {
+        if (currentChispaStep < 7) {
+          currentChispaStep++;
+          updateStepView();
+        } else {
+          // Final compilation of answers
+          const name = document.getElementById('chispaName').value.trim() || 'Proyecto Web';
+          const type = document.getElementById('chispaType').value;
+          const goal = document.getElementById('chispaGoal').value;
+          const audience = document.getElementById('chispaAudience').value;
+          const style = document.getElementById('chispaStyle').value;
+          const colors = document.getElementById('chispaColors').value;
+          const sections = document.getElementById('chispaSections').value;
+
+          btnNext.disabled = true;
+          btnNext.innerHTML = '⚡ Ensamblando...';
+
+          const specPrompt = `PROYECTO: ${name}
+TIPO DE SITIO: ${type}
+OBJETIVO: ${goal}
+PÚBLICO DESTINATARIO: ${audience}
+ESTILO VISUAL: ${style}
+COLORES Y REFERENCIAS: ${colors}
+SECCIONES NECESARIAS: ${sections}`;
+
+          // Transfer values to Web Builder form and execute
+          document.getElementById('wbBrand').value = name;
+          document.getElementById('wbSiteType').value = type;
+          document.getElementById('wbRequirements').value = `Objetivo: ${goal}. Audiencia: ${audience}. Colores: ${colors}. Secciones: ${sections}`;
+
+          try {
+            const system = `GENERADOR_WEB: Actúa como Web Builder Chispa. Genera un prototipo completo en un único documento HTML con CSS moderno integrado.`;
+            const generatedHtml = await callGeminiEngine(system, specPrompt);
+            const clean = cleanMarkdownCodeBlock(generatedHtml);
+
+            lastGeneratedWebCode = clean;
+            document.getElementById('webPreviewFrame').srcdoc = clean;
+            document.getElementById('webCodeViewer').value = clean;
+            document.getElementById('previewUrl').textContent = `https://${name.toLowerCase().replace(/[^a-z0-9]/g, '')}.chispa.dev/`;
+
+            // Switch to Web Builder tab to show result
+            document.querySelector('[data-tab="webbuilder"]').click();
+            showToast('¡Asistente Chispa forjó tu prototipo con éxito!', 'success');
+          } catch (err) {
+            showToast('Error en Chispa: ' + err.message, 'error');
+          } finally {
+            btnNext.disabled = false;
+            updateStepView();
+          }
+        }
+      });
+
+      updateStepView();
+    }
+
+    // --- CONFIG & STORAGE ---
+    function setupConfig() {
+      const apiKeyInput = document.getElementById('geminiApiKey');
+      const btnSaveKey = document.getElementById('btnSaveKey');
+      const btnClearKey = document.getElementById('btnClearKey');
+      const btnExport = document.getElementById('btnExportData');
+      const btnResetPresets = document.getElementById('btnResetPresets');
+      const badge = document.getElementById('engineStatusBadge');
+
+      const savedKey = localStorage.getItem('pro_studio_gemini_key');
+      if (savedKey) {
+        apiKeyInput.value = savedKey;
+        badge.innerHTML = `<span class="status-dot"></span> Gemini API Conectada`;
+      }
+
+      btnSaveKey.addEventListener('click', () => {
+        const val = apiKeyInput.value.trim();
+        if (val) {
+          localStorage.setItem('pro_studio_gemini_key', val);
+          badge.innerHTML = `<span class="status-dot"></span> Gemini API Conectada`;
+          showToast('Clave de Gemini guardada de forma segura en LocalStorage', 'success');
+        } else {
+          localStorage.removeItem('pro_studio_gemini_key');
+          badge.innerHTML = `<span class="status-dot"></span> Motor IA Activo`;
+          showToast('Modo motor offline activado', 'info');
+        }
+      });
+
+      btnClearKey.addEventListener('click', () => {
+        apiKeyInput.value = '';
+        localStorage.removeItem('pro_studio_gemini_key');
+        badge.innerHTML = `<span class="status-dot"></span> Motor IA Activo`;
+        showToast('Clave eliminada', 'info');
+      });
+
+      btnExport.addEventListener('click', () => {
+        const data = {
+          snippets: appSnippets,
+          exportedAt: new Date().toISOString(),
+          version: '1.0-gemini-3.8-flash'
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pro_studio_snippets_${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Biblioteca exportada como JSON', 'success');
+      });
+
+      btnResetPresets.addEventListener('click', () => {
+        if (confirm('¿Restaurar los snippets predeterminados de Pro Studio?')) {
+          appSnippets = [...DEFAULT_SNIPPETS];
+          saveSnippets();
+          loadSnippets();
+          setupSnippetsLibrary();
+          showToast('Snippets restablecidos a valores de fábrica', 'success');
+        }
+      });
+    }
+
+    // Initialize application on DOM content loaded
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

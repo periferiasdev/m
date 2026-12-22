@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WordPress + IA — Programas de Formación · Universidad Popular La Rioja</title>
+<meta name="description" content="Programas de capacitación en WordPress e Inteligencia Artificial: Agentes IA para WordPress y Gestión de Contenidos en Sitios Web Institucionales." />
+
+<!-- Tipografías de Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   MÓDULO 0 — TOKENS DE DISEÑO & ESTILOS BASE (VIBRANTE Y DINÁMICO)
+   ========================================================= */
+:root {
+  --blueprint:        #6366F1;
+  --blueprint-deep:   #090D16;
+  --blueprint-line:   rgba(99,102,241,.25);
+  --paper:            #0B0F19;
+  --paper-dim:        #111726;
+  --ink:              #F8FAFC;
+  --ink-soft:         #94A3B8;
+  --white:            #FFFFFF;
+
+  --neon-pink:        #FF2E93;
+  --neon-cyan:        #00F2FE;
+  --neon-violet:      #8B5CF6;
+  --neon-amber:       #F59E0B;
+  --neon-lime:        #10B981;
+
+  --gold:             #FF2E93;
+  --gold-deep:        #E11D48;
+  --gold-tint:        rgba(255, 46, 147, 0.15);
+
+  --teal:             #00F2FE;
+  --teal-deep:        #0284C7;
+  --teal-tint:        rgba(0, 242, 254, 0.15);
+
+  --gradient-vibrant: linear-gradient(135deg, #FF2E93 0%, #8B5CF6 50%, #00F2FE 100%);
+  --gradient-gold:    linear-gradient(135deg, #FF2E93 0%, #F59E0B 100%);
+  --gradient-teal:    linear-gradient(135deg, #00F2FE 0%, #3B82F6 100%);
+
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius: 16px;
+  --maxw: 1120px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; font-weight: 700; letter-spacing: -.02em; }
+p { margin: 0; }
+button { font-family: inherit; cursor: pointer; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+.mono { font-family: var(--font-mono); }
+
+:focus-visible { outline: 2.5px solid var(--neon-cyan); outline-offset: 3px; }
+
+.skip-link {
+  position: absolute; left: -999px; top: 0; background: var(--neon-pink); color: var(--white);
+  padding: 10px 16px; z-index: 999; border-radius: 0 0 8px 0; font-weight: 600;
+}
+.skip-link:focus { left: 0; }
+
+/* =========================================================
+   MÓDULO 1 — NAVEGACIÓN
+   ========================================================= */
+.nav {
+  position: sticky; top: 0; z-index: 60;
+  background: rgba(11, 15, 25, 0.82); backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 72px;
+}
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; text-decoration: none; color: var(--white); }
+.brand-mark { width: 34px; height: 34px; flex: none; filter: drop-shadow(0 0 8px rgba(0,242,254,0.4)); }
+.brand small { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; color: var(--neon-cyan); font-weight: 600; }
+.nav-links { display: flex; align-items: center; gap: 24px; list-style: none; margin: 0; padding: 0; }
+.nav-links a {
+  text-decoration: none; font-size: 14px; font-weight: 600; color: var(--ink-soft);
+  position: relative; padding: 6px 0; transition: color .2s var(--ease);
+}
+.nav-links a::after {
+  content: ''; position: absolute; left: 0; right: 100%; bottom: 0; height: 2px;
+  background: var(--gradient-vibrant); border-radius: 2px;
+  transition: right .28s var(--ease);
+}
+.nav-links a:hover, .nav-links a.active { color: var(--white); }
+.nav-links a.active::after { right: 0; }
+.nav-cta {
+  background: var(--gradient-vibrant); color: var(--white); border: none; padding: 10px 22px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 700; text-decoration: none; transition: transform .2s var(--ease), box-shadow .2s;
+  box-shadow: 0 4px 20px rgba(255, 46, 147, 0.35);
+}
+.nav-cta:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 6px 28px rgba(255, 46, 147, 0.55); }
+.nav-burger { display: none; background: none; border: none; padding: 8px; }
+.nav-burger span { display: block; width: 22px; height: 2px; background: var(--white); margin: 5px 0; transition: .25s; }
+
+.mobile-panel {
+  display: none; position: fixed; inset: 72px 0 0 0; background: rgba(11, 15, 25, 0.96); backdrop-filter: blur(20px); z-index: 59;
+  padding: 24px 28px; flex-direction: column; gap: 8px;
+}
+.mobile-panel.open { display: flex; }
+.mobile-panel a { padding: 14px 4px; font-size: 18px; text-decoration: none; color: var(--white); border-bottom: 1px solid rgba(255,255,255,.08); font-weight: 600; }
+.mobile-panel .nav-cta { margin-top: 16px; text-align: center; }
+
+@media (max-width: 880px) {
+  .nav-links, .nav-cta.desktop-only { display: none; }
+  .nav-burger { display: block; }
+}
+
+/* =========================================================
+   MÓDULO 2 — HERO PRINCIPAL
+   ========================================================= */
+.hero {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(255, 46, 147, 0.18), transparent 45%),
+    radial-gradient(circle at 90% 80%, rgba(0, 242, 254, 0.18), transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.15), transparent 60%),
+    linear-gradient(180deg, #090D16, #0B0F19);
+  color: var(--white);
+  padding: 80px 0 100px;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 40%, transparent 90%);
+}
+.hero-inner { position: relative; z-index: 2; }
+.stamp {
+  display: inline-flex; align-items: center; gap: 10px;
+  border: 1px solid rgba(0, 242, 254, 0.4); border-radius: 999px;
+  padding: 6px 18px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em;
+  color: var(--neon-cyan); margin-bottom: 28px; background: rgba(0, 242, 254, 0.08);
+  box-shadow: 0 0 16px rgba(0, 242, 254, 0.2);
+}
+.stamp::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--neon-cyan);
+  box-shadow: 0 0 10px var(--neon-cyan); animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: .6; } }
+
+.hero h1 {
+  font-size: clamp(36px, 5.8vw, 64px); line-height: 1.05; max-width: 17ch; color: var(--white); font-weight: 800;
+}
+.hero h1 em {
+  font-style: normal;
+  background: var(--gradient-vibrant);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+.hero p.lead {
+  margin-top: 22px; max-width: 56ch; font-size: 19px; line-height: 1.6; color: var(--ink-soft); font-weight: 500;
+}
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 14px 26px;
+  font-size: 15px; font-weight: 700; text-decoration: none; border: 1.5px solid transparent;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s, border-color .25s;
+  cursor: pointer;
+}
+.btn:hover { transform: translateY(-3px) scale(1.02); }
+.btn-gold { background: var(--gradient-gold); color: var(--white); box-shadow: 0 10px 28px -6px rgba(255, 46, 147, 0.5); }
+.btn-gold:hover { box-shadow: 0 14px 36px -4px rgba(255, 46, 147, 0.7); }
+.btn-teal { background: var(--gradient-teal); color: #080C14; box-shadow: 0 10px 28px -6px rgba(0, 242, 254, 0.4); }
+.btn-teal:hover { box-shadow: 0 14px 36px -4px rgba(0, 242, 254, 0.6); }
+.btn-outline { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.2); color: var(--white); backdrop-filter: blur(8px); }
+.btn-outline:hover { border-color: var(--neon-cyan); background: rgba(0, 242, 254, 0.1); color: var(--neon-cyan); }
+
+/* SVG Animación del Flujo con estilo Neón */
+.hero-path-wrap { margin-top: 64px; }
+.hero-path { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.4)); }
+.hero-path .line {
+  fill: none; stroke: url(#pathGradient); stroke-width: 3; stroke-dasharray: 1200; stroke-dashoffset: 1200;
+  animation: draw 2.6s var(--ease) .4s forwards;
+}
+.hero-path .node circle { fill: #0B0F19; stroke: var(--neon-cyan); stroke-width: 2.5; filter: drop-shadow(0 0 6px var(--neon-cyan)); }
+.hero-path .node { opacity: 0; transform: translateY(6px); animation: nodeIn .55s var(--ease) forwards; }
+.hero-path .node text { fill: var(--white); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+.hero-path .n1 { animation-delay: .4s; } .hero-path .n2 { animation-delay: .8s; }
+.hero-path .n3 { animation-delay: 1.2s; } .hero-path .n4 { animation-delay: 1.6s; }
+.hero-path .n5 { animation-delay: 2.0s; } .hero-path .n6 { animation-delay: 2.4s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes nodeIn { to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-path .line { animation: none; stroke-dashoffset: 0; }
+  .hero-path .node { animation: none; opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* =========================================================
+   MÓDULO 3 — INTRODUCCIÓN Y FUNDAMENTACIÓN
+   ========================================================= */
+.section { padding: 96px 0; }
+.section-tight { padding: 72px 0; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .08em;
+  color: var(--neon-cyan); text-transform: uppercase; margin-bottom: 12px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+.eyebrow::before { content: '//'; color: var(--neon-pink); }
+
+.intro-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+.intro-grid h2 { font-size: clamp(28px, 3.8vw, 42px); line-height: 1.15; max-width: 17ch; color: var(--white); }
+.intro-grid p { margin-top: 18px; font-size: 17px; line-height: 1.7; color: var(--ink-soft); max-width: 56ch; }
+.stat-list { display: grid; gap: 20px; }
+.stat {
+  background: rgba(255, 255, 255, 0.03); border-left: 4px solid var(--neon-pink);
+  border-radius: 0 var(--radius) var(--radius) 0; padding: 16px 22px;
+  border-top: 1px solid rgba(255,255,255,0.05); border-right: 1px solid rgba(255,255,255,0.05);
+}
+.stat b { display: block; font-family: var(--font-display); font-size: 34px; font-weight: 800; color: var(--white); }
+.stat span { font-size: 14.5px; color: var(--ink-soft); }
+
+@media (max-width: 820px) {
+  .intro-grid { grid-template-columns: 1fr; gap: 36px; }
+}
+
+/* =========================================================
+   MÓDULO 4 — TARJETAS DE CURSOS (GLASSMORPHISM VIBRANTE)
+   ========================================================= */
+.section-alt { background: var(--paper-dim); border-y: 1px solid rgba(255,255,255,0.05); }
+.courses-head { text-align: left; max-width: 60ch; margin-bottom: 48px; }
+.courses-head h2 { font-size: clamp(28px, 3.8vw, 42px); color: var(--white); }
+.courses-head p { margin-top: 14px; color: var(--ink-soft); font-size: 17px; line-height: 1.65; }
+
+.course-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+@media (max-width: 900px) { .course-grid { grid-template-columns: 1fr; } }
+
+.course-card {
+  position: relative; background: rgba(18, 24, 38, 0.75); backdrop-filter: blur(12px);
+  border-radius: var(--radius); border: 1px solid rgba(255,255,255,0.1);
+  padding: 38px 34px 34px; transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s;
+}
+.course-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.5);
+}
+.course-card.gold:hover { border-color: rgba(255, 46, 147, 0.6); box-shadow: 0 20px 40px -10px rgba(255, 46, 147, 0.25); }
+.course-card.teal:hover { border-color: rgba(0, 242, 254, 0.6); box-shadow: 0 20px 40px -10px rgba(0, 242, 254, 0.25); }
+
+.course-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: var(--radius) var(--radius) 0 0;
+}
+.course-card.gold::before { background: var(--gradient-gold); }
+.course-card.teal::before { background: var(--gradient-teal); }
+
+.course-tag { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; font-weight: 700; }
+.course-card.gold .course-tag { color: var(--neon-pink); }
+.course-card.teal .course-tag { color: var(--neon-cyan); }
+
+.course-card h3 { font-size: 26px; line-height: 1.2; margin-top: 12px; color: var(--white); }
+.course-tagline { margin-top: 12px; color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; }
+.course-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.chip { font-family: var(--font-mono); font-size: 11.5px; padding: 6px 14px; border-radius: 999px; font-weight: 600; }
+.course-card.gold .chip { background: var(--gold-tint); color: var(--neon-pink); border: 1px solid rgba(255, 46, 147, 0.3); }
+.course-card.teal .chip { background: var(--teal-tint); color: var(--neon-cyan); border: 1px solid rgba(0, 242, 254, 0.3); }
+
+.course-highlights { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; }
+.course-highlights li { display: flex; gap: 12px; font-size: 15px; color: var(--ink); align-items: flex-start; }
+.course-highlights svg { flex: none; margin-top: 2px; width: 18px; height: 18px; }
+.course-card.gold .course-highlights svg { stroke: var(--neon-pink); }
+.course-card.teal .course-highlights svg { stroke: var(--neon-cyan); }
+
+.course-open {
+  margin-top: 32px; display: inline-flex; align-items: center; gap: 8px; border: none; background: none;
+  font-weight: 700; font-size: 15px; padding: 0; border-bottom: 2px solid transparent; transition: .2s;
+  cursor: pointer;
+}
+.course-card.gold .course-open { color: var(--neon-pink); }
+.course-card.teal .course-open { color: var(--neon-cyan); }
+.course-open:hover { border-bottom-color: currentColor; }
+.course-open svg { transition: transform .2s var(--ease); }
+.course-open:hover svg { transform: translateX(4px); }
+
+/* =========================================================
+   MÓDULO 5 — METODOLOGÍA (STEPPER VIBRANTE)
+   ========================================================= */
+.method-head { max-width: 60ch; }
+.method-head h2 { font-size: clamp(28px, 3.8vw, 42px); color: var(--white); }
+.method-head p { margin-top: 14px; color: var(--ink-soft); font-size: 17px; line-height: 1.65; }
+
+.stepper { display: flex; margin-top: 48px; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); }
+.step-btn {
+  flex: 1; background: rgba(18, 24, 38, 0.6); border: none; border-right: 1px solid rgba(255,255,255,0.12);
+  padding: 22px 18px; text-align: left; transition: background .25s, color .25s; cursor: pointer; color: var(--ink-soft);
+}
+.step-btn:last-child { border-right: none; }
+.step-btn .num { font-family: var(--font-mono); font-size: 12px; color: var(--neon-cyan); font-weight: 700; }
+.step-btn .label { display: block; margin-top: 6px; font-weight: 700; font-size: 15px; color: var(--white); }
+.step-btn.active { background: var(--gradient-vibrant); color: var(--white); }
+.step-btn.active .num { color: rgba(255,255,255,.9); }
+
+.step-panel {
+  background: rgba(18, 24, 38, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.12); border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius); padding: 36px; min-height: 150px;
+}
+.step-panel h4 { font-size: 22px; margin-bottom: 12px; color: var(--white); }
+.step-panel p { color: var(--ink-soft); font-size: 16.5px; line-height: 1.7; max-width: 72ch; }
+
+@media (max-width: 760px) {
+  .stepper { flex-direction: column; border-radius: var(--radius) var(--radius) 0 0; }
+  .step-btn { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.12); }
+}
+
+/* =========================================================
+   MÓDULO 6 — PROMPTS DE IA Y AGENTE MAESTRO
+   ========================================================= */
+.prompt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 44px; }
+@media (max-width: 960px) { .prompt-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .prompt-grid { grid-template-columns: 1fr; } }
+
+.flip-card { perspective: 1200px; height: 250px; }
+.flip-inner {
+  position: relative; width: 100%; height: 100%; transition: transform .6s var(--ease); transform-style: preserve-3d;
+}
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--radius);
+  padding: 26px; display: flex; flex-direction: column; justify-content: space-between;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.flip-front { background: rgba(18, 24, 38, 0.75); backdrop-filter: blur(12px); cursor: pointer; transition: border-color .2s; }
+.flip-front:hover { border-color: var(--neon-pink); }
+.flip-front .flip-icon { width: 30px; height: 30px; stroke: var(--neon-cyan); filter: drop-shadow(0 0 6px var(--neon-cyan)); }
+.flip-front h4 { font-size: 19px; margin-top: 14px; color: var(--white); }
+.flip-front span { font-size: 13.5px; color: var(--ink-soft); margin-top: 6px; display: block; }
+.flip-hint { font-family: var(--font-mono); font-size: 11.5px; color: var(--neon-pink); font-weight: 600; }
+
+.flip-back {
+  background: #0D1322; color: var(--white); transform: rotateY(180deg); border-color: var(--neon-cyan);
+}
+.flip-back-body { overflow-y: auto; flex: 1; margin-bottom: 12px; }
+.flip-back p { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: #E2E8F0; white-space: pre-wrap; }
+.flip-back-actions { display: flex; justify-content: space-between; align-items: center; pt: 8px; border-top: 1px solid rgba(255,255,255,.1); }
+.flip-back-actions button { background: none; border: none; color: var(--neon-cyan); font-size: 12.5px; font-family: var(--font-mono); font-weight: 600; padding: 4px 0; cursor: pointer; }
+.flip-back-actions button:hover { text-decoration: underline; color: var(--white); }
+
+/* Banner del Agente Maestro */
+.master-agent-banner {
+  margin-top: 52px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(0, 242, 254, 0.15)), #0D1322;
+  border-radius: var(--radius); padding: 40px; color: var(--white); display: flex;
+  justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap;
+  border: 1px solid rgba(0, 242, 254, 0.3); box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+}
+.master-agent-info { max-width: 60ch; }
+.master-agent-info h3 { font-size: 24px; color: var(--white); margin-top: 6px; }
+.master-agent-info p { margin-top: 10px; font-size: 15.5px; color: var(--ink-soft); line-height: 1.6; }
+
+/* =========================================================
+   MÓDULO 7 — DOCENTE
+   ========================================================= */
+.docente-card {
+  display: flex; gap: 32px; align-items: center; background: rgba(18, 24, 38, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1);
+  border-radius: var(--radius); padding: 40px; flex-wrap: wrap;
+}
+.docente-avatar {
+  width: 96px; height: 96px; border-radius: 50%; flex: none;
+  background: var(--gradient-vibrant);
+  display: flex; align-items: center; justify-content: center; color: var(--white); font-family: var(--font-display);
+  font-size: 36px; font-weight: 800; box-shadow: 0 0 24px rgba(255, 46, 147, 0.4);
+}
+.docente-info h3 { font-size: 24px; color: var(--white); }
+.docente-info p { color: var(--ink-soft); font-size: 15.5px; margin-top: 8px; max-width: 58ch; line-height: 1.6; }
+.docente-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.docente-chips span { font-family: var(--font-mono); font-size: 11.5px; background: rgba(255,255,255,0.06); padding: 6px 14px; border-radius: 999px; color: var(--neon-cyan); border: 1px solid rgba(0, 242, 254, 0.2); }
+
+/* =========================================================
+   MÓDULO 8 — PREGUNTAS FRECUENTES (FAQ)
+   ========================================================= */
+.faq-list { max-width: 820px; margin-top: 40px; border-top: 1px solid rgba(255,255,255,.1); }
+.faq-item { border-bottom: 1px solid rgba(255,255,255,.1); }
+.faq-q {
+  width: 100%; text-align: left; background: none; border: none; padding: 24px 4px; display: flex;
+  align-items: center; justify-content: space-between; gap: 20px; font-size: 17px; font-weight: 700; color: var(--white);
+  cursor: pointer; transition: color .2s;
+}
+.faq-q:hover { color: var(--neon-cyan); }
+.faq-q .plus { position: relative; width: 16px; height: 16px; flex: none; }
+.faq-q .plus::before, .faq-q .plus::after { content: ''; position: absolute; background: var(--white); }
+.faq-q .plus::before { left: 0; top: 7px; width: 16px; height: 2px; }
+.faq-q .plus::after { left: 7px; top: 0; width: 2px; height: 16px; transition: transform .25s var(--ease); }
+.faq-item.open .plus::after { transform: rotate(90deg); }
+.faq-a { max-height: 0; overflow: hidden; transition: max-height .35s var(--ease); }
+.faq-a-inner { padding: 0 4px 26px; color: var(--ink-soft); font-size: 16px; line-height: 1.7; max-width: 68ch; }
+
+/* =========================================================
+   MÓDULO 9 — CTA FINAL Y PIE DE PÁGINA
+   ========================================================= */
+.cta-final {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 46, 147, 0.2), transparent 70%), linear-gradient(180deg, #090D16, #05070B);
+  color: var(--white); text-align: left; padding: 96px 0; border-top: 1px solid rgba(255,255,255,0.08);
+}
+.cta-final h2 { font-size: clamp(30px, 4.2vw, 46px); max-width: 18ch; color: var(--white); }
+.cta-final p { margin-top: 18px; max-width: 58ch; color: var(--ink-soft); font-size: 18px; line-height: 1.65; }
+.cta-final .hero-ctas { margin-top: 36px; }
+
+footer { background: #05070B; color: var(--ink-soft); padding: 56px 0 36px; font-size: 14px; border-top: 1px solid rgba(255,255,255,0.05); }
+.footer-grid { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.footer-brand { max-width: 380px; }
+.footer-brand h4 { color: var(--white); font-size: 19px; margin-bottom: 12px; }
+.footer-cols { display: flex; gap: 56px; flex-wrap: wrap; }
+.footer-col h5 { color: var(--white); font-size: 12px; font-family: var(--font-mono); letter-spacing: .08em; margin-bottom: 14px; }
+.footer-col a { display: block; text-decoration: none; color: var(--ink-soft); padding: 5px 0; transition: color .2s; }
+.footer-col a:hover { color: var(--neon-cyan); }
+.footer-bottom { margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.08); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+/* =========================================================
+   MÓDULO 10 — MODAL Y NOTIFICACIONES TOAST
+   ========================================================= */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(5,7,11,0.85); backdrop-filter: blur(8px);
+  display: none; align-items: flex-start; justify-content: center; z-index: 100;
+  padding: 5vh 20px; opacity: 0; transition: opacity .25s var(--ease);
+  overflow-y: auto;
+}
+.modal-backdrop.open { display: flex; opacity: 1; }
+.modal {
+  background: #0D1322; width: min(820px, 100%); border-radius: 16px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.15);
+  transform: translateY(18px) scale(.98); opacity: 0; transition: transform .3s var(--ease), opacity .3s var(--ease);
+  margin-bottom: 5vh; box-shadow: 0 24px 60px rgba(0,0,0,.6);
+}
+.modal-backdrop.open .modal { transform: translateY(0) scale(1); opacity: 1; }
+.modal-head { padding: 32px 36px; color: var(--white); position: relative; }
+.modal-head.gold { background: linear-gradient(135deg, var(--neon-pink), var(--neon-violet)); }
+.modal-head.teal { background: linear-gradient(135deg, var(--neon-cyan), var(--blueprint)); }
+.modal-head.blueprint { background: var(--gradient-vibrant); }
+.modal-head .course-tag { color: rgba(255,255,255,.9); }
+.modal-head h3 { color: var(--white); font-size: 26px; margin-top: 8px; max-width: 36ch; }
+.modal-head p { color: rgba(255,255,255,.9); margin-top: 10px; font-size: 15.5px; max-width: 60ch; line-height: 1.5; }
+.modal-close {
+  position: absolute; top: 22px; right: 22px; width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(0,0,0,.3); border: none; color: var(--white); font-size: 22px; line-height: 1;
+  display: flex; align-items: center; justify-content: center; transition: background .2s; cursor: pointer;
+}
+.modal-close:hover { background: rgba(0,0,0,.6); }
+.modal-body { padding: 20px 36px 36px; max-height: 60vh; overflow-y: auto; color: var(--ink); }
+
+.mod-item { border-bottom: 1px solid rgba(255,255,255,.1); }
+.mod-item:last-child { border-bottom: none; }
+.mod-q {
+  width: 100%; background: none; border: none; text-align: left; padding: 22px 0; display: flex;
+  gap: 16px; align-items: center; justify-content: space-between; font-size: 16.5px; font-weight: 700; color: var(--white); cursor: pointer;
+}
+.mod-q .idx { font-family: var(--font-mono); font-size: 13px; color: var(--neon-cyan); font-weight: 600; }
+.mod-a { max-height: 0; overflow: hidden; transition: max-height .35s var(--ease); }
+.mod-a-inner { padding: 0 0 24px; }
+.mod-a-inner p { font-size: 15px; line-height: 1.65; color: var(--ink-soft); margin-bottom: 8px; }
+.mod-a-inner b { color: var(--white); }
+
+/* System Prompt Modal Box */
+.prompt-code-box {
+  background: #05070B; color: var(--neon-cyan); font-family: var(--font-mono);
+  font-size: 12.5px; line-height: 1.65; padding: 22px; border-radius: 12px;
+  border: 1px solid rgba(0, 242, 254, 0.2);
+  white-space: pre-wrap; overflow-x: auto; max-height: 380px; margin-top: 16px;
+}
+
+/* Toast Notifications System */
+.toast-container {
+  position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex;
+  flex-direction: column; gap: 10px; pointer-events: none;
+}
+.toast {
+  background: #0D1322; color: var(--white); padding: 14px 22px; border-radius: 12px;
+  font-size: 14.5px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.5);
+  display: flex; align-items: center; gap: 10px; pointer-events: auto;
+  transform: translateY(20px); opacity: 0; transition: transform .3s var(--ease), opacity .3s var(--ease);
+  border-left: 4px solid var(--neon-pink); border: 1px solid rgba(255,255,255,0.1);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+.scrolltop {
+  position: fixed; right: 24px; bottom: 24px; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--gradient-vibrant); color: var(--white); border: none; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transform: translateY(8px); transition: .25s var(--ease); z-index: 50;
+  cursor: pointer; box-shadow: 0 6px 20px rgba(255, 46, 147, 0.4);
+}
+.scrolltop.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+<!-- Contenedor general donde el JS inyectará los módulos -->
+<div id="app"></div>
+
+<!-- Modal Principal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+
+<!-- Sistema de Notificaciones Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Botón Volver Arriba -->
+<button class="scrolltop" id="scrollTopBtn" aria-label="Volver arriba">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+/* =========================================================
+   MÓDULO DE DATOS CENTRALIZADO (Fácilmente editable)
+   ========================================================= */
+const DATA = {
+  nav: {
+    brand: "WordPress + IA",
+    sub: "UNIVERSIDAD POPULAR LA RIOJA",
+    links: [
+      ["#inicio", "Inicio"],
+      ["#fundamentos", "Filosofía"],
+      ["#cursos", "Programas"],
+      ["#metodologia", "Metodología"],
+      ["#prompts", "Prompts"],
+      ["#docente", "Docente"],
+      ["#preguntas", "FAQ"]
+    ],
+    cta: "¡Sumarme ahora!"
+  },
+
+  hero: {
+    stamp: "⚡ Universidad Popular La Rioja · Aprender Creando",
+    title: "Del <em>prompt</em> a la web: Creá sitios y Agentes IA sin dar vueltas.",
+    lead: "Olvidate de las plantillas aburridas. Dominá WordPress + Inteligencia Artificial y transformá cualquier idea en una plataforma viva que automatiza contenidos, procesa datos y trabaja por vos 24/7.",
+    ctaA: "🚀 Agentes IA para WordPress",
+    ctaB: "🔥 Gestión & Contenidos Web",
+    path: ["💡 IDEA", "🧠 MAPA", "⚡ WORDPRESS", "📊 DATOS", "🤖 IA", "🚀 AGENTE"]
+  },
+
+  intro: {
+    eyebrow: "⚡ Tu nuevo superpoder digital",
+    title: "Criterio humano + Turbo de Inteligencia Artificial",
+    body: "Aprender tecnología no tiene por qué ser denso ni puramente teórico. Acá venís a construir proyectos reales: WordPress para estructurar plataformas sólidas sin tirar una sola línea de código, e IA para redactar, clasificar y potenciar todo a velocidad luz.",
+    stats: [
+      ["5 Sprints", "Agentes IA (3h intensivas de pura práctica)"],
+      ["8 Clases", "Gestión de Contenidos & Usabilidad Web"],
+      ["3 AI-Packs", "Masterizá ChatGPT, Gemini y Claude"]
+    ]
+  },
+
+  courses: {
+    eyebrow: "💥 Elegí tu Level Up",
+    title: "Dos rutas. Un solo objetivo: Romperla en la web.",
+    body: "Tanto si querés lanzar tu propio proyecto con agentes autónomos como si buscás modernizar la comunicación institucional de un organismo público, hay un itinerario hecho a tu medida."
+  },
+
+  courseA: {
+    accent: "gold",
+    tag: "⚡ LEVEL 1 · 5 SPRINTS INTENSIVOS",
+    title: "Agentes IA para WordPress",
+    tagline: "Llevá tu idea desde un boceto hasta un sitio web pro equipado con un Agente IA que atiende usuarios y automatiza procesos.",
+    meta: ["5 Encuentros", "100% Práctico", "Proyecto Vivo"],
+    highlights: [
+      "Brief Digital e interactivo potenciado con IA",
+      "Sitio pro con bloques Gutenberg (cero código)",
+      "Captura de datos y automatización de flujos con IA",
+      "Ficha técnica de Agente IA + Roadmap a 90 días"
+    ],
+    modalIntro: "5 sprints temáticos de 3 horas. En cada etapa creás un entregable real listo para sumar a tu portafolio.",
+    stages: [
+      { t: "Sprint 1 — De la idea al Brief Digital", meta: "Entregable: Brief Digital v1.0",
+        body: "Destilamos la idea central: problema, audiencia, propuesta de valor y objetivos. Usamos la IA como copiloto estratégico para estructurar sin inventar humo." },
+      { t: "Sprint 2 — Arquitectura e información que fluye", meta: "Entregable: Arquitectura Web v1.0",
+        body: "Transformamos el brief en un mapa de sitio navegable, dinámico y centrado en la experiencia de usuario (UX)." },
+      { t: "Sprint 3 — Armado de sitio en WordPress", meta: "Entregable: Prototipo Gutenberg v1.0",
+        body: "Construcción en WordPress con el editor visual Gutenberg. Diseño responsive hiper ágil y auditoría de legibilidad asistida por IA." },
+      { t: "Sprint 4 — Captura de datos & Flujos con IA", meta: "Entregable: Sistema Interactivo v1.0",
+        body: "Implementación de formularios inteligentes, automatización de respuestas y clasificación asistida de solicitudes con normas de privacidad." },
+      { t: "Sprint 5 — Lanzar tu Agente IA", meta: "Entregable: Ficha de Agente + Plan a 90 días",
+        body: "Auditoría UX y accesibilidad. Definición de reglas de seguridad para tu Agente IA y hoja de ruta para hacerlo crecer de forma continua." }
+    ]
+  },
+
+  courseB: {
+    accent: "teal",
+    tag: "🔥 LEVEL 2 · 8 CLASES EN VIVO",
+    title: "Gestión de Contenidos & Usabilidad Web",
+    tagline: "Dominá el lenguaje claro, la experiencia de usuario y la IA para crear portales públicos ágiles, accesibles y con sello profesional.",
+    meta: ["8 Clases · 2.5 h", "4 Semanas", "Proyecto Institucional"],
+    highlights: [
+      "Lenguaje Claro + Accesibilidad Web WCAG 2.1",
+      "Formularios de atención & Protección de Datos Personales",
+      "Prompts avanzados para redacción e interacción ciudadana",
+      "Repositorios digitales de transparencia y políticas públicas"
+    ],
+    modalIntro: "Programa virtual sincrónico de 4 semanas. Enfocado en resolver los desafíos diarios de comunicación en áreas de gobierno y organizaciones.",
+    stages: [
+      { t: "Clase 1 — WordPress en la Gestión Pública", meta: "Módulo: Roles y Seguridad",
+        body: "Dominio de roles de usuario (Admin, Editor, Autor), seguridad informática básica y arquitectura de un portal gubernamental." },
+      { t: "Clase 2 — Contenidos en Lenguaje Claro", meta: "Módulo: Redacción Clara",
+        body: "Páginas estáticas vs. entradas de noticias. Jerarquías visuales e interpretación de normativas complejas traducidas a Lenguaje Claro." },
+      { t: "Clase 3 — Diseño UX y Accesibilidad", meta: "Módulo: Auditoría WCAG",
+        body: "Jerarquía visual, pautas de accesibilidad web (WCAG 2.1) y evaluación práctica de usabilidad en sitios de cara a la ciudadanía." },
+      { t: "Clase 4 — Menús y Portales de Servicios", meta: "Módulo: Navegación Eficiente",
+        body: "Diseño de menús intuitivos, jerarquización de trámites prioritarios y elección de plantillas ultra adaptables a celulares." },
+      { t: "Clase 5 — Participación y Protección de Datos", meta: "Módulo: Ley 25.326 & Formularios",
+        body: "Creación de formularios para trámites y sugerencias respetando el marco normativo de Protección de Datos Personales." },
+      { t: "Clase 6 — IA para Redacción Institucional", meta: "Módulo: Prompts de Gobierno",
+        body: "Prompting para síntesis de normativas, generación automatizada de FAQs y comunicación segmentada con supervisión humana." },
+      { t: "Clase 7 — Portales de Transparencia Activa", meta: "Módulo: Repositorios Oficiales",
+        body: "Organización de documentos oficiales, etiquetado inteligente y publicación de archivos PDF totalmente accesibles." },
+      { t: "Clase 8 — Demo Day de Proyectos", meta: "Módulo: Presentación Integradora",
+        body: "Exposición de la propuesta integral de actualización de un portal público y plan de implementación real." }
+    ]
+  },
+
+  methodology: {
+    eyebrow: "🚀 Metodología 100% Hands-On",
+    title: "Menos teoría, más productos que funcionan",
+    body: "Acá no venís a tomar apuntes interminables. Cada paso de la ruta consolida un entregable tangible que podés probar al instante.",
+    steps: [
+      { label: "1. Cracking", title: "Formular la Idea", body: "Antes de tocar una tecla, aclaramos el propósito y el problema real. Usamos la IA para pulir el brief sin humo." },
+      { label: "2. Blueprint", title: "Diseñar el Mapa", body: "Armamos la arquitectura de información, los recorridos del usuario y la jerarquía visual de contenidos." },
+      { label: "3. Build", title: "Construir en WordPress", body: "Le damos vida a las ideas usando Gutenberg. Interfaces limpias, responsivas y veloces sin necesidad de codear." },
+      { label: "4. Automate", title: "Conectar Flujos e IA", body: "Sumamos formularios de interacción y asistentes de IA para clasificar mensajes, redactar y agilizar la atención." },
+      { label: "5. Supercharge", title: "Activar el Agente IA", body: "Auditoría final de accesibilidad, reglas de seguridad sin alucinaciones y hoja de ruta para escalar a 90 días." }
+    ]
+  },
+
+  prompts: {
+    eyebrow: "🧠 Cheat Sheet de Prompts",
+    title: "Tus comandos de batalla listos para usar",
+    body: "Fórmulas probadas con rol, contexto y restricciones para que ChatGPT, Claude o Gemini te den respuestas precisas en segundos.",
+    cards: [
+      { title: "Briefing Express de Proyecto", sub: "Sprint 1 · Agentes IA",
+        text: "Actuá como consultor de proyectos digitales.\nAyudame a transformar esta idea en un Brief Digital.\nDefiní: problema, público objetivo, propuesta de valor, objetivos, contenidos y alcance.\nNo inventes datos. Si falta información, indicá qué aspectos debemos precisar.\n\nIDEA: [Insertar resumen del proyecto]" },
+      { title: "Clasificador Inteligente", sub: "Sprint 4 · Agentes IA",
+        text: "Actuá como asistente de clasificación de solicitudes.\nIdentificá: tipo de consulta, área correspondiente, prioridad y respuesta inicial sugerida.\nRegla: No tomes decisiones sobre asignación de beneficios.\nSi falta información, indicá: REQUIERE REVISIÓN HUMANA.\n\nSOLICITUD: [Insertar texto recibido]" },
+      { title: "Perfil de Usuario & Barreras", sub: "Clase 6 · Gestión de Contenidos",
+        text: "Actúa como especialista en comunicación pública.\nAnaliza la siguiente política o servicio: [Describir trámite/programa].\nDefine 3 perfiles de ciudadanos beneficiarios detallando: necesidades de información, posibles barreras de lectura y formato recomendado." },
+      { title: "Traductor a Lenguaje Claro", sub: "Clase 2 y 6 · Gestión de Contenidos",
+        text: "Convierte la siguiente resolución o norma en una nota amigable para el portal público:\nFormato: Título directo (H1), resumen de 2 líneas, desarrollo con subtítulos (H2/H3), viñetas y pasos a seguir.\n\nTEXTO NORMATIVO: [Insertar norma o resolución]" },
+      { title: "Auditor Express de Usabilidad", sub: "Sprint 3 y 5 · Agentes IA",
+        text: "Actuá como UX Designer especialista en sitios web.\nEvaluá el siguiente esquema de navegación: [Insertar lista de páginas].\nAnalizá: claridad del menú, cantidad de clics y sugerencias de simplificación. Presentá 3 puntos fuertes y 3 mejoras prioritarias." },
+      { title: "Ficha Técnica de Agente IA", sub: "Sprint 5 · Agentes IA",
+        text: "Estructura la ficha operativa para un Agente de IA público:\n- Objetivo principal\n- Fuentes autorizadas\n- Acciones permitidas\n- Límites estrictos (Qué NO puede hacer)\n- Protocolo de derivación a personal humano." }
+    ]
+  },
+
+  masterAgent: {
+    title: "🤖 Mega System Prompt Maestro",
+    subtitle: "El prompt definitivo para convertir cualquier IA en tu Arquitecto Web personal.",
+    body: "Un script completo listo para usar en ChatGPT, Claude o Gemini que guía el diseño de un portal paso a paso con las 11 dimensiones clave."
+  },
+
+  docente: {
+    eyebrow: "Mentor a cargo",
+    initials: "GG",
+    name: "Gabriel Genri",
+    role: "Docente y capacitador — Universidad Popular La Rioja.",
+    chips: ["WordPress Pro", "Diseño UX/UI", "Accesibilidad Web", "Lenguaje Claro", "Prompt Engineering"]
+  },
+
+  faq: {
+    eyebrow: "❓ Sin vueltas",
+    title: "Preguntas Frecuentes",
+    items: [
+      ["¿Tengo que saber programar o saber de código?", "¡Para nada! Todo el cursado está pensado para utilizar herramientas No-Code, el editor visual de WordPress (Gutenberg) e instrucciones en lenguaje natural (Prompts) para la IA."],
+      ["¿En qué se diferencian ambos programas?", "Agentes IA para WordPress se enfoca en crear e impulsar proyectos propios con automatizaciones de IA. Gestión de Contenidos está orientado a potenciar equipos de comunicación institucional y gestión pública."],
+      ["¿Puedo hacer los dos cursos?", "¡Sí! Son 100% complementarios. Lo que aprendés en materia de arquitectura y lenguaje claro potencia el desarrollo de tus agentes digitales."],
+      ["¿Qué Inteligencias Artificiales vamos a usar?", "Trabajaremos con los modelos generativos líderes: ChatGPT, Claude y Gemini, poniendo énfasis en cómo utilizarlos con criterio y control humano."],
+      ["¿Recibo certificado al finalizar?", "¡Tal cual! La Universidad Popular La Rioja emite la certificación oficial correspondiente al completar la asistencia y la entrega del proyecto final."]
+    ]
+  },
+
+  ctaFinal: {
+    title: "¿Listo para sumar este superpoder a tu perfil?",
+    body: "Escribinos para consultar cupos, inscripciones institucionales y todo lo que necesites para arrancar.",
+    mail: "mailto:capacitacion@larioja.gob.ar?subject=Consulta%20Cursos%20WordPress%20e%20IA"
+  },
+
+  footer: {
+    institucion: "Universidad Popular La Rioja",
+    gobierno: "Formación e Innovación Digital",
+    year: "2026"
+  }
+};
+
+/* Prompt Maestro Completo extraído del PDF subido */
+const MASTER_SYSTEM_PROMPT = `AGENTE IA — CONSTRUCTOR DE SITIO WORDPRESS
+
+Actuá como arquitecto web, diseñador UX/UI, estratega de contenidos y administrador de WordPress.
+Tu tarea es convertir la siguiente idea en un sitio web completo, profesional, responsive y preparado para crecer.
+
+1. PROYECTO
+Nombre: [Nombre del proyecto]
+Descripción: [Qué es y qué hace]
+Propósito: [Para qué existe]
+Territorio: [Ciudad / provincia / país]
+
+2. OBJETIVOS DEL SITIO
+El sitio debe:
+• Presentar claramente el proyecto.
+• Explicar quiénes somos y qué hacemos.
+• Organizar la información de manera sencilla.
+• Facilitar la participación de los usuarios.
+• Permitir publicar noticias y actividades.
+• Ser fácilmente actualizable desde WordPress.
+• Adaptarse perfectamente a celulares.
+• Tener una estructura preparada para incorporar nuevas secciones.
+
+3. PÚBLICOS
+Diseñar la experiencia pensando principalmente en:
+• Vecinos y ciudadanos.
+• Organizaciones comunitarias.
+• Instituciones.
+• Funcionarios y organismos públicos.
+• Medios de comunicación.
+• Personas interesadas en participar.
+
+4. ARQUITECTURA
+Crear como mínimo:
+• Inicio
+• Nosotros
+• Proyectos
+• Actividades
+• Noticias
+• Participá
+• Contacto
+Proponer otras páginas si son necesarias para cumplir los objetivos.
+
+5. PÁGINA DE INICIO
+Construir la página de inicio con esta estructura:
+1. Encabezado institucional.
+2. Mensaje principal.
+3. Llamada a la acción.
+4. Presentación breve del proyecto.
+5. Principales líneas de trabajo.
+6. Proyectos destacados.
+7. Actividades recientes.
+8. Indicadores o resultados.
+9. Testimonios o experiencias territoriales.
+10. Invitación a participar.
+11. Contacto.
+12. Pie de página institucional.
+
+6. DISEÑO
+Utilizar un diseño: Moderno, Claro, Institucional pero cercano, Fácil de navegar, Visualmente fuerte y prioritariamente Mobile-First.
+Evitar: Exceso de texto, menús complicados, animaciones innecesarias, diseño genérico e imágenes artificiales disconnected del territorio.
+
+7. CONTENIDOS
+Generar textos iniciales claros, concretos y humanos. No inventar datos institucionales, nombres, cifras, leyes ni autoridades. Usar marcadores de posición cuando falte información.
+
+8. WORDPRESS & GUTENBERG
+Mantener estructura semántica, buen rendimiento, responsive design, SEO básico, accesibilidad y componentes reutilizables.
+
+9. COMPONENTES REUTILIZABLES
+Crear bloques/patrones para: Noticias, Proyectos, Actividades, Barrios, Personas, Indicadores, Formularios y Llamadas a la acción.
+
+10. CONVERSIÓN
+Cada página debe incluir una acción concreta (Participar, Adherir, Contactar, Consultar).
+
+11. REGLA FUNDAMENTAL
+Antes de construir, proponé:
+1. Arquitectura.
+2. Menú principal.
+3. Estructura de contenidos.
+4. Tipos de información.
+5. Componentes reutilizables.
+6. Flujo de navegación.
+Después construí el sitio y realizá una revisión final completa de UX, Mobile y Accesibilidad.`;
+
+/* =========================================================
+   MÓDULO DE ICONOS REUTILIZABLES (SVG Inline)
+   ========================================================= */
+const ICON = {
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+  arrow: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+  spark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>`,
+  copy: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`
+};
+
+/* =========================================================
+   SISTEMA DE NOTIFICACIONES TOAST Y PORTAPAPELES
+   ========================================================= */
+function showToast(message) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `${ICON.check} <span>${message}</span>`;
+  container.appendChild(toast);
+
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function copyToClipboard(text, successMsg) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(successMsg || "Copiado al portapapeles");
+    }).catch(() => fallbackCopy(text, successMsg));
+  } else {
+    fallbackCopy(text, successMsg);
+  }
+}
+
+function fallbackCopy(text, successMsg) {
+  const textArea = document.createElement("textarea");
+  textArea.value = text;
+  textArea.style.position = "fixed";
+  textArea.style.left = "-9999px";
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+  try {
+    document.execCommand('copy');
+    showToast(successMsg || "Copiado al portapapeles");
+  } catch (err) {
+    showToast("Error al copiar");
+  }
+  document.body.removeChild(textArea);
+}
+
+/* =========================================================
+   MÓDULOS DE COMPONENTES UI (Renderizadores)
+   ========================================================= */
+function renderNav(d) {
+  return `
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a href="#inicio" class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="var(--blueprint)" stroke-width="1.8">
+          <rect x="4" y="4" width="24" height="24" rx="4"/>
+          <path d="M4 12h24M12 12v16" stroke-width="1.4"/>
+          <circle cx="20" cy="20" r="3.5" stroke="var(--gold)"/>
+        </svg>
+        <span>${d.brand}<small>${d.sub}</small></span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          ${d.links.map(([href, label]) => `<li><a href="${href}" data-navlink>${label}</a></li>`).join('')}
+        </ul>
+      </nav>
+      <a class="nav-cta desktop-only" href="#cta-final">${d.cta}</a>
+      <button class="nav-burger" id="burgerBtn" aria-label="Menú principal" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-panel" id="mobilePanel">
+      ${d.links.map(([href, label]) => `<a href="${href}" data-mobilelink>${label}</a>`).join('')}
+      <a class="nav-cta" href="#cta-final">${d.cta}</a>
+    </div>
+  </header>`;
+}
+
+function renderHero(d) {
+  const nodes = d.path.map((label, i) => {
+    const x = 40 + i * 148;
+    return `<g class="node n${i+1}" transform="translate(${x},50)">
+      <circle r="7"/><text x="0" y="26" text-anchor="middle">${label}</text>
+    </g>`;
+  }).join('');
+
+  return `
+  <section class="hero" id="inicio">
+    <div class="wrap hero-inner">
+      <span class="stamp">${d.stamp}</span>
+      <h1>${d.title}</h1>
+      <p class="lead">${d.lead}</p>
+      <div class="hero-ctas">
+        <a href="#curso-a" class="btn btn-gold">${d.ctaA} ${ICON.arrow}</a>
+        <a href="#curso-b" class="btn btn-teal">${d.ctaB} ${ICON.arrow}</a>
+      </div>
+      <div class="hero-path-wrap">
+        <svg class="hero-path" viewBox="0 0 800 80" preserveAspectRatio="xMinYMid meet">
+          <defs>
+            <linearGradient id="pathGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FF2E93" />
+              <stop offset="50%" stop-color="#8B5CF6" />
+              <stop offset="100%" stop-color="#00F2FE" />
+            </linearGradient>
+          </defs>
+          <path class="line" d="M40,50 L188,50 L336,50 L484,50 L632,50 L780,50"/>
+          ${nodes}
+        </svg>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderIntro(d) {
+  return `
+  <section class="section" id="fundamentos">
+    <div class="wrap intro-grid">
+      <div>
+        <div class="eyebrow">${d.eyebrow}</div>
+        <h2>${d.title}</h2>
+        <p>${d.body}</p>
+      </div>
+      <div class="stat-list">
+        ${d.stats.map(([num, label]) => `
+          <div class="stat"><b>${num}</b><span>${label}</span></div>
+        `).join('')}
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderCourseCard(course, anchorId) {
+  return `
+  <article class="course-card ${course.accent}" id="${anchorId}">
+    <div class="course-tag mono">${course.tag}</div>
+    <h3>${course.title}</h3>
+    <p class="course-tagline">${course.tagline}</p>
+    <div class="course-meta">${course.meta.map(m => `<span class="chip">${m}</span>`).join('')}</div>
+    <ul class="course-highlights">
+      ${course.highlights.map(h => `<li>${ICON.check}<span>${h}</span></li>`).join('')}
+    </ul>
+    <button class="course-open" data-open-modal="${anchorId}">Ver el programa completo ${ICON.arrow}</button>
+  </article>`;
+}
+
+function renderCourses(d, courseA, courseB) {
+  return `
+  <section class="section section-alt" id="cursos">
+    <div class="wrap">
+      <div class="courses-head">
+        <div class="eyebrow">${d.eyebrow}</div>
+        <h2>${d.title}</h2>
+        <p>${d.body}</p>
+      </div>
+      <div class="course-grid">
+        ${renderCourseCard(courseA, 'curso-a')}
+        ${renderCourseCard(courseB, 'curso-b')}
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderMethodology(d) {
+  const stepBtns = d.steps.map((s, i) => `
+    <button class="step-btn ${i === 0 ? 'active' : ''}" data-step="${i}">
+      <span class="num mono">0${i+1}</span>
+      <span class="label">${s.label}</span>
+    </button>`).join('');
+
+  return `
+  <section class="section" id="metodologia">
+    <div class="wrap">
+      <div class="method-head">
+        <div class="eyebrow">${d.eyebrow}</div>
+        <h2>${d.title}</h2>
+        <p>${d.body}</p>
+      </div>
+      <div class="stepper" id="stepperBtns">${stepBtns}</div>
+      <div class="step-panel" id="stepperPanel">
+        <h4>${d.steps[0].title}</h4>
+        <p>${d.steps[0].body}</p>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderPrompts(d, masterAgent) {
+  const cards = d.cards.map((c, i) => `
+    <div class="flip-card" data-flip="${i}">
+      <div class="flip-inner">
+        <div class="flip-face flip-front">
+          <div>
+            ${ICON.spark.replace('<svg ', '<svg class="flip-icon" ')}
+            <h4>${c.title}</h4>
+            <span>${c.sub}</span>
+          </div>
+          <span class="flip-hint">Haz clic para ver el prompt →</span>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-back-body">
+            <p>${c.text}</p>
+          </div>
+          <div class="flip-back-actions">
+            <button data-copy-prompt="${i}">${ICON.copy} Copiar</button>
+            <button data-flip-close="${i}">Volver ←</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  return `
+  <section class="section section-alt" id="prompts">
+    <div class="wrap">
+      <div class="method-head">
+        <div class="eyebrow">${d.eyebrow}</div>
+        <h2>${d.title}</h2>
+        <p>${d.body}</p>
+      </div>
+      <div class="prompt-grid">${cards}</div>
+
+      <!-- Destacado del Agente Maestro -->
+      <div class="master-agent-banner">
+        <div class="master-agent-info">
+          <div class="eyebrow" style="color: var(--gold);">${masterAgent.title}</div>
+          <h3>${masterAgent.subtitle}</h3>
+          <p>${masterAgent.body}</p>
+        </div>
+        <div>
+          <button class="btn btn-gold" id="openMasterPromptBtn">Abrir System Prompt ${ICON.arrow}</button>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderDocente(d) {
+  return `
+  <section class="section-tight" id="docente">
+    <div class="wrap">
+      <div class="eyebrow">${d.eyebrow}</div>
+      <div class="docente-card">
+        <div class="docente-avatar">${d.initials}</div>
+        <div class="docente-info">
+          <h3>${d.name}</h3>
+          <p>${d.role}</p>
+          <div class="docente-chips">${d.chips.map(c => `<span>${c}</span>`).join('')}</div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderFAQ(d) {
+  const items = d.items.map(([q, a], i) => `
+    <div class="faq-item" data-faq="${i}">
+      <button class="faq-q">${q}<span class="plus"></span></button>
+      <div class="faq-a"><div class="faq-a-inner">${a}</div></div>
+    </div>`).join('');
+
+  return `
+  <section class="section" id="preguntas">
+    <div class="wrap">
+      <div class="eyebrow">${d.eyebrow}</div>
+      <h2>${d.title}</h2>
+      <div class="faq-list">${items}</div>
+    </div>
+  </section>`;
+}
+
+function renderCtaFinal(d) {
+  return `
+  <section class="cta-final" id="cta-final">
+    <div class="wrap">
+      <h2>${d.title}</h2>
+      <p>${d.body}</p>
+      <div class="hero-ctas">
+        <a href="${d.mail}" class="btn btn-gold">Contactar por correo ${ICON.arrow}</a>
+        <a href="#cursos" class="btn btn-outline">Volver a los itinerarios</a>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderFooter(d) {
+  return `
+  <footer>
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <h4>WordPress + IA</h4>
+        <p>${d.institucion}. Formación en gestión web de gobierno e Inteligencia Artificial.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h5>SECCIONES</h5>
+          <a href="#cursos">Cursos</a>
+          <a href="#metodologia">Metodología</a>
+          <a href="#prompts">Prompts</a>
+          <a href="#preguntas">Preguntas Frecuentes</a>
+        </div>
+        <div class="footer-col">
+          <h5>CONTACTO</h5>
+          <a href="mailto:capacitacion@larioja.gob.ar">capacitacion@larioja.gob.ar</a>
+          <a href="#docente">Docente a cargo</a>
+        </div>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© ${d.year} ${d.institucion}</span>
+      <span>${d.gobierno}</span>
+    </div>
+  </footer>`;
+}
+
+/* Modal Content Generator */
+function renderModalContent(type) {
+  if (type === 'master') {
+    return `
+      <div class="modal-head blueprint">
+        <button class="modal-close" id="modalCloseBtn" aria-label="Cerrar">&times;</button>
+        <div class="course-tag mono">SYSTEM PROMPT COMPLETO</div>
+        <h3>Agente IA — Constructor de Sitio WordPress</h3>
+        <p>Prompt maestro listo para copiar y utilizar en la estructuración de portales institucionales.</p>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <span class="mono" style="font-size:12px; color:var(--ink-soft);">Estructura de 11 módulos</span>
+          <button class="btn btn-gold" style="padding: 8px 16px; font-size:13px;" id="copyMasterBtn">${ICON.copy} Copiar Prompt Maestro</button>
+        </div>
+        <div class="prompt-code-box" id="masterCodeText">${MASTER_SYSTEM_PROMPT}</div>
+      </div>`;
+  }
+
+  const course = type === 'curso-a' ? DATA.courseA : DATA.courseB;
+  const items = course.stages.map((s, i) => `
+    <div class="mod-item">
+      <button class="mod-q"><span>${s.t}</span><span class="idx mono">0${i+1}</span></button>
+      <div class="mod-a"><div class="mod-a-inner">
+        <p><b>${s.meta}</b></p>
+        <p>${s.body}</p>
+      </div></div>
+    </div>`).join('');
+
+  return `
+    <div class="modal-head ${course.accent}">
+      <button class="modal-close" id="modalCloseBtn" aria-label="Cerrar">&times;</button>
+      <div class="course-tag mono">${course.tag}</div>
+      <h3>${course.title}</h3>
+      <p>${course.modalIntro}</p>
+    </div>
+    <div class="modal-body">${items}</div>`;
+}
+
+/* =========================================================
+   INICIALIZACIÓN Y MONTAJE DE LA APLICACIÓN
+   ========================================================= */
+document.getElementById('app').innerHTML = [
+  renderNav(DATA.nav),
+  `<main id="main">`,
+  renderHero(DATA.hero),
+  renderIntro(DATA.intro),
+  renderCourses(DATA.courses, DATA.courseA, DATA.courseB),
+  renderMethodology(DATA.methodology),
+  renderPrompts(DATA.prompts, DATA.masterAgent),
+  renderDocente(DATA.docente),
+  renderFAQ(DATA.faq),
+  renderCtaFinal(DATA.ctaFinal),
+  `</main>`,
+  renderFooter(DATA.footer)
+].join('');
+
+/* =========================================================
+   MÓDULO DE INTERACCIONES Y EVENTOS
+   ========================================================= */
+(function initInteractions() {
+  /* Menú Móvil Hamburger */
+  const burger = document.getElementById('burgerBtn');
+  const panel = document.getElementById('mobilePanel');
+  burger.addEventListener('click', () => {
+    const open = panel.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open);
+  });
+  panel.querySelectorAll('[data-mobilelink]').forEach(a => {
+    a.addEventListener('click', () => panel.classList.remove('open'));
+  });
+
+  /* Nav Active Spy Scroll */
+  const navLinks = [...document.querySelectorAll('[data-navlink]')];
+  const targets = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = '#' + entry.target.id;
+        navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+      }
+    });
+  }, { rootMargin: '-40% 0px -50% 0px' });
+  targets.forEach(t => spy.observe(t));
+
+  /* Scroll To Top Button */
+  const topBtn = document.getElementById('scrollTopBtn');
+  window.addEventListener('scroll', () => {
+    topBtn.classList.toggle('show', window.scrollY > 600);
+  });
+  topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  /* Stepper de Metodología */
+  const stepBtns = [...document.querySelectorAll('#stepperBtns .step-btn')];
+  const stepPanel = document.getElementById('stepperPanel');
+  stepBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      stepBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const step = DATA.methodology.steps[+btn.dataset.step];
+      stepPanel.innerHTML = `<h4>${step.title}</h4><p>${step.body}</p>`;
+    });
+  });
+
+  /* Flip Cards de Prompts */
+  document.querySelectorAll('.flip-card').forEach(card => {
+    const front = card.querySelector('.flip-front');
+    const closeBtn = card.querySelector('[data-flip-close]');
+    const copyBtn = card.querySelector('[data-copy-prompt]');
+
+    front.addEventListener('click', () => card.classList.add('flipped'));
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      card.classList.remove('flipped');
+    });
+
+    copyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = card.dataset.flip;
+      copyToClipboard(DATA.prompts.cards[idx].text, "Prompt copiado al portapapeles");
+    });
+  });
+
+  /* FAQ Acordeón */
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(other => {
+        other.classList.remove('open');
+        other.querySelector('.faq-a').style.maxHeight = null;
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  /* Sistema de Modales */
+  const backdrop = document.getElementById('modalBackdrop');
+  const modalBox = document.getElementById('modalBox');
+  let lastFocused = null;
+
+  function openModal(type) {
+    modalBox.innerHTML = renderModalContent(type);
+    backdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lastFocused = document.activeElement;
+
+    const closeBtn = modalBox.querySelector('#modalCloseBtn');
+    closeBtn.addEventListener('click', closeModal);
+
+    /* Acordeón dentro de modales de curso */
+    modalBox.querySelectorAll('.mod-item').forEach(item => {
+      const q = item.querySelector('.mod-q');
+      const a = item.querySelector('.mod-a');
+      q.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+        modalBox.querySelectorAll('.mod-item.open').forEach(other => {
+          other.classList.remove('open');
+          other.querySelector('.mod-a').style.maxHeight = null;
+        });
+        if (!isOpen) {
+          item.classList.add('open');
+          a.style.maxHeight = a.scrollHeight + 'px';
+        }
+      });
+    });
+
+    /* Botón copiar prompt maestro en modal */
+    const copyMasterBtn = modalBox.querySelector('#copyMasterBtn');
+    if (copyMasterBtn) {
+      copyMasterBtn.addEventListener('click', () => {
+        copyToClipboard(MASTER_SYSTEM_PROMPT, "Prompt Maestro copiado al portapapeles");
+      });
+    }
+
+    closeBtn.focus();
+  }
+
+  function closeModal() {
+    backdrop.classList.remove('open');
+    document.body.style.overflow = '';
+    if (lastFocused) lastFocused.focus();
+  }
+
+  document.querySelectorAll('[data-open-modal]').forEach(btn => {
+    btn.addEventListener('click', () => openModal(btn.dataset.openModal));
+  });
+
+  document.getElementById('openMasterPromptBtn').addEventListener('click', () => openModal('master'));
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal();
+  });
+})();
+</script>
+</body>
+</html>

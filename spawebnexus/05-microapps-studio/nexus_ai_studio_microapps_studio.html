@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nexus AI Studio — MicroApps Studio</title>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: rgba(18, 26, 43, 0.75);
+      --bg-card-hover: rgba(28, 40, 65, 0.85);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(139, 92, 246, 0.5);
+      
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent-purple: #8b5cf6;
+      --accent-purple-glow: rgba(139, 92, 246, 0.35);
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-glow: 0 0 25px rgba(139, 92, 246, 0.15);
+      --sidebar-width: 260px;
+      --sidebar-width-collapsed: 72px;
+      --transition-speed: 0.25s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 10%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(6, 182, 212, 0.06) 0%, transparent 40%);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* App Layout */
+    #sidebar {
+      width: var(--sidebar-width);
+      background: rgba(13, 19, 32, 0.85);
+      backdrop-filter: blur(16px);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      transition: width var(--transition-speed) ease;
+      z-index: 20;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    body.sidebar-collapsed #sidebar {
+      width: var(--sidebar-width-collapsed);
+    }
+
+    .sidebar-header {
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 0 15px var(--accent-purple-glow);
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.4px;
+      background: linear-gradient(to right, #fff, var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: opacity var(--transition-speed);
+    }
+
+    body.sidebar-collapsed .logo-text,
+    body.sidebar-collapsed .nav-text,
+    body.sidebar-collapsed .nav-badge,
+    body.sidebar-collapsed .api-status-info {
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      display: none;
+    }
+
+    .toggle-sidebar-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .toggle-sidebar-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      width: 100%;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(139, 92, 246, 0.15);
+      border-color: rgba(139, 92, 246, 0.3);
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
+    }
+
+    .nav-btn i, .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--accent-purple);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Sidebar Footer */
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .api-status-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .api-status-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Main Content Area */
+    #mainContent {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: rgba(9, 13, 22, 0.6);
+      min-width: 0;
+    }
+
+    /* Topbar */
+    header.topbar {
+      min-height: 64px;
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(13, 19, 32, 0.4);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .model-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(13, 19, 32, 0.75);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+    }
+
+    .model-selector-wrap select {
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      cursor: pointer;
+      width: auto;
+    }
+    .model-selector-wrap select:focus {
+      box-shadow: none;
+    }
+
+    /* Buttons & Inputs UI Elements */
+    .btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      outline: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(139, 92, 246, 0.3);
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-emerald {
+      background: var(--accent-emerald);
+      color: #052e16;
+      font-weight: 700;
+    }
+    .btn-emerald:hover { opacity: 0.92; }
+
+    .btn-cyan {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: rgba(6, 182, 212, 0.35);
+      color: var(--accent-cyan);
+    }
+    .btn-cyan:hover { background: rgba(6, 182, 212, 0.25); }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.3);
+      color: var(--accent-rose);
+    }
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.25);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      background: rgba(13, 19, 32, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+
+    select option {
+      background: #0f172a;
+      color: var(--text-main);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Glass Panels & Modules */
+    .module-container {
+      flex: 1;
+      padding: 24px 28px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .module-view {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out forwards;
+    }
+
+    .module-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      margin-bottom: 20px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+    @media (max-width: 1120px) {
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      #sidebar { width: var(--sidebar-width-collapsed); }
+      .logo-text, .nav-text, .nav-badge, .api-status-info { display: none !important; }
+      .module-container { padding: 16px; }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .badge-purple { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-cyan { background: rgba(6, 182, 212, 0.18); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-success { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-warning { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-rose { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.3); }
+
+    /* Filter Bar */
+    .filter-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: rgba(18, 26, 43, 0.55);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+    }
+
+    .category-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cat-pill:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .cat-pill.active {
+      background: linear-gradient(135deg, var(--accent-purple), #6d28d9);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.35);
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 220px;
+      flex: 1;
+      max-width: 300px;
+    }
+    .search-box input {
+      padding-left: 36px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      font-size: 0.84rem;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    /* MicroApp Card */
+    .app-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.2s;
+    }
+    .app-card:hover {
+      border-color: rgba(139, 92, 246, 0.45);
+      background: var(--bg-card-hover);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* Tabs Component */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active {
+      color: var(--accent-purple);
+      border-bottom-color: var(--accent-purple);
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-body {
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      width: 100%;
+      max-width: 540px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      transform: scale(0.95);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-overlay.open .modal-body { transform: scale(1); }
+
+    /* Runner Sandbox Modal */
+    .modal-runner-body {
+      background: #0d1322;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 94vw;
+      height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      border: 1px solid var(--accent-purple);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      z-index: 200;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body data-spa-module="microapps">
+<!-- Sidebar Navigation -->
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-container">
+      <div class="logo-icon"><i data-lucide="sparkles"></i></div>
+      <span class="logo-text">Nexus · MicroApps</span>
+    </div>
+    <button class="toggle-sidebar-btn" onclick="toggleSidebar()" title="Colapsar panel">
+      <i data-lucide="chevron-left" id="sidebarToggleIcon"></i>
+    </button>
+  </div>
+  <ul class="nav-list">
+    <li class="nav-item">
+      <button class="nav-btn active" id="navBtn-microapps" onclick="switchMicroTab('store')">
+        <i data-lucide="boxes"></i>
+        <span class="nav-text">Catálogo (12)</span>
+        <span class="nav-badge" id="sidebarTotalApps">12</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-btn" onclick="switchMicroTab('installed')">
+        <i data-lucide="layout-grid"></i>
+        <span class="nav-text">Mis Apps</span>
+        <span class="nav-badge" id="sidebarInstalledApps" style="background: var(--accent-emerald); color:#052e16;">2</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-btn" onclick="switchMicroTab('generator')">
+        <i data-lucide="wand-2"></i>
+        <span class="nav-text">Creador IA</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-btn" onclick="switchMicroTab('ide')">
+        <i data-lucide="code-2"></i>
+        <span class="nav-text">Sandbox / IDE</span>
+      </button>
+    </li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="api-status-card" onclick="openApiKeyModal()">
+      <i data-lucide="key" style="color: var(--accent-purple); flex-shrink:0;"></i>
+      <div class="api-status-info" style="display:flex; flex-direction:column; overflow:hidden;">
+        <span style="font-size:0.75rem; font-weight:700; color:var(--text-main);">Gemini API</span>
+        <div style="display:flex; align-items:center; gap:6px; margin-top:3px;">
+          <span class="badge badge-warning" id="apiKeyBadge">Sin Key</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content Viewport -->
+<main id="mainContent">
+  <header class="topbar">
+    <div class="topbar-title">
+      <span id="topbarTitle">MicroApps Studio</span>
+      <span class="badge badge-cyan" id="topbarCatalogCount">12 apps</span>
+    </div>
+    <div class="topbar-actions">
+      <div class="model-selector-wrap" title="Seleccionar modelo de Gemini">
+        <i data-lucide="cpu" style="width:15px; height:15px; color:var(--accent-cyan);"></i>
+        <select id="topbarModelSelect" onchange="handleModelSelectChange(this.value)">
+          <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+          <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+          <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          <option value="__custom__">Personalizado...</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="openApiKeyModal()">
+        <i data-lucide="settings" style="width:14px; height:14px;"></i> Config & API Key
+      </button>
+    </div>
+  </header>
+
+  <div class="module-container">
+    <div class="module-view active" id="mod-microapps">
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tabAppStore" onclick="switchMicroTab('store')">
+          <i data-lucide="shopping-bag" style="width:16px;"></i> Catálogo
+        </button>
+        <button class="tab-btn" id="tabAppInstalled" onclick="switchMicroTab('installed')">
+          <i data-lucide="grid" style="width:16px;"></i> Mis Apps <span class="badge badge-purple" id="badgeAppsCount" style="margin-left:4px;">2</span>
+        </button>
+        <button class="tab-btn" id="tabAppGen" onclick="switchMicroTab('generator')">
+          <i data-lucide="wand-2" style="width:16px;"></i> Creador IA
+        </button>
+        <button class="tab-btn" id="tabAppIDE" onclick="switchMicroTab('ide')">
+          <i data-lucide="code" style="width:16px;"></i> Sandbox / IDE
+        </button>
+      </div>
+
+      <!-- MicroTab 1: Store -->
+      <div class="micro-pane" id="microViewStore">
+        <div class="filter-toolbar">
+          <div class="category-pills" id="categoryPills">
+            <button class="cat-pill active" onclick="setCategoryFilter('Todas')">Todas</button>
+            <button class="cat-pill" onclick="setCategoryFilter('Productividad')">Productividad</button>
+            <button class="cat-pill" onclick="setCategoryFilter('Utilidades')">Utilidades</button>
+            <button class="cat-pill" onclick="setCategoryFilter('Diseño')">Diseño</button>
+            <button class="cat-pill" onclick="setCategoryFilter('Desarrollo')">Desarrollo</button>
+            <button class="cat-pill" onclick="setCategoryFilter('Seguridad')">Seguridad</button>
+          </div>
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input id="storeSearchInput" type="text" placeholder="Buscar microapp..." oninput="renderStoreApps()"/>
+          </div>
+        </div>
+        <div class="grid-3" id="storeAppsGrid"></div>
+      </div>
+
+      <!-- MicroTab 2: Installed -->
+      <div class="micro-pane" id="microViewInstalled" style="display:none;">
+        <div class="grid-3" id="installedAppsGrid"></div>
+      </div>
+
+      <!-- MicroTab 3: AI Generator -->
+      <div class="micro-pane" id="microViewGen" style="display:none;">
+        <div class="glass-panel" style="max-width:680px; margin:0 auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <h3 style="font-weight:700;">Generar Nueva MicroApp con IA</h3>
+            <span class="badge badge-cyan mono" id="genActiveModelBadge">Modelo: gemini-3.8-flash</span>
+          </div>
+          <div class="grid-2" style="gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Nombre de la App</label>
+              <input id="microGenName" placeholder="Ej: Calculadora de Propinas" type="text"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Categoría</label>
+              <select id="microGenCat">
+                <option value="Productividad">Productividad</option>
+                <option value="Utilidades">Utilidades</option>
+                <option value="Diseño">Diseño</option>
+                <option value="Desarrollo">Desarrollo</option>
+                <option value="Seguridad">Seguridad</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descripción / Prompt de Funcionalidad</label>
+            <textarea id="microGenPrompt" placeholder="Ej: Crea un generador de facturas simple con cálculo de IVA, subtotal y botón para imprimir..." rows="5"></textarea>
+          </div>
+          <button class="btn btn-primary" id="btnGenMicroApp" onclick="generateAIMicroApp()" style="width:100%;">
+            <i data-lucide="sparkles" style="width:16px;"></i> Generar e Instalar MicroApp
+          </button>
+        </div>
+      </div>
+
+      <!-- MicroTab 4: IDE -->
+      <div class="micro-pane" id="microViewIDE" style="display:none;">
+        <div class="grid-2">
+          <div class="glass-panel" style="display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <span id="ideFileName" class="mono" style="font-size:0.8rem; color:var(--accent-cyan);">app.html</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-emerald btn-sm" onclick="runIDECode()">
+                  <i data-lucide="play" style="width:14px;"></i> Ejecutar
+                </button>
+                <button class="btn btn-cyan btn-sm" onclick="openIDEFullscreen()">
+                  <i data-lucide="maximize-2" style="width:14px;"></i> Pantalla completa
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="downloadIDECode()">
+                  <i data-lucide="download" style="width:14px;"></i> .html
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="saveIDEApp()">
+                  <i data-lucide="save" style="width:14px;"></i> Guardar
+                </button>
+              </div>
+            </div>
+            <textarea id="ideCodeText" rows="20" class="mono" style="font-size:0.78rem; line-height:1.5; flex:1;" placeholder="Selecciona una app para editar o escribe código HTML/CSS/JS aquí..."></textarea>
+          </div>
+          <div class="glass-panel" style="padding:0; overflow:hidden; display:flex; flex-direction:column; min-height:480px;">
+            <div style="padding:10px 16px; background:rgba(0,0,0,0.45); border-bottom:1px solid var(--border-color); font-size:0.75rem; font-weight:700; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
+              <span>PREVIEW SANDBOX</span>
+              <button class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:0.7rem;" onclick="openIDEFullscreen()">Expandir</button>
+            </div>
+            <iframe id="idePreviewFrame" style="flex:1; width:100%; border:none; background:#090d16;"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- API Key & Model Config Modal -->
+<div class="modal-overlay" id="modalApiKey" onclick="if(event.target===this) closeApiKeyModal()">
+  <div class="modal-body">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="font-weight:700; font-size:1.1rem;">Configuración de Gemini API</h3>
+      <button onclick="closeApiKeyModal()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:16px;">
+      Configura tu clave de Google Gemini y elige el modelo que utilizará el Creador IA.
+    </p>
+    <div class="form-group">
+      <label class="form-label">Google Gemini API Key</label>
+      <input id="inputApiKey" placeholder="AIzaSy..." type="password"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Modelo de Gemini</label>
+      <select id="modalModelSelect" onchange="toggleCustomModelInput(this.value)">
+        <option value="gemini-3.8-flash">gemini-3.8-flash (Por defecto)</option>
+        <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+        <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+        <option value="__custom__">Otro modelo personalizado...</option>
+      </select>
+    </div>
+    <div class="form-group" id="customModelGroup" style="display:none;">
+      <label class="form-label">Nombre del Modelo Personalizado</label>
+      <input id="inputCustomModel" placeholder="Ej: gemini-3.8-pro" type="text" class="mono"/>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+      <button class="btn btn-secondary" onclick="closeApiKeyModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveApiConfig()">Guardar Configuración</button>
+    </div>
+  </div>
+</div>
+
+<!-- Runner Modal (MicroApps Sandbox Executer) -->
+<div class="modal-overlay" id="modalRunner" onclick="if(event.target===this) closeRunner()">
+  <div class="modal-runner-body">
+    <div style="padding:12px 20px; background:rgba(0,0,0,0.55); border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="runnerIcon" style="font-size:1.25rem;">🚀</span>
+        <span id="runnerTitle" style="font-weight:700; font-size:0.95rem;">MicroApp Sandbox</span>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="closeRunner()">
+        <i data-lucide="x" style="width:14px;"></i> Cerrar App
+      </button>
+    </div>
+    <iframe id="runnerFrame" style="flex:1; width:100%; border:none; background:#090d16;"></iframe>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+  <i data-lucide="check-circle-2" style="width:18px; color:var(--accent-emerald);"></i>
+  <span id="toastText">Notificación</span>
+</div>
+
+<script>
+  const DEFAULT_MODEL = 'gemini-3.8-flash';
+  const PRESET_MODELS = [
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-3-flash-preview',
+    'gemini-2.5-flash',
+    'gemini-2.5-pro'
+  ];
+
+  // 12 MicroApps completas, pulidas y autocontenidas
+  const DEFAULT_APPS = [
+    {
+      id: 'app-calc',
+      name: 'Calculadora Pro',
+      category: 'Utilidades',
+      icon: '🧮',
+      description: 'Calculadora estilizada con historial, porcentaje, borrado y soporte de teclado.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:600px;width:100%}
+.calc{background:#121a2b;border:1px solid rgba(255,255,255,.1);padding:20px;border-radius:18px;width:290px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+#expr{font-size:.82rem;color:#94a3b8;text-align:right;min-height:20px;margin-bottom:4px;word-break:break-all}
+#dis{width:100%;background:#090d16;border:1px solid rgba(255,255,255,.08);border-radius:10px;color:#06b6d4;font-size:1.8rem;font-weight:700;text-align:right;padding:12px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{padding:14px 8px;border:none;border-radius:10px;background:#1e293b;color:#f1f5f9;font-size:1.05rem;font-weight:600;cursor:pointer;transition:.15s}
+button:hover{background:#334155}
+.op{background:#8b5cf6;color:#fff}.op:hover{background:#7c3aed}
+.fn{background:#334155;color:#cbd5e1}
+.eq{background:#10b981;color:#052e16;font-weight:800}.eq:hover{opacity:.9}
+.span2{grid-column:span 2}
+.hist{background:#121a2b;border:1px solid rgba(255,255,255,.1);padding:16px;border-radius:18px;width:220px;max-height:390px;display:flex;flex-direction:column}
+.hist h3{margin:0 0 10px;font-size:.9rem;display:flex;justify-content:space-between;align-items:center}
+.hist-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:.82rem}
+.item{background:#090d16;padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.item:hover{border-color:#8b5cf6}
+</style></head><body><div class="wrap">
+<div class="calc">
+  <div id="expr"></div>
+  <input id="dis" type="text" value="0" readonly>
+  <div class="grid">
+    <button class="fn" onclick="clr()">C</button>
+    <button class="fn" onclick="del()">⌫</button>
+    <button class="fn" onclick="pct()">%</button>
+    <button class="op" onclick="add('/')">÷</button>
+    <button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button class="op" onclick="add('*')">×</button>
+    <button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button class="op" onclick="add('-')">−</button>
+    <button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button class="op" onclick="add('+')">+</button>
+    <button class="span2" onclick="add('0')">0</button><button onclick="add('.')">.</button><button class="eq" onclick="eq()">=</button>
+  </div>
+</div>
+<div class="hist">
+  <h3>Historial <button style="padding:3px 8px;font-size:.7rem" onclick="clearHist()">Limpiar</button></h3>
+  <div class="hist-list" id="histList"><span style="color:#64748b">Sin operaciones</span></div>
+</div></div>
+<script>
+const dis=document.getElementById('dis'),expr=document.getElementById('expr'),histList=document.getElementById('histList');
+let cur='',history=[];
+function upd(){dis.value=cur||'0';}
+function add(v){if(v==='.'&&cur.split(/[+\\-*/]/).pop().includes('.'))return;cur+=v;upd();}
+function clr(){cur='';expr.textContent='';upd();}
+function del(){cur=cur.slice(0,-1);upd();}
+function pct(){if(!cur)return;try{cur=String(Function('return ('+cur+')/100')());upd();}catch(e){}}
+function eq(){if(!cur)return;try{const e=cur;const res=Function('return '+e)();if(!isFinite(res))throw 0;const r=String(Number(res.toFixed(8)));expr.textContent=e+' =';history.unshift({e,r});cur=r;upd();renderHist();}catch(x){dis.value='Error';cur='';}}
+function renderHist(){histList.innerHTML=history.length?history.slice(0,15).map(i=>\`<div class="item" onclick="cur='\${i.r}';upd()"><div style="color:#94a3b8">\${i.e}</div><div style="color:#10b981;font-weight:700">= \${i.r}</div></div>\`).join(''):'<span style="color:#64748b">Sin operaciones</span>';}
+function clearHist(){history=[];renderHist();}
+window.addEventListener('keydown',e=>{if(/[0-9+\\-*/.]/.test(e.key))add(e.key);else if(e.key==='Enter'||e.key==='='){e.preventDefault();eq();}else if(e.key==='Backspace')del();else if(e.key==='Escape')clr();});
+<\/script></body></html>`
+    },
+    {
+      id: 'app-pomodoro',
+      name: 'Reloj Pomodoro Pro',
+      category: 'Productividad',
+      icon: '⏱️',
+      description: 'Modos 25/5/15 min, barra de progreso, contador de sesiones y alerta Web Audio.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#121a2b;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.modes{display:flex;gap:6px;margin-bottom:20px}
+.modes button{flex:1;padding:8px 6px;border:1px solid rgba(255,255,255,.1);background:#090d16;color:#94a3b8;border-radius:10px;cursor:pointer;font-size:.78rem;font-weight:600}
+.modes button.active{background:#8b5cf6;color:#fff;border-color:#8b5cf6}
+#time{font-size:4rem;font-weight:800;margin:10px 0;font-variant-numeric:tabular-nums;color:#f1f5f9}
+.bar{height:8px;background:#090d16;border-radius:99px;overflow:hidden;margin:16px 0 22px}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,#8b5cf6,#06b6d4);transition:width .4s linear}
+.btns{display:flex;gap:8px;justify-content:center}
+.btns button{flex:1;padding:11px;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:.9rem}
+.start{background:#10b981;color:#052e16}.pause{background:#f59e0b;color:#111}.reset{background:#334155;color:#fff}
+.sessions{margin-top:18px;font-size:.82rem;color:#94a3b8}
+</style></head><body><div class="card">
+<div class="modes">
+  <button class="active" onclick="setMode(25,this)">Enfoque 25</button>
+  <button onclick="setMode(5,this)">Corto 5</button>
+  <button onclick="setMode(15,this)">Largo 15</button>
+</div>
+<div id="time">25:00</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="btns">
+  <button class="start" onclick="start()">Iniciar</button>
+  <button class="pause" onclick="pause()">Pausar</button>
+  <button class="reset" onclick="reset()">Reiniciar</button>
+</div>
+<div class="sessions">Sesiones completadas: <strong id="sess" style="color:#06b6d4">0</strong></div>
+</div><script>
+let total=1500,sec=1500,timer=null,sessions=0;
+function beep(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=660;g.gain.setValueAtTime(.2,ctx.currentTime);o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.6);o.stop(ctx.currentTime+.6);}catch(e){}}
+function upd(){const m=Math.floor(sec/60),s=sec%60;document.getElementById('time').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');document.getElementById('fill').style.width=((sec/total)*100)+'%';}
+function setMode(min,btn){pause();document.querySelectorAll('.modes button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');total=min*60;sec=total;upd();}
+function start(){if(timer)return;timer=setInterval(()=>{if(sec>0){sec--;upd();}else{pause();beep();sessions++;document.getElementById('sess').textContent=sessions;}},1000);}
+function pause(){clearInterval(timer);timer=null;}
+function reset(){pause();sec=total;upd();}
+upd();
+<\/script></body></html>`
+    },
+    {
+      id: 'app-notes',
+      name: 'Bloc de Notas Rápido',
+      category: 'Productividad',
+      icon: '📝',
+      description: 'Guardado automático en localStorage, contador, copiar y descarga en .txt.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;height:100vh;display:flex;flex-direction:column;padding:20px;gap:12px}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.head h2{margin:0;font-size:1.1rem;color:#06b6d4}
+.actions{display:flex;gap:8px}
+button{padding:7px 12px;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:.8rem}
+.btn-copy{background:#8b5cf6;color:#fff}.btn-dl{background:#10b981;color:#052e16}.btn-clr{background:#ef4444;color:#fff}
+textarea{flex:1;background:#121a2b;color:#f1f5f9;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;font-size:.95rem;line-height:1.6;resize:none;outline:none}
+textarea:focus{border-color:#8b5cf6}
+.foot{display:flex;justify-content:space-between;font-size:.8rem;color:#94a3b8}
+</style></head><body>
+<div class="head"><h2>📝 Bloc de Notas Rápido</h2><div class="actions">
+<button class="btn-copy" onclick="cp()">Copiar</button>
+<button class="btn-dl" onclick="dl()">Descargar .txt</button>
+<button class="btn-clr" onclick="clr()">Limpiar</button>
+</div></div>
+<textarea id="n" placeholder="Escribe tus notas aquí... se guardan automáticamente."></textarea>
+<div class="foot"><span id="stats">0 palabras · 0 caracteres</span><span id="saved" style="color:#10b981">Guardado</span></div>
+<script>
+const n=document.getElementById('n'),st=document.getElementById('stats'),sv=document.getElementById('saved');
+n.value=localStorage.getItem('nexus_micro_note')||'';
+function upd(){localStorage.setItem('nexus_micro_note',n.value);const w=n.value.trim()?n.value.trim().split(/\\s+/).length:0;st.textContent=w+' palabras · '+n.value.length+' caracteres';sv.textContent='Guardado automáticamente';}
+function cp(){n.select();document.execCommand('copy');sv.textContent='¡Copiado!';}
+function dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([n.value],{type:'text/plain'}));a.download='notas.txt';a.click();}
+function clr(){n.value='';upd();}
+n.addEventListener('input',upd);upd();
+<\/script></body></html>`
+    },
+    {
+      id: 'app-palette',
+      name: 'Generador de Paletas',
+      category: 'Diseño',
+      icon: '🎨',
+      description: '5 colores armónicos, bloqueo individual, copia HEX y exportación CSS.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:18px}
+.pal{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;max-width:720px}
+.sw{flex:1;min-width:110px;height:200px;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;padding:12px;border:1px solid rgba(255,255,255,.15);position:relative;transition:transform .15s}
+.sw:hover{transform:translateY(-4px)}
+.lock{align-self:flex-end;background:rgba(0,0,0,.45);border:none;color:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:.8rem}
+.hex{background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px;text-align:center;font-weight:700;cursor:pointer;font-family:monospace}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button.act{padding:10px 18px;border:none;border-radius:10px;font-weight:700;cursor:pointer}
+.gen{background:#8b5cf6;color:#fff}.exp{background:#10b981;color:#052e16}
+#msg{font-size:.82rem;color:#06b6d4;min-height:18px}
+</style></head><body>
+<h2 style="margin:0">🎨 Generador de Paletas HEX</h2>
+<div class="pal" id="pal"></div>
+<div class="bar"><button class="act gen" onclick="gen()">Nueva Paleta</button><button class="act exp" onclick="expCSS()">Copiar Variables CSS</button></div>
+<div id="msg"></div>
+<script>
+let colors=Array.from({length:5},()=>({hex:rand(),lock:false}));
+function rand(){return '#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0').toUpperCase();}
+function msg(t){document.getElementById('msg').textContent=t;}
+function gen(){colors.forEach(c=>{if(!c.lock)c.hex=rand();});render();}
+function render(){const p=document.getElementById('pal');p.innerHTML='';colors.forEach((c,i)=>{const d=document.createElement('div');d.className='sw';d.style.background=c.hex;d.innerHTML=\`<button class="lock" onclick="colors[\${i}].lock=!colors[\${i}].lock;render()">\${c.lock?'🔒':'🔓'}</button><div class="hex" onclick="copyTxt('\${c.hex}')">\${c.hex}</div>\`;p.appendChild(d);});}
+function copyTxt(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();msg('Copiado: '+t);}
+function expCSS(){const css=':root {\\n'+colors.map((c,i)=>\`  --color-\${i+1}: \${c.hex};\`).join('\\n')+'\\n}';copyTxt(css);msg('Variables CSS copiadas al portapapeles');}
+render();
+<\/script></body></html>`
+    },
+    {
+      id: 'app-json',
+      name: 'Formateador JSON',
+      category: 'Desarrollo',
+      icon: '🧩',
+      description: 'Valida, embellece (2 espacios), minifica JSON, muestra errores y cuenta claves.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;height:100vh;display:flex;flex-direction:column;padding:16px;gap:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{padding:8px 13px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:.8rem}
+.p{background:#8b5cf6;color:#fff}.c{background:#06b6d4;color:#082f49}.e{background:#10b981;color:#052e16}.s{background:#334155;color:#fff}
+textarea{flex:1;background:#121a2b;color:#a5f3fc;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:.85rem;resize:none;outline:none}
+#status{font-size:.82rem;padding:8px 12px;border-radius:8px;background:#121a2b;border:1px solid rgba(255,255,255,.08)}
+.ok{color:#10b981}.err{color:#f43f5e}
+</style></head><body>
+<div class="bar">
+  <button class="p" onclick="fmt(2)">Embellecer (2)</button>
+  <button class="c" onclick="fmt(0)">Minificar</button>
+  <button class="e" onclick="cp()">Copiar</button>
+  <button class="s" onclick="demo()">Ejemplo</button>
+</div>
+<textarea id="t" placeholder='Pega tu JSON aquí, ej: {"nombre":"Nexus","ok":true}'></textarea>
+<div id="status">Listo para validar JSON.</div>
+<script>
+const t=document.getElementById('t'),st=document.getElementById('status');
+function countKeys(o){if(typeof o!=='object'||!o)return 0;return Object.keys(o).reduce((a,k)=>a+1+countKeys(o[k]),0);}
+function fmt(sp){try{const obj=JSON.parse(t.value);t.value=JSON.stringify(obj,null,sp);st.className='ok';st.textContent='JSON válido · Claves totales: '+countKeys(obj);}catch(e){st.className='err';st.textContent='Error JSON: '+e.message;}}
+function cp(){t.select();document.execCommand('copy');st.className='ok';st.textContent='JSON copiado al portapapeles.';}
+function demo(){t.value='{"app":"Nexus Studio","version":2,"modelos":["gemini-3.8-flash","gemini-2.5-pro"],"activo":true}';fmt(2);}
+<\/script></body></html>`
+    },
+    {
+      id: 'app-password',
+      name: 'Generador de Contraseñas',
+      category: 'Seguridad',
+      icon: '🔐',
+      description: 'Longitud (8-32), tipos de caracteres, indicador de fortaleza y copia rápida.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#121a2b;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px;width:100%;max-width:380px}
+.out{display:flex;gap:8px;margin-bottom:14px}
+.out input{flex:1;background:#090d16;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px;color:#06b6d4;font-family:monospace;font-size:1rem;font-weight:700}
+button{border:none;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.cp{background:#10b981;color:#052e16}.gen{background:#8b5cf6;color:#fff;width:100%;margin-top:14px;padding:12px}
+label{display:flex;justify-content:space-between;align-items:center;font-size:.88rem;margin:8px 0;color:#cbd5e1}
+.meter{height:8px;background:#090d16;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.fill{height:100%;width:0%;transition:.25s}
+</style></head><body><div class="card">
+<h3 style="margin:0 0 14px">🔐 Generador Seguro</h3>
+<div class="out"><input id="pw" readonly><button class="cp" onclick="cp()">Copiar</button></div>
+<div class="meter"><div class="fill" id="mf"></div></div>
+<div id="str" style="font-size:.78rem;color:#94a3b8;margin-bottom:12px">Fortaleza: —</div>
+<label>Longitud: <strong id="lv">16</strong></label>
+<input id="len" type="range" min="8" max="32" value="16" style="width:100%" oninput="lv.textContent=this.value;gen()">
+<label>Mayúsculas (A-Z) <input id="up" type="checkbox" checked onchange="gen()"></label>
+<label>Minúsculas (a-z) <input id="lo" type="checkbox" checked onchange="gen()"></label>
+<label>Números (0-9) <input id="nu" type="checkbox" checked onchange="gen()"></label>
+<label>Símbolos (!@#$...) <input id="sy" type="checkbox" checked onchange="gen()"></label>
+<button class="gen" onclick="gen()">Generar Nueva</button>
+</div><script>
+const pw=document.getElementById('pw'),len=document.getElementById('len'),mf=document.getElementById('mf'),str=document.getElementById('str');
+function gen(){let ch='';if(up.checked)ch+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';if(lo.checked)ch+='abcdefghijklmnopqrstuvwxyz';if(nu.checked)ch+='0123456789';if(sy.checked)ch+='!@#$%^&*()_+-=[]{}|;:,.<>?';if(!ch){pw.value='';return;}const l=+len.value;let r='';const arr=new Uint32Array(l);crypto.getRandomValues(arr);for(let i=0;i<l;i++)r+=ch[arr[i]%ch.length];pw.value=r;const sc=(up.checked+lo.checked+nu.checked+sy.checked)+(l>=14?1:0)+(l>=20?1:0);const pct=Math.min(100,sc*18);mf.style.width=pct+'%';mf.style.background=sc<=2?'#f43f5e':sc<=4?'#f59e0b':'#10b981';str.textContent='Fortaleza: '+(sc<=2?'Débil':sc<=4?'Media':'Fuerte');}
+function cp(){pw.select();document.execCommand('copy');str.textContent='¡Contraseña copiada!';}
+gen();
+<\/script></body></html>`
+    },
+    {
+      id: 'app-markdown',
+      name: 'Editor Markdown Live',
+      category: 'Productividad',
+      icon: '📄',
+      description: 'Vista dividida con Markdown y preview HTML en tiempo real + copiar HTML.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;height:100vh;display:flex;flex-direction:column;padding:12px;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center}
+button{background:#8b5cf6;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.8rem}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+textarea,.prev{background:#121a2b;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;overflow-y:auto}
+textarea{color:#e2e8f0;font-family:monospace;font-size:.88rem;resize:none;outline:none}
+.prev h1,.prev h2,.prev h3{color:#06b6d4;margin-top:0}
+.prev code{background:#090d16;padding:2px 6px;border-radius:4px;color:#c4b5fd}
+.prev pre{background:#090d16;padding:10px;border-radius:8px;overflow-x:auto}
+.prev a{color:#38bdf8}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><strong>📄 Markdown Live</strong><button onclick="cpHtml()">Copiar HTML</button></div>
+<div class="grid">
+<textarea id="md"># Hola Nexus\n\nEscribe **negrita**, *cursiva* y \`código\`.\n\n- Idea 1\n- Idea 2\n\n[Visitar Web](https://example.com)</textarea>
+<div class="prev" id="prev"></div>
+</div><script>
+const md=document.getElementById('md'),prev=document.getElementById('prev');
+function parse(s){
+  let h=s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  h=h.replace(/\`\`\`([\\s\\S]*?)\`\`\`/g,'<pre><code>$1</code></pre>');
+  h=h.replace(/\`([^\`]+)\`/g,'<code>$1</code>');
+  h=h.replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>');
+  h=h.replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>').replace(/\\*(.+?)\\*/g,'<em>$1</em>');
+  h=h.replace(/\\[([^\\]]+)\\]\\(([^)]+)\\)/g,'<a href="$2" target="_blank">$1</a>');
+  h=h.replace(/^- (.*)$/gm,'<li>$1</li>');
+  return h.replace(/\\n/g,'<br>');
+}
+function upd(){prev.innerHTML=parse(md.value);}
+function cpHtml(){const ta=document.createElement('textarea');ta.value=prev.innerHTML;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+md.addEventListener('input',upd);upd();
+<\/script></body></html>`
+    },
+    {
+      id: 'app-units',
+      name: 'Conversor de Unidades',
+      category: 'Utilidades',
+      icon: '📏',
+      description: 'Convierte longitud, peso y temperatura en tiempo real con precisión.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#121a2b;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px;width:100%;max-width:400px}
+select,input{width:100%;background:#090d16;color:#f1f5f9;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;font-size:.95rem;margin-bottom:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{background:#090d16;border:1px solid rgba(16,185,129,.35);padding:14px;border-radius:12px;text-align:center;font-size:1.5rem;font-weight:800;color:#10b981;margin-top:8px}
+</style></head><body><div class="card">
+<h3 style="margin:0 0 14px">📏 Conversor de Unidades</h3>
+<select id="cat" onchange="loadUnits()">
+  <option value="len">Longitud</option><option value="wt">Peso</option><option value="tmp">Temperatura</option>
+</select>
+<input id="val" type="number" value="1" oninput="conv()">
+<div class="row"><select id="u1" onchange="conv()"></select><select id="u2" onchange="conv()"></select></div>
+<div class="res" id="res">1</div>
+</div><script>
+const units={len:{m:1,km:1000,cm:.01,mi:1609.344,ft:.3048},wt:{kg:1,g:.001,lb:.453592,oz:.0283495},tmp:['°C','°F','K']};
+const cat=document.getElementById('cat'),u1=document.getElementById('u1'),u2=document.getElementById('u2'),val=document.getElementById('val'),res=document.getElementById('res');
+function loadUnits(){const keys=cat.value==='tmp'?units.tmp:Object.keys(units[cat.value]);u1.innerHTML=u2.innerHTML=keys.map(k=>\`<option value="\${k}">\${k}</option>\`).join('');u2.selectedIndex=1;conv();}
+function conv(){const v=parseFloat(val.value)||0;const a=u1.value,b=u2.value;let out=v;if(cat.value==='tmp'){let c=a==='°C'?v:a==='°F'?(v-32)*5/9:v-273.15;out=b==='°C'?c:b==='°F'?c*9/5+32:c+273.15;}else{out=(v*units[cat.value][a])/units[cat.value][b];}res.textContent=Number(out.toFixed(4))+' '+b;}
+loadUnits();
+<\/script></body></html>`
+    },
+    {
+      id: 'app-stopwatch',
+      name: 'Cronómetro & Vueltas',
+      category: 'Productividad',
+      icon: '⏲️',
+      description: 'Cronómetro de precisión (ms), registro de vueltas (laps), pausa y reinicio.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#121a2b;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px;width:100%;max-width:360px;text-align:center}
+#t{font-size:2.6rem;font-weight:800;font-family:monospace;color:#06b6d4;margin:14px 0}
+.btns{display:flex;gap:8px;margin-bottom:14px}
+button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700;cursor:pointer}
+.s{background:#10b981;color:#052e16}.p{background:#f59e0b;color:#111}.l{background:#8b5cf6;color:#fff}.r{background:#334155;color:#fff}
+.laps{max-height:180px;overflow-y:auto;text-align:left;display:flex;flex-direction:column;gap:6px;font-family:monospace;font-size:.85rem}
+.lap{background:#090d16;padding:8px 12px;border-radius:8px;display:flex;justify-content:space-between}
+</style></head><body><div class="card">
+<h3 style="margin:0">⏲️ Cronómetro & Vueltas</h3>
+<div id="t">00:00.00</div>
+<div class="btns">
+  <button class="s" onclick="start()">Iniciar</button>
+  <button class="p" onclick="pause()">Pausa</button>
+  <button class="l" onclick="lap()">Vuelta</button>
+  <button class="r" onclick="reset()">Reset</button>
+</div>
+<div class="laps" id="laps"></div>
+</div><script>
+let elapsed=0,startAt=0,raf=null,laps=[];
+function fmt(ms){const cs=Math.floor((ms%1000)/10),s=Math.floor(ms/1000)%60,m=Math.floor(ms/60000);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(cs).padStart(2,'0');}
+function tick(){elapsed=Date.now()-startAt;document.getElementById('t').textContent=fmt(elapsed);raf=requestAnimationFrame(tick);}
+function start(){if(raf)return;startAt=Date.now()-elapsed;tick();}
+function pause(){if(raf){cancelAnimationFrame(raf);raf=null;}}
+function lap(){if(!elapsed)return;laps.unshift(fmt(elapsed));document.getElementById('laps').innerHTML=laps.map((l,i)=>\`<div class="lap"><span>Vuelta \${laps.length-i}</span><span style="color:#10b981">\${l}</span></div>\`).join('');}
+function reset(){pause();elapsed=0;laps=[];document.getElementById('t').textContent='00:00.00';document.getElementById('laps').innerHTML='';}
+<\/script></body></html>`
+    },
+    {
+      id: 'app-regex',
+      name: 'Probador de Regex',
+      category: 'Desarrollo',
+      icon: '🔎',
+      description: 'Prueba expresiones regulares con flags (g, i, m) y resalta coincidencias en vivo.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;height:100vh;display:flex;flex-direction:column;padding:16px;gap:10px}
+.row{display:flex;gap:8px;align-items:center}
+input[type=text]{flex:1;background:#121a2b;color:#06b6d4;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;font-family:monospace;font-size:.95rem}
+.flags label{margin-left:6px;font-size:.85rem;font-family:monospace}
+textarea{background:#121a2b;color:#f1f5f9;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px;min-height:110px;resize:vertical}
+.out{flex:1;background:#121a2b;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px;overflow-y:auto;white-space:pre-wrap;line-height:1.6}
+mark{background:rgba(139,92,246,.45);color:#fff;padding:1px 3px;border-radius:4px}
+#cnt{font-size:.82rem;color:#10b981;font-weight:700}
+</style></head><body>
+<div class="row">
+  <input id="pat" type="text" value="\\b\\w+@\\w+\\.\\w+\\b" placeholder="Expresión regular..." oninput="run()">
+  <div class="flags">
+    <label><input id="fg" type="checkbox" checked onchange="run()">g</label>
+    <label><input id="fi" type="checkbox" checked onchange="run()">i</label>
+    <label><input id="fm" type="checkbox" onchange="run()">m</label>
+  </div>
+</div>
+<div id="cnt">0 coincidencias</div>
+<textarea id="txt" oninput="run()">Contacto: hola@nexus.ai o soporte@studio.dev\nCorreo inválido: test@</textarea>
+<div class="out" id="out"></div>
+<script>
+const pat=document.getElementById('pat'),txt=document.getElementById('txt'),out=document.getElementById('out'),cnt=document.getElementById('cnt');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function run(){
+  const fl=(fg.checked?'g':'')+(fi.checked?'i':'')+(fm.checked?'m':'');
+  try{
+    const re=new RegExp(pat.value,fl);
+    const t=txt.value;
+    if(!pat.value){out.textContent=t;cnt.textContent='0 coincidencias';return;}
+    const m=t.match(re);cnt.textContent=(m?m.length:0)+' coincidencia(s)';cnt.style.color='#10b981';
+    out.innerHTML=esc(t).replace(re,x=>\`<mark>\${x}</mark>\`);
+  }catch(e){cnt.textContent='Regex inválida: '+e.message;cnt.style.color='#f43f5e';}
+}
+run();
+<\/script></body></html>`
+    },
+    {
+      id: 'app-kanban',
+      name: 'Mini Kanban Personal',
+      category: 'Productividad',
+      icon: '📋',
+      description: 'Tablero de 3 columnas con guardado en localStorage, agregar y mover tarjetas.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;min-height:100vh;padding:16px;display:flex;flex-direction:column;gap:14px}
+.add{display:flex;gap:8px}
+input{flex:1;background:#121a2b;color:#fff;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
+button{border:none;border-radius:8px;cursor:pointer;font-weight:700}
+.add button{background:#8b5cf6;color:#fff;padding:0 16px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1}
+@media(max-width:600px){.board{grid-template-columns:1fr}}
+.col{background:#121a2b;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.col h4{margin:0 0 6px;font-size:.88rem;color:#06b6d4}
+.card{background:#090d16;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;font-size:.86rem}
+.acts{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.acts button{background:#1e293b;color:#cbd5e1;padding:3px 8px;font-size:.75rem}
+.acts button.del{color:#f43f5e}
+</style></head><body>
+<div class="add"><input id="ni" placeholder="Nueva tarea..." onkeydown="if(event.key==='Enter')add()"><button onclick="add()">Agregar</button></div>
+<div class="board">
+  <div class="col"><h4>📌 Por hacer</h4><div id="c0"></div></div>
+  <div class="col"><h4>⚡ En curso</h4><div id="c1"></div></div>
+  <div class="col"><h4>✅ Hecho</h4><div id="c2"></div></div>
+</div><script>
+let tasks=JSON.parse(localStorage.getItem('nexus_mini_kanban')||'[{"id":1,"t":"Probar Nexus MicroApps","s":0}]');
+function save(){localStorage.setItem('nexus_mini_kanban',JSON.stringify(tasks));render();}
+function add(){const v=document.getElementById('ni').value.trim();if(!v)return;tasks.push({id:Date.now(),t:v,s:0});document.getElementById('ni').value='';save();}
+function mv(id,d){const x=tasks.find(i=>i.id===id);if(x){x.s=Math.max(0,Math.min(2,x.s+d));save();}}
+function rm(id){tasks=tasks.filter(i=>i.id!==id);save();}
+function render(){[0,1,2].forEach(c=>document.getElementById('c'+c).innerHTML='');tasks.forEach(x=>{const el=document.createElement('div');el.className='card';el.innerHTML=\`<div>\${x.t}</div><div class="acts">\${x.s>0?\`<button onclick="mv(\${x.id},-1)">←</button>\`:''}\${x.s<2?\`<button onclick="mv(\${x.id},1)">→</button>\`:''}<button class="del" onclick="rm(\${x.id})">✕</button></div>\`;document.getElementById('c'+x.s).appendChild(el);});}
+render();
+<\/script></body></html>`
+    },
+    {
+      id: 'app-qr-text',
+      name: 'Contador & Transformador de Texto',
+      category: 'Utilidades',
+      icon: '🔤',
+      description: 'Analiza palabras, oraciones y lectura, y transforma el texto en un clic.',
+      code: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#090d16;color:#f1f5f9;height:100vh;display:flex;flex-direction:column;padding:16px;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:#121a2b;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px;text-align:center}
+.stat strong{display:block;font-size:1.25rem;color:#06b6d4}
+.stat span{font-size:.72rem;color:#94a3b8}
+textarea{flex:1;background:#121a2b;color:#f1f5f9;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;font-size:.95rem;resize:none;outline:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{padding:8px 12px;border:none;border-radius:8px;background:#1e293b;color:#fff;font-weight:600;cursor:pointer;font-size:.8rem}
+button:hover{background:#8b5cf6}
+</style></head><body>
+<div class="stats">
+  <div class="stat"><strong id="w">0</strong><span>Palabras</span></div>
+  <div class="stat"><strong id="c">0</strong><span>Caracteres</span></div>
+  <div class="stat"><strong id="s">0</strong><span>Oraciones</span></div>
+  <div class="stat"><strong id="rt">0m</strong><span>Lectura</span></div>
+</div>
+<textarea id="t" placeholder="Pega o escribe tu texto aquí..." oninput="upd()"></textarea>
+<div class="btns">
+  <button onclick="tf('up')">MAYÚSCULAS</button>
+  <button onclick="tf('lo')">minúsculas</button>
+  <button onclick="tf('ti')">Título</button>
+  <button onclick="tf('cl')">Limpiar espacios</button>
+  <button onclick="tf('rv')">Invertir</button>
+  <button style="background:#10b981;color:#052e16" onclick="t.select();document.execCommand('copy')">Copiar</button>
+</div><script>
+const t=document.getElementById('t');
+function upd(){const v=t.value;const words=v.trim()?v.trim().split(/\\s+/).length:0;const sents=v.trim()?(v.match(/[.!?]+/g)||[]).length||1:0;document.getElementById('w').textContent=words;document.getElementById('c').textContent=v.length;document.getElementById('s').textContent=sents;document.getElementById('rt').textContent=Math.max(1,Math.ceil(words/200))+'m';}
+function tf(k){if(k==='up')t.value=t.value.toUpperCase();else if(k==='lo')t.value=t.value.toLowerCase();else if(k==='ti')t.value=t.value.toLowerCase().replace(/\\b\\w/g,l=>l.toUpperCase());else if(k==='cl')t.value=t.value.replace(/\\s+/g,' ').trim();else if(k==='rv')t.value=t.value.split('').reverse().join('');upd();}
+upd();
+<\/script></body></html>`
+    }
+  ];
+
+  // Estado persistido en localStorage
+  let storeApps = loadAppsFromStorage();
+  let installedAppIds = loadInstalledFromStorage();
+  let currentCategory = 'Todas';
+
+  function loadAppsFromStorage() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('nexus_store_apps') || 'null');
+      if (Array.isArray(saved) && saved.length > 0) {
+        const merged = [...saved];
+        DEFAULT_APPS.forEach(def => {
+          if (!merged.some(a => a.id === def.id)) merged.push(def);
+        });
+        return merged;
+      }
+    } catch (e) {}
+    return [...DEFAULT_APPS];
+  }
+
+  function saveAppsToStorage() {
+    localStorage.setItem('nexus_store_apps', JSON.stringify(storeApps));
+  }
+
+  function loadInstalledFromStorage() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('nexus_installed_apps') || 'null');
+      if (Array.isArray(saved)) return saved;
+    } catch (e) {}
+    return ['app-calc', 'app-pomodoro'];
+  }
+
+  function saveInstalledToStorage() {
+    localStorage.setItem('nexus_installed_apps', JSON.stringify(installedAppIds));
+  }
+
+  // Gestión de API Key y Modelo Gemini
+  function getApiKey() {
+    return localStorage.getItem('nexus_gemini_key') || '';
+  }
+
+  function getSelectedModel() {
+    return localStorage.getItem('nexus_gemini_model') || DEFAULT_MODEL;
+  }
+
+  function syncModelUI() {
+    const model = getSelectedModel();
+    const topSelect = document.getElementById('topbarModelSelect');
+    const modalSelect = document.getElementById('modalModelSelect');
+    const customInput = document.getElementById('inputCustomModel');
+    const customGroup = document.getElementById('customModelGroup');
+    const genBadge = document.getElementById('genActiveModelBadge');
+
+    if (PRESET_MODELS.includes(model)) {
+      if (topSelect) topSelect.value = model;
+      if (modalSelect) modalSelect.value = model;
+      if (customGroup) customGroup.style.display = 'none';
+    } else {
+      if (topSelect) topSelect.value = '__custom__';
+      if (modalSelect) modalSelect.value = '__custom__';
+      if (customInput) customInput.value = model;
+      if (customGroup) customGroup.style.display = 'flex';
+    }
+
+    if (genBadge) genBadge.textContent = `Modelo: ${model}`;
+  }
+
+  function handleModelSelectChange(val) {
+    if (val === '__custom__') {
+      openApiKeyModal();
+      const modalSelect = document.getElementById('modalModelSelect');
+      if (modalSelect) modalSelect.value = '__custom__';
+      toggleCustomModelInput('__custom__');
+      return;
+    }
+    localStorage.setItem('nexus_gemini_model', val);
+    syncModelUI();
+    showToast(`Modelo activo: ${val}`);
+  }
+
+  function toggleCustomModelInput(val) {
+    const group = document.getElementById('customModelGroup');
+    if (group) group.style.display = val === '__custom__' ? 'flex' : 'none';
+  }
+
+  function checkApiKey() {
+    const key = getApiKey();
+    const badge = document.getElementById('apiKeyBadge');
+    if (!badge) return;
+    if (key) {
+      badge.textContent = 'Key Activa';
+      badge.className = 'badge badge-success';
+    } else {
+      badge.textContent = 'Sin Key';
+      badge.className = 'badge badge-warning';
+    }
+  }
+
+  function openApiKeyModal() {
+    document.getElementById('inputApiKey').value = getApiKey();
+    syncModelUI();
+    document.getElementById('modalApiKey').classList.add('open');
+  }
+
+  function closeApiKeyModal() {
+    document.getElementById('modalApiKey').classList.remove('open');
+    syncModelUI();
+  }
+
+  function saveApiConfig() {
+    const keyVal = document.getElementById('inputApiKey').value.trim();
+    if (keyVal) {
+      localStorage.setItem('nexus_gemini_key', keyVal);
+    } else {
+      localStorage.removeItem('nexus_gemini_key');
+    }
+
+    const modalSel = document.getElementById('modalModelSelect').value;
+    let modelToSave = modalSel;
+    if (modalSel === '__custom__') {
+      const customVal = document.getElementById('inputCustomModel').value.trim();
+      modelToSave = customVal || DEFAULT_MODEL;
+    }
+    localStorage.setItem('nexus_gemini_model', modelToSave);
+
+    checkApiKey();
+    syncModelUI();
+    closeApiKeyModal();
+    showToast(`Configuración guardada (${modelToSave})`);
+  }
+
+  async function callGemini(promptText, systemInstruction = '') {
+    const key = getApiKey();
+    if (!key) {
+      openApiKeyModal();
+      throw new Error('Por favor configura tu Gemini API Key para continuar.');
+    }
+
+    const modelName = getSelectedModel();
+    const payload = { contents: [{ parts: [{ text: promptText }] }] };
+    if (systemInstruction) {
+      payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(key)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson?.error?.message || `Error HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const candidate = data?.candidates?.[0];
+    return candidate?.content?.parts?.map(p => p.text).join('\n') || '';
+  }
+
+  // Navegación & UI
+  function toggleSidebar() {
+    document.body.classList.toggle('sidebar-collapsed');
+    const isCollapsed = document.body.classList.contains('sidebar-collapsed');
+    localStorage.setItem('nexus_sidebar_collapsed', isCollapsed ? 'true' : 'false');
+    const icon = document.getElementById('sidebarToggleIcon');
+    if (icon) {
+      icon.setAttribute('data-lucide', isCollapsed ? 'chevron-right' : 'chevron-left');
+      lucide.createIcons();
+    }
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastText').textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  function updateCounters() {
+    const total = storeApps.length;
+    const installed = installedAppIds.length;
+    const elTotal = document.getElementById('sidebarTotalApps');
+    const elInst = document.getElementById('sidebarInstalledApps');
+    const elTop = document.getElementById('topbarCatalogCount');
+    const elBadge = document.getElementById('badgeAppsCount');
+    if (elTotal) elTotal.textContent = total;
+    if (elInst) elInst.textContent = installed;
+    if (elTop) elTop.textContent = `${total} apps`;
+    if (elBadge) elBadge.textContent = installed;
+  }
+
+  function switchMicroTab(tab) {
+    const map = { store: 'Store', installed: 'Installed', generator: 'Gen', ide: 'IDE' };
+    Object.values(map).forEach(suffix => {
+      const btn = document.getElementById(`tabApp${suffix}`);
+      const pane = document.getElementById(`microView${suffix}`);
+      if (btn) btn.classList.remove('active');
+      if (pane) pane.style.display = 'none';
+    });
+
+    const activeSuffix = map[tab] || 'Store';
+    const activeBtn = document.getElementById(`tabApp${activeSuffix}`);
+    const activePane = document.getElementById(`microView${activeSuffix}`);
+    if (activeBtn) activeBtn.classList.add('active');
+    if (activePane) activePane.style.display = 'block';
+
+    if (tab === 'store') renderStoreApps();
+    if (tab === 'installed') renderInstalledApps();
+    lucide.createIcons();
+  }
+
+  function setCategoryFilter(cat) {
+    currentCategory = cat;
+    document.querySelectorAll('#categoryPills .cat-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.trim() === cat);
+    });
+    renderStoreApps();
+  }
+
+  function renderStoreApps() {
+    const grid = document.getElementById('storeAppsGrid');
+    if (!grid) return;
+    const query = (document.getElementById('storeSearchInput')?.value || '').trim().toLowerCase();
+
+    const filtered = storeApps.filter(app => {
+      const matchCat = currentCategory === 'Todas' || app.category === currentCategory;
+      const matchQuery = !query ||
+        app.name.toLowerCase().includes(query) ||
+        app.description.toLowerCase().includes(query) ||
+        app.category.toLowerCase().includes(query);
+      return matchCat && matchQuery;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="glass-panel" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">No se encontraron MicroApps que coincidan con tu filtro.</div>`;
+    } else {
+      grid.innerHTML = filtered.map(app => {
+        const isInstalled = installedAppIds.includes(app.id);
+        return `
+          <div class="app-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-size:1.85rem;">${app.icon}</span>
+                <span class="badge badge-purple">${app.category}</span>
+              </div>
+              <h4 style="font-weight:700; margin-bottom:6px;">${app.name}</h4>
+              <p style="font-size:0.81rem; color:var(--text-muted); line-height:1.45;">${app.description}</p>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              ${isInstalled
+                ? `<button class="btn btn-emerald btn-sm" style="flex:1;" onclick="runMicroApp('${app.id}')">Ejecutar</button>`
+                : `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="installMicroApp('${app.id}')">Instalar</button>`
+              }
+              <button class="btn btn-secondary btn-sm" title="Editar en IDE" onclick="editAppInIDE('${app.id}')">
+                <i data-lucide="code" style="width:14px;"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    updateCounters();
+    lucide.createIcons();
+  }
+
+  function renderInstalledApps() {
+    const grid = document.getElementById('installedAppsGrid');
+    if (!grid) return;
+    const list = storeApps.filter(a => installedAppIds.includes(a.id));
+
+    if (list.length === 0) {
+      grid.innerHTML = `<div class="glass-panel" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Aún no tienes apps instaladas. Ve al <strong>Catálogo</strong> para instalar algunas.</div>`;
+    } else {
+      grid.innerHTML = list.map(app => `
+        <div class="app-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-size:1.85rem;">${app.icon}</span>
+              <span class="badge badge-success">Instalada</span>
+            </div>
+            <h4 style="font-weight:700; margin-bottom:6px;">${app.name}</h4>
+            <p style="font-size:0.81rem; color:var(--text-muted); line-height:1.45;">${app.description}</p>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+            <button class="btn btn-emerald btn-sm" style="flex:1;" onclick="runMicroApp('${app.id}')">Ejecutar</button>
+            <button class="btn btn-secondary btn-sm" onclick="editAppInIDE('${app.id}')">Editar</button>
+            <button class="btn btn-danger btn-sm" title="Desinstalar" onclick="uninstallMicroApp('${app.id}')">
+              <i data-lucide="trash-2" style="width:14px;"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    updateCounters();
+    lucide.createIcons();
+  }
+
+  function installMicroApp(appId) {
+    if (!installedAppIds.includes(appId)) {
+      installedAppIds.push(appId);
+      saveInstalledToStorage();
+      renderStoreApps();
+      showToast('MicroApp instalada en Mis Apps');
+    }
+  }
+
+  function uninstallMicroApp(appId) {
+    installedAppIds = installedAppIds.filter(id => id !== appId);
+    saveInstalledToStorage();
+    renderInstalledApps();
+    renderStoreApps();
+    showToast('MicroApp desinstalada');
+  }
+
+  function runMicroApp(appId) {
+    const app = storeApps.find(a => a.id === appId);
+    if (!app) return;
+    document.getElementById('runnerIcon').textContent = app.icon;
+    document.getElementById('runnerTitle').textContent = app.name;
+    document.getElementById('modalRunner').classList.add('open');
+    document.getElementById('runnerFrame').srcdoc = app.code;
+  }
+
+  function closeRunner() {
+    document.getElementById('modalRunner').classList.remove('open');
+    document.getElementById('runnerFrame').srcdoc = '';
+  }
+
+  function stripMarkdownFences(raw) {
+    let text = (raw || '').trim();
+    text = text.replace(/^```(?:html|xml)?\s*/i, '').replace(/```\s*$/i, '').trim();
+    return text;
+  }
+
+  async function generateAIMicroApp() {
+    const name = document.getElementById('microGenName').value.trim();
+    const cat = document.getElementById('microGenCat').value;
+    const prompt = document.getElementById('microGenPrompt').value.trim();
+    const btn = document.getElementById('btnGenMicroApp');
+
+    if (!name || !prompt) {
+      showToast('Ingresa un nombre y descripción para la app.');
+      return;
+    }
+
+    btn.disabled = true;
+    const model = getSelectedModel();
+    showToast(`Generando MicroApp con ${model}...`);
+
+    try {
+      const sys = 'Eres un desarrollador web frontend senior. Genera una aplicación HTML/CSS/JS autocontenida completa y funcional en un único archivo con tema oscuro moderno (#090d16, acentos #8b5cf6 y #06b6d4). Devuelve únicamente el código HTML puro sin bloques markdown.';
+      const reqPrompt = `Crea una MicroApp web funcional llamada "${name}".\nCategoría: ${cat}.\nDescripción/Funcionalidades: ${prompt}.`;
+
+      const rawRes = await callGemini(reqPrompt, sys);
+      const cleanCode = stripMarkdownFences(rawRes);
+
+      const newApp = {
+        id: `app-gen-${Date.now()}`,
+        name,
+        category: cat,
+        icon: '✨',
+        description: prompt.length > 90 ? prompt.slice(0, 90) + '...' : prompt,
+        code: cleanCode
+      };
+
+      storeApps.unshift(newApp);
+      installedAppIds.unshift(newApp.id);
+      saveAppsToStorage();
+      saveInstalledToStorage();
+
+      document.getElementById('microGenName').value = '';
+      document.getElementById('microGenPrompt').value = '';
+      showToast('MicroApp creada e instalada con éxito');
+      switchMicroTab('installed');
+    } catch (e) {
+      showToast(`Error: ${e.message}`);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function editAppInIDE(appId) {
+    const app = storeApps.find(a => a.id === appId);
+    if (!app) return;
+    switchMicroTab('ide');
+    document.getElementById('ideFileName').textContent = `${app.id}.html`;
+    document.getElementById('ideCodeText').value = app.code;
+    runIDECode();
+  }
+
+  function runIDECode() {
+    const code = document.getElementById('ideCodeText').value;
+    document.getElementById('idePreviewFrame').srcdoc = code;
+  }
+
+  function openIDEFullscreen() {
+    const code = document.getElementById('ideCodeText').value;
+    const filename = document.getElementById('ideFileName').textContent;
+    if (!code.trim()) {
+      showToast('El editor está vacío.');
+      return;
+    }
+    document.getElementById('runnerIcon').textContent = '🧪';
+    document.getElementById('runnerTitle').textContent = `Preview: ${filename}`;
+    document.getElementById('modalRunner').classList.add('open');
+    document.getElementById('runnerFrame').srcdoc = code;
+  }
+
+  function downloadIDECode() {
+    const code = document.getElementById('ideCodeText').value;
+    const filename = document.getElementById('ideFileName').textContent || 'microapp.html';
+    if (!code.trim()) {
+      showToast('No hay código para descargar.');
+      return;
+    }
+    const blob = new Blob([code], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    showToast(`Descargado: ${filename}`);
+  }
+
+  function saveIDEApp() {
+    const filename = document.getElementById('ideFileName').textContent;
+    const code = document.getElementById('ideCodeText').value;
+    const appId = filename.replace(/\.html$/i, '');
+    const app = storeApps.find(a => a.id === appId);
+
+    if (app) {
+      app.code = code;
+      saveAppsToStorage();
+      showToast('Cambios guardados en la MicroApp');
+    } else {
+      showToast('Código listo en el Sandbox');
+    }
+  }
+
+  // Inicialización
+  window.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('nexus_sidebar_collapsed') === 'true') {
+      document.body.classList.add('sidebar-collapsed');
+    }
+    checkApiKey();
+    syncModelUI();
+    renderStoreApps();
+    lucide.createIcons();
+  });
+</script>
+</body>
+</html>
