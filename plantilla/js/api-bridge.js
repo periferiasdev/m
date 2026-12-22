@@ -64,6 +64,8 @@
   const nativeFetch = window.fetch.bind(window);
   window.fetch = function(input, init = {}) {
     const config = readConfig();
+    const requestInput = input;
+    const isRequest = typeof Request !== "undefined" && input instanceof Request;
     let rawUrl = typeof input === "string" ? input : (input && input.url) || String(input);
     let url;
     try { url = new URL(rawUrl, location.href); } catch (_) { return nativeFetch(input, init); }
@@ -88,6 +90,7 @@
       }
       input = url.href;
     }
+    if (isRequest) return nativeFetch(new Request(url.href, requestInput), options);
     return nativeFetch(input, options);
   };
 
