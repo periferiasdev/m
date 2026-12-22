@@ -198,7 +198,8 @@
             document.getElementById('settings-modal').classList.add('hidden');
         }
 
-        function saveApiKey() {
+        function saveApiKey() { window.MADRE_API?.openSettings?.(); return;
+        
             const key = document.getElementById('api-key-input').value.trim();
             if (key) {
                 localStorage.setItem(STORAGE_KEY_API, key);
