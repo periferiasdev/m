@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b16">
+  <meta name="description" content="Nexus Hub · Entorno unificado de aplicaciones PeriferiasDev">
+  <title>NEXUS HUB · MADRE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../plantilla/css/folder-launcher.css">
+</head>
+<body>
+  <div id="folderLauncher">
+    <div class="fl-backdrop" id="folderBackdrop"></div>
+    <aside class="fl-sidebar" aria-label="Navegación Nexus Hub">
+      <a class="fl-brand" href="#inicio">
+        <span class="fl-brand-mark">N</span>
+        <span>NEXUS<small>PERIFERIAS · HUB</small></span>
+      </a>
+      <div class="fl-side-label">ESPACIO DE TRABAJO</div>
+      <nav id="folderNav" aria-label="Aplicaciones"></nav>
+      <div class="fl-sidebar-foot">Aplicaciones integradas<br>GitHub Pages · PeriferiasDev</div>
+    </aside>
+    <main class="fl-main">
+      <header class="fl-top">
+        <button id="folderMenu" class="fl-menu" aria-label="Abrir menú">☰</button>
+        <button id="folderBack" aria-label="Atrás" title="Atrás">←</button>
+        <button id="folderForward" aria-label="Adelante" title="Adelante">→</button>
+        <small>NEXUS HUB /</small><strong id="folderTitle">Inicio</strong>
+      </header>
+      <section class="fl-content">
+        <section class="fl-welcome" id="folderWelcome">
+          <div class="fl-eyebrow">SUITE DE DESARROLLO Y PRODUCCIÓN</div>
+          <h1>Un hub.<br><em>Múltiples entornos.</em></h1>
+          <p>Accedé a las herramientas Nexus, desarrollo web, productividad, auditoría e inventario desde un único espacio de trabajo.</p>
+          <div id="folderGrid"></div>
+        </section>
+        <section class="fl-stage" id="folderStage" hidden>
+          <div class="fl-loading" id="folderLoading"><span></span>Abriendo aplicación…</div>
+          <iframe id="folderFrame" title="Aplicación Nexus Hub" loading="eager" allow="clipboard-read; clipboard-write; microphone; camera" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </section>
+      </section>
+    </main>
+  </div>
+  <script>window.MADRE_LAUNCHER_CONFIG={"id":"hub","name":"NEXUS · HUB","eyebrow":"SUITE DE DESARROLLO Y PRODUCCIÓN","heading":"Un hub. <em>Múltiples entornos.</em>","description":"Accedé a las herramientas Nexus, desarrollo web, productividad, auditoría e inventario desde un único espacio de trabajo.","apps":[{"id":"nexus-studio","title":"Nexus Studio · SPA","group":"PRODUCCIÓN MULTIMEDIA","icon":"✦","description":"Plataforma principal de producción multimedia e inteligencia artificial.","url":"hub.html"},{"id":"devflow","title":"DevFlow Studio","group":"DESARROLLO WEB","icon":"⌘","description":"Entorno guiado para diseñar y desarrollar aplicaciones web.","url":"hub1.html"},{"id":"gemini-conectores","title":"Aplicaciones conectadas","group":"DOCUMENTACIÓN","icon":"◎","description":"Guía de uso y gestión de aplicaciones conectadas en Gemini.","url":"hub2.html"},{"id":"nexus-productivity","title":"Nexus AI Productivity","group":"PRODUCTIVIDAD","icon":"▤","description":"Suite de productividad y organización con inteligencia artificial.","url":"hub3.html"},{"id":"promptstudio","title":"PromptStudio & SPA Creator","group":"CREACIÓN WEB","icon":"✧","description":"Estudio de prompts y creación de aplicaciones SPA.","url":"hub4.html"},{"id":"nexus-studio-v5","title":"Nexus Studio V5","group":"PRODUCCIÓN MULTIMEDIA","icon":"◈","description":"Plataforma de producción multimedia y herramientas IA.","url":"hub5.html"},{"id":"nexus-studio-v5-alt","title":"Nexus Studio · Alternativa","group":"PRODUCCIÓN MULTIMEDIA","icon":"▦","description":"Otra variante del entorno Nexus Studio AI.","url":"hub6.html"},{"id":"developer-hub","title":"Nexus Developer Hub","group":"DESARROLLO WEB","icon":"⌘","description":"Documentación, estructura y recursos del ecosistema de desarrollo.","url":"hub7.html"},{"id":"uiux-auditor","title":"IA UI/UX Auditor","group":"AUDITORÍA","icon":"✺","description":"Auditoría y optimización de interfaces y experiencia de usuario.","url":"hub8.html"},{"id":"inventario","title":"Inventario de desarrollos","group":"GESTIÓN","icon":"▥","description":"Panel de inventario y seguimiento de desarrollos web.","url":"inventario.html"}]};</script>
+  <script src="../plantilla/js/shared-runtime.js"></script>
+  <script src="../plantilla/js/folder-launcher.js"></script>
+</body>
+</html>
