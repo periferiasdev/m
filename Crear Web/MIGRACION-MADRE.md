@@ -7,7 +7,7 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 ## Alcance inventariado
 
 - [x] Nexus Studio (`crearweb.html`): generación de contenido/código, Chispa Web, IDE y tareas IA conectados a configuración global MADRE; persistencia namespaced de resultados/tareas; preview con iframe sandbox (`allow-scripts`, sin `allow-same-origin`). Pendiente QA funcional en navegador.
-- [ ] Prompt Master (`PromptMaster.html`): generación de prompts/código, exportación y copia.
+- [x] Prompt Master (`PromptMaster.html`): generación de prompts, código y servicios API conectada a la clave/modelo global MADRE; valida HTTP y respuesta vacía; persiste brief, opciones y resultado con `MADRE_DATA`; mantiene copia y descarga.
 - [ ] Cursos (`cursos.html`): navegación, contenidos, recursos, FAQ y modales.
 - [ ] AppStudio Nexus (`microapps1.html`): catálogo, generación e instalación de microapps, IDE, Kanban, notas, Pomodoro y backup.
 - [ ] Nexus Servicios (`nexus.html`): planes, contacto, chat IA y administración.
@@ -74,6 +74,7 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 
 - Data Manager creado y AppStudio migrado a namespace MADRE con importación no destructiva.
 - Nexus Studio conectado a Data Manager y API global: conserva resultados/tareas, utiliza el modelo general y aísla la vista previa con sandbox.
+- Prompt Master conectado a Data Manager y API global: conserva brief/opciones/resultados, y distingue correctamente generación de prompts, código y arquitectura de servicios API.
 - El launcher inyecta el API Bridge en las apps. Nexus Studio incluye Data Manager explícitamente.
 - Las claves y datos legacy no se eliminan.
 - Pendiente: revisión de las demás aplicaciones, QA real en navegador/móvil, pruebas de regresión y revisión de seguridad de extremo a extremo. Los cambios de esta rama todavía no están fusionados en `main`.
