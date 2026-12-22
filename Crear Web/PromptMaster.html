@@ -155,9 +155,30 @@
     </div>
   </main>
 
+  <script src="../plantilla/js/data-manager.js"></script>
   <script>
     // Inicializar iconos de Lucide
     lucide.createIcons();
+    const PROMPTMASTER_NS = 'prompt-master';
+    function saveWorkspace() {
+      if (!window.MADRE_DATA) return;
+      window.MADRE_DATA.set(PROMPTMASTER_NS, 'workspace', { version: 1, projectName: document.getElementById('projectName').value, projectBrief: document.getElementById('projectBrief').value, techStack: document.getElementById('techStack').value, outputRole: document.getElementById('outputRole').value, output: document.getElementById('outputCode').innerText || '', hasOutput: !document.getElementById('outputCode').classList.contains('hidden'), updatedAt: new Date().toISOString() });
+    }
+    function restoreWorkspace() {
+      const saved = window.MADRE_DATA?.get?.(PROMPTMASTER_NS, 'workspace', null);
+      if (!saved || saved.version !== 1) return;
+      document.getElementById('projectName').value = saved.projectName || '';
+      document.getElementById('projectBrief').value = saved.projectBrief || '';
+      document.getElementById('techStack').value = saved.techStack || 'html-tailwind';
+      document.getElementById('outputRole').value = saved.outputRole || 'master-prompt';
+      if (saved.hasOutput && saved.output) {
+        document.getElementById('placeholderState').style.display = 'none';
+        const output = document.getElementById('outputCode'); output.classList.remove('hidden'); output.innerText = saved.output;
+        document.getElementById('actionButtons').style.display = 'flex';
+      }
+    }
+    window.addEventListener("DOMContentLoaded", restoreWorkspace);
+    ['projectName','projectBrief','techStack','outputRole'].forEach(id => { document.getElementById(id).addEventListener('input', saveWorkspace); document.getElementById(id).addEventListener('change', saveWorkspace); });
 
     function showToast(message) {
       const toast = document.getElementById('toast');
@@ -192,33 +213,35 @@
       btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Sintetizando con Gemini AI...</span>`;
       lucide.createIcons();
 
-      let promptText = role === 'master-prompt' 
-        ? `Crea un prompt ultra detallado de ingeniería de prompts con reglas maestras estrictas para un proyecto llamado "${name}" basado en este requerimiento: "${brief}". Utilizando tecnología: ${tech}.`
-        : `Escribe código completo, funcional, limpio y autocontenido en ${tech} para el proyecto "${name}". Requerimiento: "${brief}". Devuelve el código estructurado en bloque limpio.`;
+      let promptText;
+      if (role === "master-prompt") promptText = `Crea un prompt ultra detallado de ingeniería de prompts con reglas maestras estrictas para un proyecto llamado "${name}" basado en este requerimiento: "${brief}". Utilizando tecnología: ${tech}.`;
+      else if (role === "api-service") promptText = `Diseña la arquitectura de servicios API para "${name}" usando ${tech}. Requerimiento: "${brief}". Incluye contratos, autenticación, validación, errores, límites, seguridad, ejemplos request/response y estrategia de pruebas.`;
+      else promptText = `Escribe código completo, funcional, limpio y autocontenido en ${tech} para el proyecto "${name}". Requerimiento: "${brief}". Devuelve el código estructurado en bloque limpio.`;
 
       try {
-        const apiKey = (() => { try { const c = JSON.parse(localStorage.getItem("madre:api-config:v1") || "{}"); return c.geminiKey || localStorage.getItem("madre_api_key") || ""; } catch (_) { return localStorage.getItem("madre_api_key") || ""; } })();
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        
-        const response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-        });
-
+        const config = window.MADRE_API?.getConfig?.() || JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
+        if (!config.geminiKey) throw new Error('Configura la clave de Gemini desde la configuración general de MADRE.');
+        const model = window.MADRE_API?.getGeminiModel?.() || config.geminiModel || 'gemini-3.8-flash';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${config.geminiKey}`;
+        const response = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] }) });
+        if (!response.ok) { const detail = await response.text(); throw new Error(`Gemini respondió HTTP ${response.status}: ${detail.slice(0, 500)}`); }
         const data = await response.json();
-        const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No se pudo generar el contenido.';
+        const textResult = data.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
+        if (!textResult) throw new Error(data.promptFeedback?.blockReason || 'El modelo no devolvió contenido.');
 
         placeholder.style.display = 'none';
         output.classList.remove('hidden');
         output.innerText = textResult;
         actions.style.display = 'flex';
+        saveWorkspace();
         showToast('✨ Síntesis completada con éxito');
       } catch (err) {
         placeholder.style.display = 'none';
         output.classList.remove('hidden');
-        output.innerText = 'Error al conectar con la API de Gemini. Verifique su red.';
-        showToast('Error de conexión con la IA');
+        output.innerText = `Error: ${err.message || 'No se pudo completar la solicitud.'}`;
+        actions.style.display = 'none';
+        saveWorkspace();
+        showToast('Error al generar con la IA');
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i><span>Sintetizar con Gemini AI</span>`;
