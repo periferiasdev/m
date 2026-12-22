@@ -75,6 +75,11 @@
       script.id = "madre-shared-runtime"; script.src = runtimeUrl;
       doc.head.appendChild(script);
     }
+    if (!doc.getElementById("madre-api-bridge")) {
+      const apiScript = doc.createElement("script");
+      apiScript.id = "madre-api-bridge"; apiScript.src = apiBridgeUrl;
+      doc.head.appendChild(apiScript);
+    }
     try { doc.defaultView.MADRE_FOLDER = Object.freeze({ id: cfg.id, app: id, title: appById[id]?.title || "" }); } catch (_) {}
   }
   frame.addEventListener("load", () => {
