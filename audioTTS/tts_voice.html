@@ -588,7 +588,10 @@
     }
 
     function saveSettings(notify = false) {
-      appState.settings.apiKey = document.getElementById('gemini-api-key').value.trim();
+      const shared = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
+      if (shared.geminiKey) appState.settings.apiKey = shared.geminiKey;
+      const shared = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
+      appState.settings.apiKey = shared.geminiKey || localStorage.getItem('madre_api_key') || '';
       appState.settings.fallbackWav = document.getElementById('fallback-wav-enabled').checked;
       try {
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
@@ -603,7 +606,11 @@
         const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null');
         if (savedSettings) {
           appState.settings = { ...appState.settings, ...savedSettings };
+          const shared = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
+          appState.settings.apiKey = shared.geminiKey || localStorage.getItem('madre_api_key') || appState.settings.apiKey || '';
           document.getElementById('gemini-api-key').value = appState.settings.apiKey || '';
+          document.getElementById('gemini-api-key').readOnly = true;
+          document.getElementById('gemini-api-key').placeholder = 'Gestionada desde Configurar API del portal MADRE';
           document.getElementById('fallback-wav-enabled').checked = appState.settings.fallbackWav !== false;
         }
 
@@ -1011,6 +1018,7 @@
     // =========================================================================
     // INICIALIZACIÓN DE LA SPA
     // =========================================================================
+    window.addEventListener('storage', event => { if (event.key === 'madre:api-config:v1') { try { const shared = JSON.parse(event.newValue || '{}'); appState.settings.apiKey = shared.geminiKey || ''; } catch (_) {} } });
     window.addEventListener('DOMContentLoaded', () => {
       loadSettingsAndHistory();
       renderPresets();
