@@ -110,12 +110,13 @@
   style.id = "madre-global-api-lock";
   style.textContent = [
     "#modalApiKey,#apiKeyModal,#apiModal,[id*='modalApiKey'],[id*='ApiKeyModal'],#api-key-modal,#modal-api-key,#api-config-modal,[id*=api][id*=modal]{display:none!important}",
-    "input#apiKeyInput,input#inputApiKey,input#gemini-api-key,input#geminiApiKey,input#apiKey,input#api-key-input,input#customApiKeyInput,input[id*=apiKey i],input[id*=api-key i]{display:none!important}",
+    "input#apiKeyInput,input#inputApiKey,input#gemini-api-key,input#geminiApiKey,input#apiKey,input#api-key-input,input#customApiKeyInput,input[id*=apiKey i],input[id*=api-key i],input[id*=key i]{display:none!important}",
     "label[for='apiKeyInput'],label[for='inputApiKey'],label[for='gemini-api-key'],label[for='geminiApiKey'],label[for='apiKey'],label[for='api-key-input'],label[for='customApiKeyInput']{display:none!important}",
     "#modelSelect,#geminiModelSelect,#topbarModelSelect,#selectGeminiModel,#modalModelSelect,#modelSelector,#customModel,#inputCustomModel{display:none!important}"
   ].join("");
   (document.head || document.documentElement).appendChild(style);
 
+  document.querySelectorAll("input[id*=key i]").forEach(input => { const group = input.closest(".form-group,.p-5,.space-y-3"); if (group && /api|gemini|clave|key/i.test(group.textContent || "")) group.style.display = "none"; });
   document.addEventListener("click", event => {
     const target = event.target.closest("[onclick*='openApiKeyModal'],[onclick*='openApiModal'],[onclick*='openSettings'],[onclick*='saveApiKey']");
     if (!target) return;
