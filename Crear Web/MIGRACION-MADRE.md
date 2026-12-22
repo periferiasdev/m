@@ -8,10 +8,11 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 
 - [x] Nexus Studio (`crearweb.html`): generación de contenido/código, Chispa Web, IDE y tareas IA conectados a configuración global MADRE; persistencia namespaced de resultados/tareas; preview con iframe sandbox (`allow-scripts`, sin `allow-same-origin`). Pendiente QA funcional en navegador.
 - [x] Prompt Master (`PromptMaster.html`): generación de prompts, código y servicios API conectada a la clave/modelo global MADRE; valida HTTP y respuesta vacía; persiste brief, opciones y resultado con `MADRE_DATA`; mantiene copia y descarga.
-- [ ] Cursos (`cursos.html`): navegación, contenidos, recursos, FAQ y modales.
+- [x] Cursos (`cursos.html`): auditoría funcional; SPA informativa estática con navegación, contenidos, recursos, FAQ, stepper, modales y copia de prompts. No mantiene formularios, cuentas ni estado de negocio que requieran migración de datos.
 - [ ] AppStudio Nexus (`microapps1.html`): catálogo, generación e instalación de microapps, IDE, Kanban, notas, Pomodoro y backup.
-- [ ] Nexus Servicios (`nexus.html`): planes, contacto, chat IA y administración.
-- [ ] Suite Creativa (`suite_creativa.tsx`): contenido, desglose, imagen, visión y TTS; hoy es fuente TSX y no está registrada en el launcher.
+- [x] Nexus Servicios (`nexus.html`): chat IA conectado a API global MADRE y persistencia del historial; formulario guarda leads en namespace MADRE con nombre/email/negocio/servicio/mensaje; panel muestra registros locales reales y elimina datos/métricas ficticios; login informa que no hay autenticación real. Pendiente backend para recepción remota y autenticación.
+- [x] Suite Creativa (`suite_creativa.tsx`): fuente conectada a clave/modelo global MADRE para Gemini texto/visión, Imagen y TTS; persiste tablero, preferencias y resultados textuales en namespace propio. Las salidas binarias temporales no se guardan.
+- [ ] Compilar Suite Creativa con build reproducible e integrar en launcher; hoy sigue siendo fuente TSX no registrada.
 
 ## Hallazgos que condicionan la migración
 
@@ -50,8 +51,9 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - [ ] Sustituir `eval()` por parser/operaciones permitidas.
 - [x] Nexus Studio ejecuta la vista previa en un iframe con sandbox `allow-scripts` sin acceso `allow-same-origin`.
 - [ ] Revisar y endurecer los demás iframes/preview del conjunto.
-- [ ] No considerar el login administrativo actual como autenticación.
-- [ ] Definir backend y persistencia para formularios/leads antes de prometer almacenamiento remoto.
+- [x] Nexus Servicios ya no confirma inicios de sesión simulados; avisa que no hay servicio de autenticación.
+- [ ] Implementar autenticación real y autorización del panel antes de exponer datos personales.
+- [ ] Definir backend seguro para formularios/leads y avisos de privacidad. La persistencia actual es local al navegador, no sincroniza ni notifica al equipo.
 
 ### Etapa 5 — Integración y QA
 - [ ] Integrar Suite Creativa con un build reproducible y registrar su entrada en el launcher.
@@ -78,6 +80,8 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - Nexus Servicios deja de simular envíos/login: las solicitudes y el historial del chat se guardan en el navegador mediante `MADRE_DATA`; el chat usa el modelo global y errores explícitos. Se eliminaron leads y métricas de ejemplo. El formulario todavía no envía datos a un servidor.
 - Cursos se mantiene como SPA informativa estática, sin persistencia de datos de usuarios que migrar.
 - Suite Creativa tiene su fuente actualizada para clave/modelo globales y persistencia MADRE; permanece pendiente de compilación e integración, por lo que no se declara operativa dentro del launcher.
-- El launcher inyecta el API Bridge en las apps. Nexus Studio incluye Data Manager explícitamente.
+- Cursos se conserva como SPA informativa estática; no requiere almacenamiento de usuario.
+- Suite Creativa tiene fuente actualizada para usar la configuración global y persistencia MADRE; falta build e integración, por lo que no se declara operativa desde el launcher.
+- El launcher inyecta el API Bridge en las apps. Nexus Studio, Prompt Master, AppStudio y Nexus Servicios incluyen Data Manager explícitamente.
 - Las claves y datos legacy no se eliminan.
 - Pendiente: revisión de las demás aplicaciones, QA real en navegador/móvil, pruebas de regresión y revisión de seguridad de extremo a extremo. Los cambios de esta rama todavía no están fusionados en `main`.
