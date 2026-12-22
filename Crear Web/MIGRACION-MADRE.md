@@ -75,6 +75,7 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - Data Manager creado y AppStudio migrado a namespace MADRE con importación no destructiva.
 - Nexus Studio conectado a Data Manager y API global: conserva resultados/tareas, utiliza el modelo general y aísla la vista previa con sandbox.
 - Prompt Master conectado a Data Manager y API global: conserva brief/opciones/resultados, y distingue correctamente generación de prompts, código y arquitectura de servicios API.
+- Nexus Servicios deja de simular envíos/login: las solicitudes y el historial del chat se guardan en el navegador mediante `MADRE_DATA`; el chat usa el modelo global y errores explícitos. Se eliminaron leads y métricas de ejemplo. El formulario todavía no envía datos a un servidor.
 - El launcher inyecta el API Bridge en las apps. Nexus Studio incluye Data Manager explícitamente.
 - Las claves y datos legacy no se eliminan.
 - Pendiente: revisión de las demás aplicaciones, QA real en navegador/móvil, pruebas de regresión y revisión de seguridad de extremo a extremo. Los cambios de esta rama todavía no están fusionados en `main`.
