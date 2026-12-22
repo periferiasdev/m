@@ -65,3 +65,71 @@ body[data-madre-app="monitor"] .card p{color:#c1c8d8!important}
 body[data-madre-app="monitor"] input,
 body[data-madre-app="monitor"] select,
 body[data-madre-app="monitor"] textarea{background:#0e1423!important;color:#f1f3f9!important;border-color:#39435b!important}
+
+/* Integración de aplicaciones externas del repositorio en la identidad visual MADRE. */
+body[data-madre-app="escuchame"],
+body[data-madre-app="crearweb"],
+body[data-madre-app="promptmaster"],
+body[data-madre-app="cursos"],
+body[data-madre-app="microapps"],
+body[data-madre-app="nexusServicios"],
+body[data-madre-app="nexus"],
+body[data-madre-app="contenidoAI"],
+body[data-madre-app="codigoPrompts"],
+body[data-madre-app="kanban"],
+body[data-madre-app="microappsStudio"],
+body[data-madre-app="arteVisual"],
+body[data-madre-app="chispa"]{
+  color-scheme:dark;
+  background-color:#080b16!important;
+  color:#edf0f8;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+body[data-madre-app="escuchame"]{
+  --bg:#080b16;--surface:#151b2b;--panel:#111625;--border:rgba(255,255,255,.10);
+  --text:#f5f6fb;--muted:#9ba3b7;--primary:#fb7185;--accent:#fb7185;
+}
+body[data-madre-app="escuchame"] header,
+body[data-madre-app="escuchame"] nav,
+body[data-madre-app="escuchame"] aside,
+body[data-madre-app="escuchame"] .panel,
+body[data-madre-app="escuchame"] .card,
+body[data-madre-app="escuchame"] .surface{
+  background-color:#111625!important;color:#edf0f8!important;border-color:rgba(255,255,255,.10)!important;
+}
+body[data-madre-app="escuchame"] input,
+body[data-madre-app="escuchame"] textarea,
+body[data-madre-app="escuchame"] select{
+  background:#0e1423!important;color:#f1f3f9!important;border-color:#39435b!important;
+}
+body[data-madre-app="monitor"]{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body[data-madre-app="crearweb"] button,
+body[data-madre-app="promptmaster"] button,
+body[data-madre-app="cursos"] button,
+body[data-madre-app="microapps"] button,
+body[data-madre-app="nexusServicios"] button,
+body[data-madre-app="nexus"] button,
+body[data-madre-app="contenidoAI"] button,
+body[data-madre-app="codigoPrompts"] button,
+body[data-madre-app="kanban"] button,
+body[data-madre-app="microappsStudio"] button,
+body[data-madre-app="arteVisual"] button,
+body[data-madre-app="chispa"] button{
+  transition:border-color .18s,filter .18s;
+}
+body[data-madre-app="crearweb"] :focus-visible,
+body[data-madre-app="promptmaster"] :focus-visible,
+body[data-madre-app="cursos"] :focus-visible,
+body[data-madre-app="microapps"] :focus-visible,
+body[data-madre-app="nexusServicios"] :focus-visible,
+body[data-madre-app="nexus"] :focus-visible,
+body[data-madre-app="contenidoAI"] :focus-visible,
+body[data-madre-app="codigoPrompts"] :focus-visible,
+body[data-madre-app="kanban"] :focus-visible,
+body[data-madre-app="microappsStudio"] :focus-visible,
+body[data-madre-app="arteVisual"] :focus-visible,
+body[data-madre-app="chispa"] :focus-visible{
+  outline-color:#fb7185!important;
+}
+body[data-madre-app] ::-webkit-scrollbar{width:9px;height:9px}
+body[data-madre-app] ::-webkit-scrollbar-thumb{background:#39435b;border:2px solid #080b16;border-radius:10px}
