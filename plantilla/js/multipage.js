@@ -82,7 +82,7 @@
   window.addEventListener("message", event => {
     if (event.origin !== location.origin || event.data?.source !== "madre-app") return;
     if (event.data.type === "navigate" && apps[event.data.app]) openApp(event.data.app);
-    if (event.data.type === "config-change") window.dispatchEvent(new CustomEvent("madre:config-change", { detail: event.data.config }));
+    if (event.data.type === "config-change") window.dispatchEvent(new CustomEvent("madre:config-change", { detail: event.data.config }));\n    else if (event.data.type !== "navigate") window.dispatchEvent(new CustomEvent("madre:" + event.data.type, { detail: event.data.detail }));
   });
   const requested = location.hash.slice(1);
   let remembered = "";
