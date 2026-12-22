@@ -1592,7 +1592,8 @@
       }
     }
 
-    function openApiKeyModal() {
+    function openApiKeyModal() { window.parent.postMessage({source:'madre-app',type:'open-global-api'},location.origin); return; }
+  function openApiKeyModalLegacy() {
       document.getElementById('inputApiKey').value = getApiKey();
       document.getElementById('modalApiKey').classList.add('open');
     }
@@ -1601,7 +1602,8 @@
       document.getElementById('modalApiKey').classList.remove('open');
     }
 
-    function saveApiKey() {
+    function saveApiKey() { window.parent.postMessage({source:'madre-app',type:'open-global-api'},location.origin); return; }
+  function saveApiKeyLegacy() {
       const val = document.getElementById('inputApiKey').value.trim();
       if (val) {
         localStorage.setItem('nexus_gemini_key', val);
