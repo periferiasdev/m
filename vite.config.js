@@ -11,7 +11,7 @@ export default defineConfig({
   plugins: [react()],
   base: "./",
   build: {
-    outDir: path.resolve(repositoryRoot, "dist/crear-web"),
+    outDir: path.resolve(appRoot, "build/suite-creativa"),
     emptyOutDir: true,
     sourcemap: false,
     rollupOptions: {
