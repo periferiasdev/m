@@ -19,6 +19,7 @@
       </a>
       <div class="side-label">CARPETAS DEL REPOSITORIO</div>
       <nav class="app-nav" id="appNav" aria-label="Carpetas de aplicaciones"><button class="nav-link active" data-app="inicio"><span class="nav-icon">⌂</span><span>Inicio</span></button></nav>
+      <button class="global-api-button" id="openGlobalApi" type="button"><span>⌘</span><span>Configurar API</span></button>
       <div class="sidebar-bottom">
         <span class="status-dot"></span><span>Aplicaciones locales</span>
         <small>GitHub Pages · PeriferiasDev</small>
@@ -45,7 +46,32 @@
       </section>
     </main>
   </div>
+  <section class="api-overlay" id="globalApiModal" hidden aria-modal="true" role="dialog" aria-labelledby="globalApiTitle">
+    <div class="api-dialog">
+      <div class="api-icon">⌘</div>
+      <h2 id="globalApiTitle">Proveedores de IA</h2>
+      <p class="api-intro">Configuración general para todas las aplicaciones del ecosistema MADRE. Gemini será el proveedor principal y OpenAI quedará disponible como alternativa.</p>
+      <label for="globalGeminiModel">Modelo de Gemini</label>
+      <select id="globalGeminiModel">
+        <option value="gemini-3.8-flash">Gemini 3.8 Flash · Predeterminado</option>
+        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option><option value="gemini-4-neon">Gemini 4 Neon</option><option value="gemini-4-carbon">Gemini 4 Carbon</option>
+        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option><option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
+        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option><option value="gemini-1.5-pro">Gemini 1.5 Pro</option><option value="gemini-2.0-flash-exp">Gemini 2.0 Flash</option>
+        <option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-pro">Gemini 2.5 Pro</option><option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option><option value="custom">Modelo personalizado…</option>
+      </select>
+      <input id="globalCustomGeminiModel" type="text" placeholder="ID del modelo Gemini personalizado" hidden>
+      <label for="globalGeminiKey">Gemini API Key · principal</label>
+      <input id="globalGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+      <label for="globalOpenAIModel">Modelo de OpenAI</label>
+      <select id="globalOpenAIModel"><option value="gpt-4.1-mini">GPT-4.1 mini</option><option value="gpt-4.1">GPT-4.1</option><option value="gpt-4o">GPT-4o</option><option value="gpt-4o-mini">GPT-4o mini</option><option value="o3-mini">o3-mini</option></select>
+      <label for="globalOpenAIKey">OpenAI API Key · alternativa</label>
+      <input id="globalOpenAIKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+      <p class="api-note">Las claves se guardan en el almacenamiento local de este navegador y se comparten entre las aplicaciones del mismo sitio. No se publican en GitHub.</p>
+      <div class="api-actions"><button type="button" id="cancelGlobalApi">Cancelar</button><button type="button" id="saveGlobalApi">Guardar configuración general</button></div>
+    </div>
+  </section>
   <script src="js/shared-runtime.js"></script>
+  <script src="js/api-settings.js"></script>
   <script src="js/multipage.js"></script>
 </body>
 </html>
