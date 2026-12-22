@@ -1,0 +1,54 @@
+/* Adaptadores visuales específicos MADRE. Se activan por data-madre-app. */
+body[data-madre-app="studio"],body[data-madre-app="version"],body[data-madre-app="studioV2"]{
+  background:#080b16!important;color:#edf0f8!important;color-scheme:dark;
+}
+body[data-madre-app="studio"] #app,body[data-madre-app="version"] #app,body[data-madre-app="studioV2"] #app{background:#080b16!important}
+body[data-madre-app="studio"] #sidebar,body[data-madre-app="version"] #sidebar,body[data-madre-app="studioV2"] #sidebar{
+  background:#0c1020!important;border-color:rgba(255,255,255,.09)!important
+}
+body[data-madre-app="studio"] #workspaceView,body[data-madre-app="version"] #workspaceView,body[data-madre-app="studioV2"] #workspaceView{background:#080b16!important}
+body[data-madre-app="studio"] .bg-white,body[data-madre-app="version"] .bg-white,body[data-madre-app="studioV2"] .bg-white,
+body[data-madre-app="studio"] .bg-slate-50,body[data-madre-app="version"] .bg-slate-50,body[data-madre-app="studioV2"] .bg-slate-50{
+  background-color:#151b2b!important;color:#edf0f8!important;border-color:#30394e!important
+}
+body[data-madre-app="motor"]{background:#080b16!important;color:#edf0f8!important;color-scheme:dark}
+body[data-madre-app="motor"] header,body[data-madre-app="motor"] aside,body[data-madre-app="motor"] nav,
+body[data-madre-app="motor"] .bg-white,body[data-madre-app="motor"] .bg-gray-50,body[data-madre-app="motor"] .bg-slate-50{
+  background-color:#111625!important;color:#edf0f8!important;border-color:#30394e!important
+}
+body[data-madre-app="motor"] textarea,body[data-madre-app="motor"] input,body[data-madre-app="motor"] select{
+  background:#0e1423!important;color:#f1f3f9!important;border-color:#39435b!important
+}
+body[data-madre-app="audio"]{background:#080b16!important;color:#edf0f8!important;color-scheme:dark}
+body[data-madre-app="audio-child"]{background:#080b16!important;color:#edf0f8!important;color-scheme:dark}
+body[data-madre-app="audio-child"] .bg-white,body[data-madre-app="audio-child"] .bg-gray-50,
+body[data-madre-app="audio-child"] .bg-slate-50{background:#151b2b!important;color:#edf0f8!important;border-color:#30394e!important}
+body[data-madre-app="audio-child"] input,body[data-madre-app="audio-child"] textarea,body[data-madre-app="audio-child"] select{
+  background:#0e1423!important;color:#f1f3f9!important;border-color:#39435b!important
+}
+/* tts_guion tiene una interfaz clara original: se normalizan sus superficies y controles. */
+body[data-madre-app="audio-child"][data-madre-tool="tts_guion"]{
+  --bg:#080b16!important;--surface:#151b2b!important;--ink:#f1f3f9!important;--muted:#9ba3b7!important;
+  --border:#30394e!important;--accent:#fb7185!important;background:#080b16!important;color:#edf0f8!important
+}
+body[data-madre-app="audio-child"][data-madre-tool="tts_guion"] *{color:inherit}
+body[data-madre-app="audio-child"][data-madre-tool="tts_guion"] input,
+body[data-madre-app="audio-child"][data-madre-tool="tts_guion"] textarea,
+body[data-madre-app="audio-child"][data-madre-tool="tts_guion"] select{
+  background:#0e1423!important;color:#f1f3f9!important;border-color:#39435b!important
+}
+body[data-madre-app="audio-child"][data-madre-tool="tts_guion"] button{
+  background:#1b2335!important;color:#f8fafc!important;border:1px solid #39435b!important
+}
+body[data-madre-app="audio-child"][data-madre-tool="tts_guion"] button:hover{
+  background:#2a2038!important;border-color:#fb7185!important
+}
+body[data-madre-app="audio-child"][data-madre-tool="voz"]{
+  --bg-base:#080b16;--bg-surface:#111625;--bg-card:#171d2e;--bg-card-hover:#222b40;
+  --accent-primary:#a855f7;--accent-primary-hover:#9333ea;--accent-secondary:#fb7185;
+  --accent-pink:#ec4899;--text-main:#f5f6fb;--text-muted:#9ba3b7;--border-color:rgba(255,255,255,.09)
+}
+body[data-madre-app="audio-child"] button:focus-visible,body[data-madre-app="audio-child"] input:focus-visible,
+body[data-madre-app="audio-child"] textarea:focus-visible,body[data-madre-app="audio-child"] select:focus-visible{
+  outline:2px solid #fb7185!important;outline-offset:2px
+}
