@@ -12,9 +12,9 @@
   const loading = document.getElementById("folderLoading");
   const back = document.getElementById("folderBack");
   const forward = document.getElementById("folderForward");
-  const themeUrl = new URL("../../plantilla/css/app-theme.css", location.href).href;
-  const adaptersUrl = new URL("../../plantilla/css/app-adapters.css", location.href).href;
-  const runtimeUrl = new URL("../../plantilla/js/shared-runtime.js", location.href).href;
+  const themeUrl = new URL("../plantilla/css/app-theme.css", location.href).href;
+  const adaptersUrl = new URL("../plantilla/css/app-adapters.css", location.href).href;
+  const runtimeUrl = new URL("../plantilla/js/shared-runtime.js", location.href).href;
   const appById = Object.fromEntries(apps.map(app => [app.id, app]));
   let active = "";
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
