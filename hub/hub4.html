@@ -1380,7 +1380,7 @@ ${appState.ruleStreaming ? '- **Marcadores de Streaming:** Incluye comentarios e
         const currentPrompt = finalPromptTextarea.value;
         if (!currentPrompt) return;
 
-        const apiKey = customApiKeyInput.value.trim();
+        const apiKey = (window.MADRE_API?.getGeminiKey?.() || localStorage.getItem("madre_api_key") || "").trim();
 
         refineWithGeminiBtn.disabled = true;
         refineWithGeminiBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Optimizando...</span>`;
