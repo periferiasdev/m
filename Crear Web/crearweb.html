@@ -1267,7 +1267,8 @@
     }
 
     function loadApiKey() {
-      const savedKey = localStorage.getItem('nexus_gemini_key');
+      const shared = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
+      const savedKey = shared.geminiKey || localStorage.getItem('nexus_gemini_key') || '';
       if (savedKey) {
         state.apiKey = savedKey;
         document.getElementById('gemini_api_key_input').value = savedKey;
@@ -1278,6 +1279,9 @@
     }
 
     function saveApiKey() {
+      window.parent.postMessage({source:'madre-app',type:'open-global-api'},location.origin);
+      closeApiKeyModal();
+      return;
       const keyVal = document.getElementById('gemini_api_key_input').value.trim();
       if (keyVal) {
         state.apiKey = keyVal;
@@ -1293,6 +1297,8 @@
       }
     }
 
+    window.addEventListener('storage', event => { if (event.key === 'madre:api-config:v1' || event.key === 'nexus_gemini_key') loadApiKey(); });
+
     function updateApiKeyBadge(connected) {
       const badge = document.getElementById('apiKeyStatus');
       const text = document.getElementById('apiKeyStatusText');
@@ -1306,7 +1312,7 @@
     }
 
     function openApiKeyModal() {
-      document.getElementById('apiKeyModal').classList.add('active');
+      window.parent.postMessage({source:'madre-app',type:'open-global-api'},location.origin);
     }
 
     function closeApiKeyModal() {
