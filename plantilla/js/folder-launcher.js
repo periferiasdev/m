@@ -100,7 +100,7 @@
   const requested = location.hash.slice(1);
   let remembered = "";
   try { remembered = localStorage.getItem(key) || ""; } catch (_) {}
-  const initial = appById[requested] ? requested : (appById[remembered] ? remembered : (apps[0]?.id || ""));
+  const initial = appById[requested] ? requested : (appById[remembered] ? remembered : "");
   if (initial) openApp(initial, "init");
   else { title.textContent = "Inicio"; welcome.hidden = false; }
 })();
