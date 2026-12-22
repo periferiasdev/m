@@ -3,6 +3,7 @@
     inicio: { title: "Inicio", home: true },
     studio: { title: "MADRE Studio", url: "../index.html" },
     motor: { title: "Motor editorial", url: "../motor.html" },
+    studioV2: { title: "MADRE Studio V2", url: "../index3-v4.html" },
     audio: { title: "Audio TTS", url: "../audioTTS/index.html" },
     version: { title: "MADRE V1", url: "../v1/index.html" }
   };
