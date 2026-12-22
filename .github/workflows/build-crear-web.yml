@@ -6,19 +6,25 @@ on:
       - feat/madre-migracion-crear-web
     paths:
       - "Crear Web/**"
+      - "!Crear Web/build/**"
       - "package.json"
       - "vite.config.js"
+      - "tailwind.config.js"
+      - "postcss.config.js"
       - ".github/workflows/build-crear-web.yml"
   pull_request:
     paths:
       - "Crear Web/**"
+      - "!Crear Web/build/**"
       - "package.json"
       - "vite.config.js"
+      - "tailwind.config.js"
+      - "postcss.config.js"
       - ".github/workflows/build-crear-web.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-suite-creativa:
@@ -26,18 +32,34 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - name: Configure Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install pinned dependencies
-        run: npm install --no-audit --no-fund
+      - name: Generate lockfile when absent
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
       - name: Build Suite Creativa
         run: npm run build:crear-web
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: suite-creativa-build
-          path: dist/crear-web/
+          path: "Crear Web/build/suite-creativa/"
           if-no-files-found: error
           retention-days: 14
+      - name: Persist generated lockfile and application build
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json "Crear Web/build/suite-creativa"
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "build: publish compiled Suite Creativa"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
