@@ -33,13 +33,13 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - [ ] Añadir pruebas de compatibilidad y evitar borrar datos locales automáticamente.
 
 ### Etapa 2 — Datos compartidos
-- [ ] Crear un Data Manager versionado con namespaces por aplicación.
-- [ ] Importar `nexus_tasks`, `nexus_notes`, `nexus_installed_apps` y `nexus_focus`.
+- [x] Crear un Data Manager versionado con namespaces por aplicación.
+- [x] Integrar la importación no destructiva de `nexus_tasks`, `nexus_notes`, `nexus_installed_apps` y `nexus_focus` en AppStudio. Las claves legacy se conservan.
 - [ ] Proveer exportación/restauración y manejo de errores de cuota/corrupción.
 - [ ] No borrar claves antiguas hasta verificar una importación correcta.
 
 ### Etapa 3 — IA y generación
-- [ ] Hacer que AppStudio genere código real mediante el servicio IA común.
+- [x] Sustituir el generador simulado de AppStudio por una llamada Gemini `generateContent`, que usa el modelo/clave del API Bridge MADRE cuando la app se abre en el launcher.
 - [ ] Validar respuestas HTTP, errores, límites de tamaño y contenido de código.
 - [ ] Extender el servicio multimedia para Imagen y TTS con credenciales protegidas.
 - [ ] Unificar selección de modelo con la configuración general MADRE.
