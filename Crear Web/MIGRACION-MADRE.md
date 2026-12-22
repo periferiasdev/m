@@ -12,7 +12,7 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - [ ] AppStudio Nexus (`microapps1.html`): catálogo, generación e instalación de microapps, IDE, Kanban, notas, Pomodoro y backup.
 - [x] Nexus Servicios (`nexus.html`): chat IA conectado a API global MADRE y persistencia del historial; formulario guarda leads en namespace MADRE con nombre/email/negocio/servicio/mensaje; panel muestra registros locales reales y elimina datos/métricas ficticios; login informa que no hay autenticación real. Pendiente backend para recepción remota y autenticación.
 - [x] Suite Creativa (`suite_creativa.tsx`): fuente conectada a clave/modelo global MADRE para Gemini texto/visión, Imagen y TTS; persiste tablero, preferencias y resultados textuales en namespace propio. Las salidas binarias temporales no se guardan.
-- [ ] Completar compilación validada e integrar Suite Creativa en launcher. Se añadieron entrada HTML, bootstrap React, Vite y workflow de build que publica un artefacto; falta ejecución CI satisfactoria y decisión de publicación del artefacto.
+- [ ] Confirmar el nuevo build CI con Tailwind compilado y persistencia de bundle/lockfile. Suite Creativa ya tiene entrada HTML, bootstrap React, Vite y registro en launcher apuntando a `build/suite-creativa/suite-creativa.html`; el workflow compila y persiste el bundle en la rama.
 
 ## Hallazgos que condicionan la migración
 
@@ -58,7 +58,7 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 
 ### Etapa 5 — Integración y QA
 - [x] Preparar entrada HTML, bootstrap React, configuración Vite y workflow CI para compilar Suite Creativa y publicar un artefacto de 14 días.
-- [ ] Obtener un build CI exitoso, incorporar lockfile npm y definir cómo se publica el artefacto estático antes de registrar Suite Creativa en el launcher.
+- [ ] Confirmar el build CI que genera `package-lock.json` y los archivos compilados, verificar la ruta publicada y ejecutar QA funcional en navegador.
 - [ ] Verificar cada acción visible, estados vacíos, errores y exportaciones.
 - [ ] Ejecutar pruebas de regresión en escritorio y móvil.
 - [ ] Documentar variables, endpoints y pasos de despliegue.
@@ -113,3 +113,13 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - No se registró todavía la app en `Crear Web/index.html`: el launcher apunta a recursos versionados y el artefacto de CI aún no tiene una ruta de publicación persistente. Registrar un destino inexistente dejaría una tarjeta rota.
 - Limitaciones pendientes: no se pudo generar `package-lock.json` en el entorno de trabajo por falta de respuesta del registro npm; el workflow fija versiones directas, pero aún no garantiza resolución transitiva reproducible. El HTML usa Tailwind Play CDN para mantener los estilos utilitarios de la fuente; debe reemplazarse por CSS compilado antes de producción. Tampoco se ha ejecutado todavía un build CI ni una prueba de navegador.
 - Seguridad: las llamadas a Imagen y TTS siguen utilizando la clave del navegador; el API Bridge general no las protege. Se requiere proxy backend antes de publicar el servicio con una clave compartida.
+
+
+## Actualización de integración Suite Creativa — 22/12/2026
+
+- La primera compilación de Suite Creativa con React/Vite finalizó correctamente en GitHub Actions (run 3). Se generó el artefacto temporal `suite-creativa-build`.
+- Se sustituyó Tailwind Play CDN por Tailwind CSS compilado con PostCSS. Se añadieron `tailwind.config.js`, `postcss.config.js` y `Crear Web/suite-creativa.css`; el bootstrap importa la hoja de estilos local.
+- Vite ahora emite el sitio estático en `Crear Web/build/suite-creativa`, con rutas relativas para sus assets.
+- Se registró Suite Creativa en el launcher de `Crear Web/index.html`, apuntando a `build/suite-creativa/suite-creativa.html`.
+- El workflow genera el lockfile cuando falta, instala con `npm ci`, compila y, en eventos push de esta rama, guarda `package-lock.json` y el bundle generado en el mismo branch. La ruta de build queda excluida de los filtros para evitar ejecuciones recursivas.
+- La nueva ejecución de CI (run 9) está en cola al momento de esta actualización; hasta que termine no se considera validada la persistencia del bundle ni el lockfile. Tampoco se ha realizado QA en navegador.
