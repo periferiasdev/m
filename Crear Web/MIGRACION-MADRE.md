@@ -94,3 +94,11 @@ Unificar las aplicaciones de `Crear Web` bajo los servicios compartidos de MADRE
 - AppStudio: se confirmó por revisión estática que el generador llama a `generateContent` y que el API Bridge reescribe el modelo y agrega la clave configurada globalmente. La clave sigue siendo accesible desde el cliente del navegador: esto centraliza configuración, pero no constituye protección de secretos.
 - QA pendiente: probar aislamiento real de los iframes, compatibilidad de microapps existentes, flujos móviles y comportamiento ante fallos de almacenamiento/API.
 - Build pendiente de Suite Creativa: no se encontró `package.json`, `tsconfig.json` ni configuración Vite en la raíz. La fuente TSX todavía no está compilada ni enlazada desde el launcher; antes de crear una receta de build hay que determinar las dependencias y el entorno previsto del proyecto.
+
+
+## Actualización de integración API — 22/12/2026
+
+- Se añadió la carga explícita de `plantilla/js/api-bridge.js` en `crearweb.html`, `PromptMaster.html`, `microapps1.html` y `nexus.html`. El launcher ya inyectaba el puente al cargar las apps; la inclusión explícita evita depender de esa inyección tardía y permite que la configuración global esté disponible antes del código principal. El guard `__MADRE_API_BRIDGE__` evita inicializaciones duplicadas en cada documento.
+- Se limitó el atributo `allow` del iframe del launcher a lectura/escritura del portapapeles; se retiraron permisos de cámara y micrófono que no se justifican en estas cinco apps.
+- Suite Creativa continúa como fuente TSX sin build ni registro en launcher. Su endpoint de Imagen y el modelo especializado TTS no se deben confundir con el selector general de modelos de texto; requieren validación de disponibilidad y compilación antes de exponerlos como funciones operativas.
+- Pendiente de QA: comprobar orden de carga, llamadas de Gemini en las cuatro apps, selector de modelos, configuración heredada, permisos del launcher y los flujos de error. La clave API sigue en el cliente y debe migrarse a un proxy backend para despliegue público.
