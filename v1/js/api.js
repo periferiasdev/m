@@ -1,14 +1,36 @@
+function syncGlobalApiConfig() {
+    try {
+        const shared = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}');
+        state.apiKey = shared.geminiKey || localStorage.getItem('madre_api_key') || '';
+        state.openAIKey = shared.openAIKey || localStorage.getItem('madre_openai_api_key') || '';
+        state.openAIModel = shared.openAIModel || 'gpt-4.1-mini';
+        if (shared.geminiModel) {
+            const select = document.getElementById('modelSelect');
+            if (select) select.value = shared.geminiModel;
+            const custom = document.getElementById('customModel');
+            if (custom) custom.value = shared.customGeminiModel || '';
+        }
+    } catch (_) {}
+}
+
 function saveApiSettings() {
     const geminiKey = document.getElementById('apiKeyInput').value.trim();
     const openAIKey = document.getElementById('openAIKeyInput').value.trim();
     if (!geminiKey && !openAIKey) return showToast('Añade al menos una clave de API.', 'error');
-    state.apiKey = geminiKey;
-    state.openAIKey = openAIKey;
+    const shared = {
+        geminiKey, openAIKey,
+        geminiModel: document.getElementById('modelSelect').value,
+        customGeminiModel: document.getElementById('customModel').value.trim(),
+        openAIModel: state.openAIModel || 'gpt-4.1-mini'
+    };
+    localStorage.setItem('madre:api-config:v1', JSON.stringify(shared));
     localStorage.setItem('madre_api_key', geminiKey);
     localStorage.setItem('madre_openai_api_key', openAIKey);
+    localStorage.setItem('nexus_gemini_key', geminiKey);
+    syncGlobalApiConfig();
     updateApiUI();
     closeModal('apiModal');
-    showToast('Claves guardadas. Gemini queda como proveedor principal.');
+    showToast('Configuración general de API guardada.');
 }
 
 function updateApiUI() {
@@ -54,6 +76,7 @@ function canFallbackFromGemini(error) {
 }
 
 async function geminiRequest(model, payload) {
+    syncGlobalApiConfig();
     let response;
     try {
         response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(state.apiKey), {
@@ -70,6 +93,7 @@ async function geminiRequest(model, payload) {
 }
 
 async function openAIRequest(input, options = {}) {
+    syncGlobalApiConfig();
     let response;
     try {
         response = await fetch('https://api.openai.com/v1/responses', {
