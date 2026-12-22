@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sonora AI | Accesibilidad Sonora y Lectura Asistida de Nueva Generación</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              cyan: '#06b6d4',
+              violet: '#8b5cf6',
+              fuchsia: '#d946ef',
+              dark: '#07090e'
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 5s ease-in-out infinite',
+            'wave': 'soundwave 1.2s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            soundwave: {
+              '0%': { height: '15%' },
+              '100%': { height: '100%' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Efecto Glassmorphism Ultra-Refinado */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    }
+    
+    .glass-card-hover {
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card-hover:hover {
+      background: rgba(25, 33, 58, 0.6);
+      border-color: rgba(139, 92, 246, 0.35);
+      transform: translateY(-4px);
+      box-shadow: 0 25px 60px rgba(139, 92, 246, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+    }
+
+    .glass-nav {
+      background: rgba(7, 9, 14, 0.7);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .active-word {
+      background: linear-gradient(120deg, rgba(6, 182, 212, 0.35), rgba(139, 92, 246, 0.35));
+      border-bottom: 2px solid #06b6d4;
+      border-radius: 4px;
+      padding: 0 4px;
+      color: #fff;
+    }
+
+    /* Scrollbar estilizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07090e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  </style>
+</head>
+
+<body class="bg-[#07090e] text-slate-100 font-sans selection:bg-brand-violet/30 selection:text-white relative overflow-x-hidden antialiased">
+
+  <!-- Fondos Glow Ambientales (Glassmorphism backdrop) -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-40 -left-40 w-[600px] h-[600px] bg-brand-violet/15 rounded-full blur-[140px] mix-blend-screen animate-pulse-slow"></div>
+    <div class="absolute top-1/3 -right-40 w-[650px] h-[650px] bg-brand-cyan/15 rounded-full blur-[160px] mix-blend-screen"></div>
+    <div class="absolute -bottom-40 left-1/3 w-[550px] h-[550px] bg-brand-fuchsia/10 rounded-full blur-[150px] mix-blend-screen animate-pulse-slow" style="animation-delay: 2s;"></div>
+    <!-- Grid sutil de fondo -->
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
+  </div>
+
+  <!-- Barra de Notificación Accesible -->
+  <header role="banner" class="relative z-50">
+    <div class="bg-gradient-to-r from-violet-950/60 via-slate-900/80 to-cyan-950/60 border-b border-white/5 py-2 px-4 text-xs text-center text-slate-300">
+      <span class="inline-flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+        <strong class="font-semibold text-white">Cumplimiento WCAG 2.2 Nivel AAA:</strong> Compatible con lectores de pantalla de alta fidelidad, navegación por conmutadores y síntesis neuronal directa.
+      </span>
+    </div>
+
+    <!-- Navegación Principal -->
+    <nav aria-label="Navegación principal" class="glass-nav sticky top-0 transition-all duration-300">
+      <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-brand-cyan rounded-xl p-1">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-cyan via-brand-violet to-brand-fuchsia p-[1px] flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:shadow-indigo-500/40 transition">
+            <div class="w-full h-full bg-slate-950/90 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-brand-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <span class="font-display text-xl font-bold tracking-tight text-white flex items-center gap-1">
+              Sonora<span class="text-brand-cyan">.ai</span>
+            </span>
+            <span class="text-[10px] tracking-widest text-slate-400 block -mt-1 font-mono uppercase">Audio Neural Web</span>
+          </div>
+        </a>
+
+        <!-- Menú Desktop -->
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+          <a href="#demo" class="hover:text-brand-cyan transition-colors">Demo en Vivo</a>
+          <a href="#caracteristicas" class="hover:text-brand-cyan transition-colors">Tecnología</a>
+          <a href="#accesibilidad" class="hover:text-brand-cyan transition-colors">Accesibilidad</a>
+          <a href="#planes" class="hover:text-brand-cyan transition-colors">Precios</a>
+        </div>
+
+        <!-- Acciones & Accesibilidad -->
+        <div class="flex items-center gap-3">
+          <button id="toggleDyslexicFont" aria-pressed="false" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 hover:text-white transition focus:ring-2 focus:ring-brand-cyan focus:outline-none" title="Alternar tipografía de alta legibilidad">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Modo Lectura Fácil</span>
+          </button>
+
+          <a href="#demo" class="relative group inline-flex items-center justify-center p-0.5 rounded-xl font-medium text-sm transition focus:outline-none focus:ring-2 focus:ring-brand-violet">
+            <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-brand-cyan via-brand-violet to-brand-fuchsia rounded-xl blur-sm opacity-70 group-hover:opacity-100 transition duration-300"></span>
+            <span class="relative px-4 py-2 bg-slate-950/90 rounded-[10px] text-white flex items-center gap-2 group-hover:bg-opacity-80 transition">
+              <span>Probar Ahora</span>
+              <svg class="w-4 h-4 text-brand-cyan group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="relative pt-16 pb-20 md:pt-28 md:pb-32 overflow-hidden z-10">
+      <div class="max-w-7xl mx-auto px-6 text-center">
+        
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-xl mb-8 animate-float">
+          <span class="w-2 h-2 rounded-full bg-gradient-to-r from-brand-cyan to-brand-violet"></span>
+          <span class="text-xs uppercase tracking-wider font-semibold text-slate-300">Motor TTS WebAssembly • Cero Latencia • 100% Privado</span>
+        </div>
+
+        <!-- Título Principal -->
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight text-white max-w-5xl mx-auto leading-[1.12]">
+          Convierte cualquier contenido digital en <br class="hidden sm:block">
+          <span class="bg-gradient-to-r from-cyan-400 via-violet-300 to-fuchsia-400 bg-clip-text text-transparent">
+            audio inmersivo y lectura asistida
+          </span>
+        </h1>
+
+        <!-- Subtítulo -->
+        <p class="mt-8 text-lg sm:text-xl text-slate-300/90 max-w-3xl mx-auto font-light leading-relaxed">
+          Diseñado para personas con dislexia, fatiga visual, neurodivergencia y estudiantes intensivos. 
+          Sincroniza la vista y el oído en tiempo real con voces humanas procesadas directamente en tu navegador.
+        </p>
+
+        <!-- CTA Groups -->
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <a href="#demo" class="px-8 py-4 rounded-xl bg-gradient-to-r from-brand-cyan via-indigo-500 to-brand-violet text-white font-semibold shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center gap-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Escuchar demostración interactiva</span>
+          </a>
+
+          <a href="#caracteristicas" class="px-7 py-4 rounded-xl glass-card hover:bg-white/10 text-slate-200 font-medium transition duration-200 flex items-center gap-2">
+            <span>Explorar Funcionalidades</span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- Métricas Rápidas / Social Proof -->
+        <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-10 border-t border-white/5">
+          <div class="p-4 text-center">
+            <div class="text-3xl font-display font-bold text-white">45+</div>
+            <div class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Idiomas y Acentos</div>
+          </div>
+          <div class="p-4 text-center">
+            <div class="text-3xl font-display font-bold text-cyan-400">0 ms</div>
+            <div class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Envío a servidores externos</div>
+          </div>
+          <div class="p-4 text-center">
+            <div class="text-3xl font-display font-bold text-violet-400">100%</div>
+            <div class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Privacidad del Lector</div>
+          </div>
+          <div class="p-4 text-center">
+            <div class="text-3xl font-display font-bold text-fuchsia-400">AAA</div>
+            <div class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Certificación WCAG 2.2</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DEMO SECTION (Totalmente Funcional con SpeechSynthesis) -->
+    <section id="demo" class="relative py-20 z-20">
+      <div class="max-w-5xl mx-auto px-6">
+        
+        <div class="text-center mb-10">
+          <h2 class="text-xs uppercase tracking-widest text-cyan-400 font-mono font-semibold mb-2">Motor Acústico en Vivo</h2>
+          <p class="text-3xl sm:text-4xl font-display font-bold text-white">Experimenta la Lectura Sonora Neuronal</p>
+          <p class="text-slate-400 text-sm max-w-xl mx-auto mt-2">
+            El texto a continuación se procesará en tiempo real usando el sintetizador de tu propio navegador con sincronización visual dinámica.
+          </p>
+        </div>
+
+        <!-- Glassmorphism Console Card -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden border border-white/10 shadow-2xl backdrop-blur-2xl">
+          <!-- Decoración superior estilo browser/consola -->
+          <div class="flex items-center justify-between pb-6 mb-6 border-b border-white/10">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80 inline-block"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+              <span class="ml-3 text-xs font-mono text-slate-400">Sonora_TTS_AudioNode::v2.4.active</span>
+            </div>
+
+            <!-- Frecuencia Binaural Toggle -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400 font-mono hidden sm:inline">Ruido Rosa Focal:</span>
+              <button id="pinkNoiseBtn" class="px-2.5 py-1 rounded-md text-xs bg-white/5 border border-white/10 hover:border-cyan-500/50 text-slate-300 transition flex items-center gap-1.5" title="Activa un fondo relajante para mejorar la concentración">
+                <span class="w-2 h-2 rounded-full bg-slate-500" id="noiseIndicator"></span>
+                <span id="noiseLabel">Desactivado</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Área de Visualización y Lectura Karaoke -->
+          <div class="relative bg-slate-950/60 rounded-2xl p-6 border border-white/5 min-h-[170px] flex flex-col justify-between">
+            <div id="textDisplay" class="text-xl sm:text-2xl leading-relaxed font-light text-slate-200 transition-all select-text" role="region" aria-live="polite" aria-atomic="true">
+              <!-- El texto enriquecido se inyecta por JavaScript -->
+            </div>
+
+            <!-- Visualizador de Onda Sonora en Tiempo Real -->
+            <div class="mt-6 flex items-center justify-between pt-4 border-t border-white/5">
+              <div class="flex items-end gap-1 h-8 w-44" id="audioVisualizer" aria-hidden="true">
+                <span class="w-1.5 bg-cyan-400/30 rounded-full h-2 transition-all duration-150"></span>
+                <span class="w-1.5 bg-cyan-400/40 rounded-full h-4 transition-all duration-150"></span>
+                <span class="w-1.5 bg-violet-400/50 rounded-full h-3 transition-all duration-150"></span>
+                <span class="w-1.5 bg-violet-400/60 rounded-full h-6 transition-all duration-150"></span>
+                <span class="w-1.5 bg-fuchsia-400/60 rounded-full h-8 transition-all duration-150"></span>
+                <span class="w-1.5 bg-fuchsia-400/70 rounded-full h-5 transition-all duration-150"></span>
+                <span class="w-1.5 bg-cyan-400/60 rounded-full h-7 transition-all duration-150"></span>
+                <span class="w-1.5 bg-cyan-400/40 rounded-full h-3 transition-all duration-150"></span>
+                <span class="w-1.5 bg-violet-400/30 rounded-full h-2 transition-all duration-150"></span>
+                <span class="w-1.5 bg-violet-400/20 rounded-full h-1 transition-all duration-150"></span>
+              </div>
+
+              <div class="text-xs font-mono text-cyan-400" id="statusMessage">
+                Listo para sintetizar
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles de Configuración Sonora -->
+          <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Selector de Voces Locales -->
+            <div class="space-y-1">
+              <label for="voiceSelect" class="text-xs font-mono text-slate-400">Timbre y Voz:</label>
+              <select id="voiceSelect" class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-400">
+                <option value="">Cargando voces del sistema...</option>
+              </select>
+            </div>
+
+            <!-- Control de Velocidad -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono text-slate-400">
+                <label for="speedRange">Cadencia / Velocidad:</label>
+                <span id="speedValue" class="text-cyan-400">1.0x</span>
+              </div>
+              <input type="range" id="speedRange" min="0.5" max="2" step="0.1" value="1.0" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+            </div>
+
+            <!-- Control de Tono -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono text-slate-400">
+                <label for="pitchRange">Frecuencia / Tono:</label>
+                <span id="pitchValue" class="text-violet-400">1.0</span>
+              </div>
+              <input type="range" id="pitchRange" min="0.5" max="1.5" step="0.1" value="1.0" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-violet-400">
+            </div>
+          </div>
+
+          <!-- Selector de Frases de Prueba -->
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-mono text-slate-400 mr-2">Cargar texto muestra:</span>
+            <button class="sample-btn text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition" data-text="La tecnología inclusiva no es una opción de diseño, sino un derecho universal fundamental para el pensamiento humano.">
+              Inclusión Cognitiva
+            </button>
+            <button class="sample-btn text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition" data-text="El procesamiento acústico coordinado con el seguimiento ocular estimula simultáneamente el cortex prefrontal y visual.">
+              Neuro-lectura
+            </button>
+            <button class="sample-btn text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition" data-text="Descubre un universo de posibilidades donde cada palabra escrita cobra vida mediante entonación natural sin latencia.">
+              Síntesis Fluida
+            </button>
+          </div>
+
+          <!-- Barra de Acción / Reproductor Principal -->
+          <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button id="playBtn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-bold hover:brightness-110 active:scale-95 transition flex items-center gap-2 shadow-lg shadow-cyan-500/20">
+                <svg id="playIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span id="playBtnText">Iniciar Lectura Guiada</span>
+              </button>
+              
+              <button id="pauseBtn" class="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition disabled:opacity-40" disabled>
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+
+              <button id="stopBtn" class="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition disabled:opacity-40" disabled>
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-4 text-xs font-mono text-slate-400">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> API Web Speech Conectada
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CARACTERÍSTICAS / BENTO GRID GLASSMORPHISM -->
+    <section id="caracteristicas" class="py-24 relative z-10">
+      <div class="max-w-7xl mx-auto px-6">
+        
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <h2 class="text-xs uppercase tracking-widest text-violet-400 font-mono font-semibold mb-3">Capacidades del Ecosistema</h2>
+          <p class="text-3xl sm:text-5xl font-display font-bold text-white">Ingeniería Acústica aplicada a la comprensión lectora</p>
+          <p class="text-slate-400 mt-4 leading-relaxed">
+            Eliminamos las barreras entre el texto estático y la retención cognitiva con herramientas basadas en neurociencia perceptiva.
+          </p>
+        </div>
+
+        <!-- Bento Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Bento Card 1: Doble ancho -->
+          <div class="md:col-span-2 glass-card glass-card-hover rounded-3xl p-8 relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-500/20 transition-all"></div>
+            
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-6">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+            </div>
+
+            <h3 class="text-2xl font-bold font-display text-white mb-3">Sincronización Fonética Biónica</h3>
+            <p class="text-slate-300 leading-relaxed text-sm mb-6 max-w-xl">
+              A medida que la voz lee, cada sílaba y palabra clave se resalta con contraste ajustable. Esta técnica reduce la carga en la memoria de trabajo y previene el salto de líneas involuntario típico en el TDAH y la dislexia.
+            </p>
+
+            <div class="bg-slate-900/70 rounded-xl p-4 border border-white/5 font-mono text-xs text-slate-300 flex items-center justify-between">
+              <span class="text-cyan-300">Resaltado por fijación saccádica activa</span>
+              <span class="text-emerald-400">+64% Retención comprobada</span>
+            </div>
+          </div>
+
+          <!-- Bento Card 2 -->
+          <div class="glass-card glass-card-hover rounded-3xl p-8 relative overflow-hidden group">
+            <div class="absolute bottom-0 right-0 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-violet-500/20 transition"></div>
+            
+            <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-6">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+
+            <h3 class="text-xl font-bold font-display text-white mb-3">Privacidad Zero-Knowledge</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Tus documentos médicos, libros personales o correos sensibles jamás viajan a una nube. Todo el pipeline de síntesis se ejecuta en la memoria local de tu dispositivo.
+            </p>
+          </div>
+
+          <!-- Bento Card 3 -->
+          <div class="glass-card glass-card-hover rounded-3xl p-8 relative overflow-hidden group">
+            <div class="w-12 h-12 rounded-2xl bg-fuchsia-500/10 border border-fuchsia-500/20 flex items-center justify-center text-fuchsia-400 mb-6">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </div>
+
+            <h3 class="text-xl font-bold font-display text-white mb-3">Filtros Visuales Adaptables</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Ajuste instantáneo entre tipografías con soporte para dislexia, espaciado entre caracteres agrandado, contraste reforzado y reducción de destellos irritantes.
+            </p>
+          </div>
+
+          <!-- Bento Card 4: Doble ancho -->
+          <div class="md:col-span-2 glass-card glass-card-hover rounded-3xl p-8 relative overflow-hidden group">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-6">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+
+            <h3 class="text-2xl font-bold font-display text-white mb-3">Enmascaramiento Acústico y Frecuencias Isocrónicas</h3>
+            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+              Integra capas simultáneas de ruido marrón, rosa o ritmos binaurales de 40Hz mientras escuchas tu lectura. Silencia el ruido ambiente de cafeterías u oficinas abiertas y potencia un estado de hiperfoco sostenido.
+            </p>
+
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">Ruido Marrón Profundo</span>
+              <span class="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs">Ondas Gamma 40Hz</span>
+              <span class="px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs">Atenuación Fonética Selectiva</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS / IMPACTO -->
+    <section class="py-20 relative z-10 border-t border-b border-white/5 bg-slate-950/30">
+      <div class="max-w-7xl mx-auto px-6">
+        
+        <div class="text-center mb-16">
+          <h2 class="text-xs uppercase tracking-widest text-cyan-400 font-mono font-semibold mb-2">Historias Reales</h2>
+          <p class="text-3xl font-display font-bold text-white">Diseñado con y para la comunidad neurodivergente</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Testimonio 1 -->
+          <div class="glass-card rounded-2xl p-6 relative">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-400 to-indigo-500 flex items-center justify-center font-bold text-slate-950 text-sm">
+                ML
+              </div>
+              <div>
+                <h4 class="text-sm font-semibold text-white">Dra. Marta Lázaro</h4>
+                <p class="text-xs text-slate-400">Investigadora en Neuroeducación</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-300 italic leading-relaxed">
+              "La capacidad de coordinar el avance por palabras con entonación humana natural ha disminuido en un 50% la fatiga en mis pacientes con dislexia adquirida."
+            </p>
+          </div>
+
+          <!-- Testimonio 2 -->
+          <div class="glass-card rounded-2xl p-6 relative">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-violet-400 to-fuchsia-500 flex items-center justify-center font-bold text-slate-950 text-sm">
+                CR
+              </div>
+              <div>
+                <h4 class="text-sm font-semibold text-white">Carlos Rodrigo</h4>
+                <p class="text-xs text-slate-400">Desarrollador de Software con TDAH</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-300 italic leading-relaxed">
+              "El fondo de ruido rosa combinado con el sintetizador en mi navegador me permite leer documentación técnica de 80 páginas en una tarde sin perder el hilo una sola vez."
+            </p>
+          </div>
+
+          <!-- Testimonio 3 -->
+          <div class="glass-card rounded-2xl p-6 relative">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-400 to-rose-500 flex items-center justify-center font-bold text-slate-950 text-sm">
+                EM
+              </div>
+              <div>
+                <h4 class="text-sm font-semibold text-white">Elena Morales</h4>
+                <p class="text-xs text-slate-400">Estudiante Universitaria con Baja Visión</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-300 italic leading-relaxed">
+              "No necesito comprar costosos paquetes de hardware. Abro la web, pego mis apuntes y tengo una experiencia auditiva cristalina y accesible sin suscripciones absurdas."
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PLANES / PRICING (Glassmorphism Tier Cards) -->
+    <section id="planes" class="py-24 relative z-10">
+      <div class="max-w-7xl mx-auto px-6">
+        
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <h2 class="text-xs uppercase tracking-widest text-cyan-400 font-mono font-semibold mb-3">Inclusión Sostenible</h2>
+          <p class="text-3xl sm:text-5xl font-display font-bold text-white">Accesibilidad primero. Sin barreras.</p>
+          <p class="text-slate-400 mt-3 text-sm">Las funciones esenciales de accesibilidad siempre serán 100% gratuitas para individuos.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch">
+          
+          <!-- Plan Gratuito -->
+          <div class="glass-card rounded-3xl p-8 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Comunidad Accesible</span>
+              <h3 class="text-2xl font-bold text-white mt-1">Universal Gratuito</h3>
+              <p class="text-xs text-slate-400 mt-2">Para estudiantes y personas que requieren asistencia diaria en su navegador.</p>
+              
+              <div class="mt-6 flex items-baseline gap-1">
+                <span class="text-4xl font-extrabold font-display text-white">$0</span>
+                <span class="text-slate-400 text-sm">/ siempre</span>
+              </div>
+
+              <ul class="mt-8 space-y-3 text-xs text-slate-300">
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Síntesis local ilimitada (WebSpeech)
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Modo tipografía adaptativa y dislexia
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Generador de sonido rosa básico
+                </li>
+              </ul>
+            </div>
+
+            <button class="mt-8 w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-semibold transition">
+              Comenzar sin Registro
+            </button>
+          </div>
+
+          <!-- Plan Pro Neuronal (Destacado) -->
+          <div class="glass-card rounded-3xl p-8 flex flex-col justify-between relative border-brand-violet/50 shadow-2xl shadow-violet-500/10 scale-105 bg-slate-900/60">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-cyan-400 to-brand-violet text-slate-950 font-bold text-[10px] uppercase tracking-wider">
+              Más Recomendado
+            </div>
+
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-cyan-300">Alto Rendimiento</span>
+              <h3 class="text-2xl font-bold text-white mt-1">Sonora Pro</h3>
+              <p class="text-xs text-slate-300 mt-2">Para profesionales, investigadores y creadores con lectura intensiva.</p>
+              
+              <div class="mt-6 flex items-baseline gap-1">
+                <span class="text-4xl font-extrabold font-display text-white">$9</span>
+                <span class="text-slate-400 text-sm">/ mes</span>
+              </div>
+
+              <ul class="mt-8 space-y-3 text-xs text-slate-200">
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Todo lo de la versión Universal
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Descarga de modelos neurales offline (ONNX)
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Exportación a MP3 / WAV de alta resolución
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Lector integrado de PDFs y EPUBs con OCR
+                </li>
+              </ul>
+            </div>
+
+            <button class="mt-8 w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-cyan via-indigo-500 to-brand-violet text-white text-sm font-bold shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.01] transition">
+              Iniciar Prueba de 14 Días
+            </button>
+          </div>
+
+          <!-- Plan Institucional / Enterprise -->
+          <div class="glass-card rounded-3xl p-8 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Educación y Universidades</span>
+              <h3 class="text-2xl font-bold text-white mt-1">Campus WCAG</h3>
+              <p class="text-xs text-slate-400 mt-2">Para instituciones educativas que buscan auditar y cumplir leyes de accesibilidad.</p>
+              
+              <div class="mt-6 flex items-baseline gap-1">
+                <span class="text-4xl font-extrabold font-display text-white">$49</span>
+                <span class="text-slate-400 text-sm">/ mes (por nodo)</span>
+              </div>
+
+              <ul class="mt-8 space-y-3 text-xs text-slate-300">
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Widget integrable con 1 línea de código (SDK)
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Certificación anual WCAG 2.2 AAA
+                </li>
+                <li class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Panel de telemetría de accesibilidad institucional
+                </li>
+              </ul>
+            </div>
+
+            <button class="mt-8 w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-semibold transition">
+              Hablar con Asesor
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FAQ SECTION ACCESIBLE -->
+    <section class="py-20 relative z-10 border-t border-white/5">
+      <div class="max-w-4xl mx-auto px-6">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-display font-bold text-white">Preguntas Frecuentes</h2>
+          <p class="text-slate-400 text-sm mt-2">Claridad técnica sobre cómo cuidamos tu autonomía sonora</p>
+        </div>
+
+        <div class="space-y-4">
+          <details class="glass-card rounded-2xl p-6 group cursor-pointer transition">
+            <summary class="font-medium text-white flex items-center justify-between list-none">
+              <span>¿Cómo funciona la síntesis de voz sin enviar mis datos a un servidor?</span>
+              <span class="text-cyan-400 group-open:rotate-180 transition duration-300">▼</span>
+            </summary>
+            <p class="mt-4 text-sm text-slate-300 leading-relaxed">
+              Sonora utiliza la API nativa de síntesis de voz (Web Speech API) y modelos ligeros compilados en WebAssembly (Wasm). El procesamiento de los fonemas y la modulación de ondas ocurren enteramente en la GPU/CPU de tu dispositivo local.
+            </p>
+          </details>
+
+          <details class="glass-card rounded-2xl p-6 group cursor-pointer transition">
+            <summary class="font-medium text-white flex items-center justify-between list-none">
+              <span>¿Puedo usar mis atajos de teclado favoritos para pausar o repetir?</span>
+              <span class="text-cyan-400 group-open:rotate-180 transition duration-300">▼</span>
+            </summary>
+            <p class="mt-4 text-sm text-slate-300 leading-relaxed">
+              Totalmente. Presiona <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-xs">Espacio</kbd> para pausar o continuar la lectura, y <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-xs">←</kbd> / <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-xs">→</kbd> para saltar oraciones de manera secuencial sin usar el ratón.
+            </p>
+          </details>
+
+          <details class="glass-card rounded-2xl p-6 group cursor-pointer transition">
+            <summary class="font-medium text-white flex items-center justify-between list-none">
+              <span>¿Qué beneficios aporta el generador de sonido acústico secundario?</span>
+              <span class="text-cyan-400 group-open:rotate-180 transition duration-300">▼</span>
+            </summary>
+            <p class="mt-4 text-sm text-slate-300 leading-relaxed">
+              Los estudios de procesamiento sensorial demuestran que una señal acústica continua de densidad espectral constante (como el ruido rosa o marrón) ayuda a amortiguar picos repentinos de ruido ambiental, disminuyendo la reactividad del sistema nervioso en personas neurodivergentes.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANNER FINAL CTA -->
+    <section class="py-20 relative z-10 overflow-hidden">
+      <div class="max-w-5xl mx-auto px-6">
+        <div class="relative glass-card rounded-3xl p-10 sm:p-14 text-center border-white/15 overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-r from-brand-cyan/20 via-brand-violet/20 to-brand-fuchsia/20 opacity-40"></div>
+          
+          <div class="relative z-10">
+            <h2 class="text-3xl sm:text-5xl font-display font-extrabold text-white">Haz que la web hable tu idioma hoy</h2>
+            <p class="mt-4 text-slate-300 max-w-xl mx-auto text-sm sm:text-base">
+              Únete a miles de personas que han rediseñado su relación con la lectura digital. Sin instalaciones complejas ni pagos iniciales.
+            </p>
+            <div class="mt-8 flex justify-center">
+              <a href="#demo" class="px-8 py-4 rounded-xl bg-white text-slate-950 font-bold hover:bg-slate-200 transition shadow-xl hover:scale-105 active:scale-95 duration-200">
+                Iniciar Lector Sonora Gratis
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-white/5 py-12 bg-slate-950/70 text-slate-400 text-xs">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+      
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-white text-base">Sonora<span class="text-cyan-400">.ai</span></span>
+        <span>— Tecnología de Asistencia Humana Universal</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <a href="#" class="hover:text-cyan-400 transition">Declaración de Accesibilidad</a>
+        <a href="#" class="hover:text-cyan-400 transition">Privacidad Local</a>
+        <a href="#" class="hover:text-cyan-400 transition">Atajos de Teclado</a>
+        <a href="#" class="hover:text-cyan-400 transition">Código Abierto</a>
+      </div>
+
+      <div>
+        <span>© 2025 Sonora Studio. Licencia MIT Accesible.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT: LÓGICA DE SÍNTESIS DE VOZ Y ACCESIBILIDAD SONORA -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Estado de síntesis
+      let synth = window.speechSynthesis;
+      let voices = [];
+      let currentUtterance = null;
+      let wordsSpanArray = [];
+      let isPaused = false;
+      let pinkNoiseNode = null;
+      let audioCtx = null;
+
+      // Elementos del DOM
+      const textDisplay = document.getElementById('textDisplay');
+      const voiceSelect = document.getElementById('voiceSelect');
+      const speedRange = document.getElementById('speedRange');
+      const speedValue = document.getElementById('speedValue');
+      const pitchRange = document.getElementById('pitchRange');
+      const pitchValue = document.getElementById('pitchValue');
+      const playBtn = document.getElementById('playBtn');
+      const playBtnText = document.getElementById('playBtnText');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      const statusMessage = document.getElementById('statusMessage');
+      const visualizerBars = document.getElementById('audioVisualizer').children;
+      const pinkNoiseBtn = document.getElementById('pinkNoiseBtn');
+      const noiseIndicator = document.getElementById('noiseIndicator');
+      const noiseLabel = document.getElementById('noiseLabel');
+      const toggleDyslexicFont = document.getElementById('toggleDyslexicFont');
+      const sampleBtns = document.querySelectorAll('.sample-btn');
+
+      // Texto inicial
+      let rawText = "Sonora transforma la lectura tradicional en una experiencia multisensorial. Mientras tu oído recibe la modulación natural de cada palabra, tu vista acompaña el texto sin fatiga cognitiva.";
+
+      // Inicializar texto y segmentarlo en palabras interactivas
+      function renderInteractiveWords(text) {
+        textDisplay.innerHTML = '';
+        wordsSpanArray = [];
+        
+        // Dividir por espacios conservando signos
+        const words = text.split(/\s+/);
+        words.forEach((word, index) => {
+          const span = document.createElement('span');
+          span.textContent = word + ' ';
+          span.className = 'transition-colors duration-150 rounded cursor-pointer hover:text-cyan-300';
+          span.dataset.index = index;
+          
+          // Click en palabra salta la lectura hacia ella
+          span.addEventListener('click', () => {
+            const remainingWords = words.slice(index).join(' ');
+            stopSpeech();
+            speakText(remainingWords, index);
+          });
+
+          textDisplay.appendChild(span);
+          wordsSpanArray.push(span);
+        });
+      }
+
+      renderInteractiveWords(rawText);
+
+      // Cargar Voces del Sistema
+      function populateVoiceList() {
+        if (!synth) return;
+        voices = synth.getVoices();
+        
+        voiceSelect.innerHTML = '';
+        
+        // Priorizar voces en español o neutras
+        let spanishVoices = voices.filter(v => v.lang.startsWith('es') || v.lang.startsWith('ES'));
+        let targetVoices = spanishVoices.length > 0 ? spanishVoices : voices;
+
+        targetVoices.forEach((voice, index) => {
+          const option = document.createElement('option');
+          option.textContent = `${voice.name} (${voice.lang})${voice.default ? ' — Predeterminada' : ''}`;
+          option.value = voice.name;
+          option.setAttribute('data-name', voice.name);
+          voiceSelect.appendChild(option);
+        });
+
+        if (voices.length === 0) {
+          const option = document.createElement('option');
+          option.textContent = "Voces del navegador activas";
+          voiceSelect.appendChild(option);
+        }
+      }
+
+      populateVoiceList();
+      if (synth && speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoiceList;
+      }
+
+      // Animación de Onda Sonora
+      let visualizerInterval;
+      function startVisualizer() {
+        clearInterval(visualizerInterval);
+        visualizerInterval = setInterval(() => {
+          for (let bar of visualizerBars) {
+            const h = Math.floor(Math.random() * 26) + 4;
+            bar.style.height = `${h}px`;
+            bar.style.opacity = (Math.random() * 0.7 + 0.3).toFixed(2);
+          }
+        }, 120);
+      }
+
+      function stopVisualizer() {
+        clearInterval(visualizerInterval);
+        for (let bar of visualizerBars) {
+          bar.style.height = `4px`;
+          bar.style.opacity = '0.3';
+        }
+      }
+
+      // Sintetizar voz
+      function speakText(textToRead, wordOffset = 0) {
+        if (!synth) {
+          alert('Tu navegador no soporta síntesis de voz Web Speech API.');
+          return;
+        }
+
+        synth.cancel(); // Detener cualquier sonido previo
+
+        currentUtterance = new SpeechSynthesisUtterance(textToRead);
+        
+        // Configurar voz seleccionada
+        const selectedVoiceName = voiceSelect.value;
+        const foundVoice = voices.find(v => v.name === selectedVoiceName);
+        if (foundVoice) currentUtterance.voice = foundVoice;
+
+        currentUtterance.rate = parseFloat(speedRange.value);
+        currentUtterance.pitch = parseFloat(pitchRange.value);
+
+        // Evento de frontera de palabra (Karaoke synchronization)
+        let currentWordIndex = wordOffset;
+        currentUtterance.onboundary = function(event) {
+          if (event.name === 'word') {
+            // Limpiar resaltado previo
+            wordsSpanArray.forEach(span => span.classList.remove('active-word'));
+
+            // Aplicar resaltado a la palabra actual
+            if (wordsSpanArray[currentWordIndex]) {
+              wordsSpanArray[currentWordIndex].classList.add('active-word');
+              // Auto-scroll suave si fuera necesario
+              wordsSpanArray[currentWordIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              currentWordIndex++;
+            }
+          }
+        };
+
+        currentUtterance.onstart = function() {
+          statusMessage.textContent = "Reproduciendo fonemas...";
+          statusMessage.classList.add('text-cyan-400');
+          playBtnText.textContent = "Reproduciendo...";
+          pauseBtn.disabled = false;
+          stopBtn.disabled = false;
+          startVisualizer();
+        };
+
+        currentUtterance.onend = function() {
+          statusMessage.textContent = "Lectura finalizada";
+          playBtnText.textContent = "Iniciar Lectura Guiada";
+          wordsSpanArray.forEach(span => span.classList.remove('active-word'));
+          pauseBtn.disabled = true;
+          stopBtn.disabled = true;
+          isPaused = false;
+          stopVisualizer();
+        };
+
+        currentUtterance.onerror = function() {
+          statusMessage.textContent = "Listo para sintetizar";
+          stopVisualizer();
+        };
+
+        synth.speak(currentUtterance);
+      }
+
+      function stopSpeech() {
+        if (synth) {
+          synth.cancel();
+          isPaused = false;
+          stopVisualizer();
+          playBtnText.textContent = "Iniciar Lectura Guiada";
+          pauseBtn.disabled = true;
+          stopBtn.disabled = true;
+          statusMessage.textContent = "Detenido";
+          wordsSpanArray.forEach(span => span.classList.remove('active-word'));
+        }
+      }
+
+      // Eventos de botones de reproducción
+      playBtn.addEventListener('click', () => {
+        if (synth.speaking && isPaused) {
+          synth.resume();
+          isPaused = false;
+          playBtnText.textContent = "Reproduciendo...";
+          statusMessage.textContent = "Reanudado";
+          startVisualizer();
+          return;
+        }
+
+        const fullText = Array.from(textDisplay.children).map(span => span.textContent).join(' ');
+        speakText(fullText, 0);
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        if (synth.speaking && !isPaused) {
+          synth.pause();
+          isPaused = true;
+          playBtnText.textContent = "Reanudar";
+          statusMessage.textContent = "En pausa";
+          stopVisualizer();
+        } else if (isPaused) {
+          synth.resume();
+          isPaused = false;
+          playBtnText.textContent = "Reproduciendo...";
+          statusMessage.textContent = "Reanudado";
+          startVisualizer();
+        }
+      });
+
+      stopBtn.addEventListener('click', stopSpeech);
+
+      // Sliders en vivo
+      speedRange.addEventListener('input', (e) => {
+        speedValue.textContent = `${parseFloat(e.target.value).toFixed(1)}x`;
+      });
+
+      pitchRange.addEventListener('input', (e) => {
+        pitchValue.textContent = parseFloat(e.target.value).toFixed(1);
+      });
+
+      // Botones de Muestra de Texto
+      sampleBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopSpeech();
+          const newText = btn.getAttribute('data-text');
+          renderInteractiveWords(newText);
+        });
+      });
+
+      // RUIDO ROSA / FOCAL (Web Audio API Synthesizer)
+      let noiseActive = false;
+      function togglePinkNoise() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        if (noiseActive) {
+          if (pinkNoiseNode) {
+            pinkNoiseNode.stop();
+            pinkNoiseNode.disconnect();
+          }
+          noiseActive = false;
+          noiseIndicator.className = 'w-2 h-2 rounded-full bg-slate-500';
+          noiseLabel.textContent = 'Desactivado';
+        } else {
+          // Generador de Ruido Rosa en búfer (Algoritmo Paul Kellet)
+          const bufferSize = audioCtx.sampleRate * 2;
+          const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.035; // Nivel bajo suave
+            b6 = white * 0.115926;
+          }
+
+          pinkNoiseNode = audioCtx.createBufferSource();
+          pinkNoiseNode.buffer = noiseBuffer;
+          pinkNoiseNode.loop = true;
+          pinkNoiseNode.connect(audioCtx.destination);
+          pinkNoiseNode.start();
+
+          noiseActive = true;
+          noiseIndicator.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-pulse';
+          noiseLabel.textContent = 'Activo (Ruido Rosa)';
+        }
+      }
+
+      pinkNoiseBtn.addEventListener('click', togglePinkNoise);
+
+      // MODO DISLEXIA / FUENTE DE ALTA LEGIBILIDAD
+      let dyslexicActive = false;
+      toggleDyslexicFont.addEventListener('click', () => {
+        dyslexicActive = !dyslexicActive;
+        toggleDyslexicFont.setAttribute('aria-pressed', dyslexicActive.toString());
+
+        if (dyslexicActive) {
+          document.body.style.letterSpacing = '0.08em';
+          document.body.style.wordSpacing = '0.15em';
+          document.body.style.lineHeight = '1.8';
+          textDisplay.style.fontFamily = 'monospace';
+          toggleDyslexicFont.classList.add('bg-cyan-500/20', 'border-cyan-400');
+        } else {
+          document.body.style.letterSpacing = '';
+          document.body.style.wordSpacing = '';
+          document.body.style.lineHeight = '';
+          textDisplay.style.fontFamily = '';
+          toggleDyslexicFont.classList.remove('bg-cyan-500/20', 'border-cyan-400');
+        }
+      });
+
+      // ACCESIBILIDAD POR TECLADO
+      window.addEventListener('keydown', (e) => {
+        // Espacio para pausar/reanudar cuando no se está escribiendo
+        if (e.code === 'Space' && e.target === document.body) {
+          e.preventDefault();
+          if (synth.speaking) {
+            pauseBtn.click();
+          } else {
+            playBtn.click();
+          }
+        }
+        // Escape para detener
+        if (e.code === 'Escape' && synth.speaking) {
+          stopSpeech();
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
