@@ -1,0 +1,25 @@
+/* MADRE shared visual adapter — appended inside each same-origin app iframe */
+:root{--rose-primary:#f43f5e;--rose-500:#f43f5e;--purple-accent:#a855f7;--purple-500:#a855f7;--bg-dark:#080b16;--slate-950:#080b16;--slate-900:#111625;--madre-border:rgba(255,255,255,.1)}
+html,body{font-family:Inter,system-ui,sans-serif!important;scrollbar-color:#47506a #080b16!important}
+body{background-color:#080b16!important;color:#edf0f8!important}
+::selection{background:#be123c!important;color:#fff!important}
+::-webkit-scrollbar-track{background:#0b1020!important}::-webkit-scrollbar-thumb{background:#414b65!important;border-radius:8px}
+a{transition:color .18s ease}
+button,input,select,textarea{font-family:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #fb7185!important;outline-offset:2px}
+.glass,.glass-morphism,.bg-white,.bg-gray-50,.bg-gray-100,.bg-neutral-50,.bg-neutral-100{background-color:#151b2b!important;border-color:var(--madre-border)!important;color:#edf0f8!important}
+.bg-neutral-900,.bg-gray-900,.bg-black{background-color:#0c1020!important;color:#f8fafc!important}
+.bg-neutral-950,.bg-gray-950{background-color:#080b16!important}
+.text-gray-900,.text-gray-800,.text-neutral-900,.text-neutral-800,.text-black{color:#f1f3f9!important}
+.text-gray-700,.text-gray-600,.text-neutral-700,.text-neutral-600{color:#c1c8d8!important}
+.text-gray-500,.text-neutral-500{color:#929bb0!important}
+.border-gray-100,.border-gray-200,.border-gray-300,.border-neutral-100,.border-neutral-200,.border-neutral-300{border-color:#30394e!important}
+input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#0e1423!important;color:#f1f3f9!important;border-color:#39435b!important}
+input::placeholder,textarea::placeholder{color:#778198!important}
+button.bg-black,button.bg-neutral-900,.bg-black.text-white{background:linear-gradient(110deg,#be123c,#7e22ce)!important;color:#fff!important}
+button:hover{border-color:#fb718566}
+.rounded-xl,.rounded-lg,.rounded-2xl{border-color:var(--madre-border)}
+.shadow-sm,.shadow-md,.shadow-lg{box-shadow:0 12px 35px rgba(0,0,0,.22)!important}
+.editorial-border{border-color:#fb7185!important}
+a:not([class*=text-]){color:#fda4af}
+@media(max-width:760px){body{min-width:0!important}}
