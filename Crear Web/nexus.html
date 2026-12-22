@@ -812,7 +812,7 @@
 
             try {
                 const systemPrompt = "Actúa como un asesor comercial y de marketing ultra atrevido, dinámico y experto para jóvenes comerciantes. Responde de forma directa, concisa, práctica y moderna.";
-                const apiKey = "";
+                const apiKey = (() => { try { const c = JSON.parse(localStorage.getItem("madre:api-config:v1") || "{}"); return c.geminiKey || localStorage.getItem("madre_api_key") || ""; } catch (_) { return localStorage.getItem("madre_api_key") || ""; } })();
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
                 
                 const payload = {
