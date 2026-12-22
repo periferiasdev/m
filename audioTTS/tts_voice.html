@@ -621,6 +621,7 @@
       } catch (e) {
         console.warn('Error cargando datos locales:', e);
       }
+      try { const shared = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}'); appState.settings.apiKey = shared.geminiKey || localStorage.getItem('madre_api_key') || appState.settings.apiKey || ''; const keyInput = document.getElementById('gemini-api-key'); if (keyInput) { keyInput.value = appState.settings.apiKey; keyInput.readOnly = true; keyInput.placeholder = 'Gestionada desde Configurar API del portal MADRE'; } } catch (_) {}
       updateHistoryBadge();
     }
 
