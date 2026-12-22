@@ -20,11 +20,29 @@
       <div class="side-label">ESPACIO DE TRABAJO</div>
       <nav class="app-nav" id="appNav">
         <button class="nav-link active" data-app="inicio"><span class="nav-icon">⌂</span><span>Inicio</span></button>
+        <div class="nav-group-label">MADRE · EDITORIAL</div>
         <button class="nav-link" data-app="studio"><span class="nav-icon">✦</span><span>MADRE Studio</span></button>
         <button class="nav-link" data-app="motor"><span class="nav-icon">◈</span><span>Motor editorial</span></button>
         <button class="nav-link" data-app="studioV2"><span class="nav-icon">▤</span><span>MADRE Studio V2</span></button>
-        <button class="nav-link" data-app="audio"><span class="nav-icon">♫</span><span>Audio TTS</span></button>
         <button class="nav-link" data-app="version"><span class="nav-icon">▣</span><span>MADRE V1</span></button>
+        <button class="nav-link" data-app="monitor"><span class="nav-icon">◉</span><span>Monitor</span></button>
+        <button class="nav-link" data-app="escuchame"><span class="nav-icon">◎</span><span>Escúchame</span></button>
+        <div class="nav-group-label">AUDIO</div>
+        <button class="nav-link" data-app="audio"><span class="nav-icon">♫</span><span>Audio TTS</span></button>
+        <div class="nav-group-label">CREAR WEB</div>
+        <button class="nav-link" data-app="crearweb"><span class="nav-icon">✧</span><span>Nexus Studio</span></button>
+        <button class="nav-link" data-app="promptmaster"><span class="nav-icon">⌘</span><span>Prompt Master</span></button>
+        <button class="nav-link" data-app="cursos"><span class="nav-icon">▥</span><span>Cursos</span></button>
+        <button class="nav-link" data-app="microapps"><span class="nav-icon">▦</span><span>AppStudio Nexus</span></button>
+        <button class="nav-link" data-app="nexusServicios"><span class="nav-icon">◇</span><span>Nexus Servicios</span></button>
+        <div class="nav-group-label">NEXUS AI · SUITE</div>
+        <button class="nav-link" data-app="nexus"><span class="nav-icon">⌂</span><span>Hub principal</span></button>
+        <button class="nav-link" data-app="contenidoAI"><span class="nav-icon">✎</span><span>Contenido AI</span></button>
+        <button class="nav-link" data-app="codigoPrompts"><span class="nav-icon">⌘</span><span>Código y prompts</span></button>
+        <button class="nav-link" data-app="kanban"><span class="nav-icon">▤</span><span>Tareas Kanban</span></button>
+        <button class="nav-link" data-app="microappsStudio"><span class="nav-icon">▦</span><span>MicroApps Studio</span></button>
+        <button class="nav-link" data-app="arteVisual"><span class="nav-icon">✺</span><span>Arte visual AI</span></button>
+        <button class="nav-link" data-app="chispa"><span class="nav-icon">⚡</span><span>Chispa Web Builder</span></button>
       </nav>
       <div class="sidebar-bottom">
         <span class="status-dot"></span><span>Aplicaciones locales</span>
@@ -42,13 +60,7 @@
           <div class="eyebrow"><span></span> PLATAFORMA DE PRODUCCIÓN</div>
           <h1>Un espacio.<br><em>Múltiples herramientas.</em></h1>
           <p class="welcome-copy">Accedé a las aplicaciones del ecosistema MADRE desde un único entorno de trabajo.</p>
-          <div class="app-grid">
-            <button class="app-card featured" data-open="studio"><span class="card-symbol">✦</span><span class="card-kicker">PRODUCCIÓN EDITORIAL</span><strong>MADRE Studio</strong><small>Generación, edición y atomización de contenidos.</small><b>Abrir aplicación ↗</b></button>
-            <button class="app-card" data-open="motor"><span class="card-symbol">◈</span><span class="card-kicker">INTELIGENCIA EDITORIAL</span><strong>Motor editorial</strong><small>Motor de transformación de contenido con IA.</small><b>Abrir aplicación ↗</b></button>
-            <button class="app-card" data-open="studioV2"><span class="card-symbol">▤</span><span class="card-kicker">VERSIÓN AVANZADA</span><strong>MADRE Studio V2</strong><small>Entorno editorial alternativo con recursos propios.</small><b>Abrir aplicación ↗</b></button>
-            <button class="app-card" data-open="audio"><span class="card-symbol">♫</span><span class="card-kicker">PRODUCCIÓN SONORA</span><strong>Audio TTS</strong><small>Herramientas de texto a voz y producción de audio.</small><b>Abrir aplicación ↗</b></button>
-            <button class="app-card" data-open="version"><span class="card-symbol">▣</span><span class="card-kicker">ENTORNO ALTERNATIVO</span><strong>MADRE V1</strong><small>Versión anterior del espacio de trabajo.</small><b>Abrir aplicación ↗</b></button>
-          </div>
+          <div class="app-grid" id="appGrid"></div>
           <footer class="welcome-footer">INSTITUTO PERIFERIAS <span>·</span> TECNOLOGÍA PARA LA COMUNICACIÓN POPULAR</footer>
         </section>
         <section class="app-stage" id="appStage" hidden>
