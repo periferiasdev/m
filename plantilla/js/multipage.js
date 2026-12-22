@@ -40,7 +40,7 @@
       if (frame.src !== target) frame.src = target;
       else loading.classList.add("done");
     }
-    if (mode === "push" && location.hash !== "#" + key) history.pushState({ madreApp: key }, "", "#" + key);
+    if (mode === "push" && location.hash !== "#" + key) history.pushState({ madreApp: key }, "", "#" + key);\n    if (mode === "init") history.replaceState({ madreApp: key }, "", "#" + key);
     if (window.MADRE) window.MADRE.emit("app-change", { app: key, title: app.title });
   }
   function installBridge(doc, key) {
@@ -87,5 +87,5 @@
   const requested = location.hash.slice(1);
   let remembered = "";
   try { remembered = localStorage.getItem(configKey) || ""; } catch (_) {}
-  openApp(apps[requested] ? requested : (apps[remembered] ? remembered : "inicio"), "none");
+  openApp(apps[requested] ? requested : (apps[remembered] ? remembered : "inicio"), "init");
 })();
