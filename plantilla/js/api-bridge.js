@@ -97,6 +97,8 @@
   ["openApiKeyModal", "openApiModal", "openSettings", "showApiModal", "configureApi"].forEach(name => {
     try { if (typeof window[name] === "function") window[name] = openGlobalSettings; } catch (_) {}
   });
+  if (typeof window.openModal === "function") { const originalOpenModal = window.openModal; window.openModal = id => /api|key/i.test(String(id)) ? openGlobalSettings() : originalOpenModal(id); }
+  ["checkApiKey", "checkApiKeyStatus"].forEach(name => { try { if (typeof window[name] === "function") window[name](); } catch (_) {} });
   window.addEventListener("message", event => {
     if (event.origin !== location.origin || event.data?.source !== "madre-portal") return;
     if (event.data.type === "api-config-change") {
