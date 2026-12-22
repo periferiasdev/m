@@ -1201,7 +1201,7 @@
 
     // API Key Management & Gemini Integration
     function getApiKey() {
-      return localStorage.getItem('nexus_gemini_key') || '';
+      try { const shared = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}'); return shared.geminiKey || localStorage.getItem('nexus_gemini_key') || ''; } catch (_) { return localStorage.getItem('nexus_gemini_key') || ''; }
     }
 
     function checkApiKey() {
@@ -1217,6 +1217,8 @@
     }
 
     function openApiKeyModal() {
+      window.parent.postMessage({source:'madre-app',type:'open-global-api'},location.origin);
+      return;
       document.getElementById('inputApiKey').value = getApiKey();
       document.getElementById('modalApiKey').classList.add('open');
     }
@@ -1226,6 +1228,8 @@
     }
 
     function saveApiKey() {
+      window.parent.postMessage({source:'madre-app',type:'open-global-api'},location.origin);
+      return;
       const val = document.getElementById('inputApiKey').value.trim();
       if (val) {
         localStorage.setItem('nexus_gemini_key', val);
