@@ -8,3 +8,17 @@
 .nav-link{flex:0 0 auto}
 .app-grid{padding-bottom:8px}
 @media(max-width:760px){.sidebar{padding-top:20px}.app-nav{padding-bottom:18px}.nav-group-label{padding-top:14px}}
+
+/* Configuración global de proveedores de IA */
+.global-api-button{display:flex;align-items:center;gap:11px;width:calc(100% - 30px);margin:12px 15px 4px;padding:12px 13px;border:1px solid #fb718544;border-radius:11px;background:linear-gradient(110deg,#e11d4820,#9333ea20);color:#fda4af;font:600 11px Inter,sans-serif;text-align:left;cursor:pointer}
+.global-api-button span:first-child{display:grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#fb718522;font-size:15px}
+.global-api-button:hover{border-color:#fb7185;background:linear-gradient(110deg,#e11d4833,#9333ea33)}
+.api-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:#020617dd;backdrop-filter:blur(9px)}
+.api-overlay[hidden]{display:none}
+.api-dialog{width:min(100%,490px);max-height:min(92vh,850px);overflow:auto;padding:27px;border:1px solid #fb718544;border-radius:23px;background:linear-gradient(145deg,#141a2a,#0b1020);box-shadow:0 30px 100px #000b;color:#e8edf8}
+.api-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:17px;border-radius:15px;background:#f43f5e20;color:#fb7185;font-size:22px}
+.api-dialog h2{margin:0 0 8px;font-size:21px;font-weight:750}.api-intro,.api-note{color:#9ba6bc;font-size:11px;line-height:1.65}.api-dialog label{display:block;margin:16px 0 7px;color:#aeb8cc;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.api-dialog input,.api-dialog select{display:block;width:100%;min-height:42px;padding:10px 12px;border:1px solid #ffffff18;border-radius:10px;outline:none;background:#080d1a;color:#e8edf8;font:12px Inter,sans-serif}
+.api-dialog input:focus,.api-dialog select:focus{border-color:#fb7185}.api-dialog input[hidden]{display:none}.api-note{margin:14px 0 18px;color:#77839a}
+.api-actions{display:flex;gap:10px}.api-actions button{flex:1;min-height:42px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff0b;color:#dce3f1;font:600 11px Inter,sans-serif;cursor:pointer}.api-actions button:last-child{border:0;background:linear-gradient(100deg,#e11d48,#9333ea);color:white}
+@media(max-width:760px){.api-dialog{padding:21px}.global-api-button{margin-top:8px}}
