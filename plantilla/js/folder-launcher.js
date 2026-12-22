@@ -7,6 +7,7 @@
   const title = document.getElementById("folderTitle");
   const frame = document.getElementById("folderFrame");
   const welcome = document.getElementById("folderWelcome");
+  const stage = document.getElementById("folderStage");
   const nav = document.getElementById("folderNav");
   const grid = document.getElementById("folderGrid");
   const loading = document.getElementById("folderLoading");
@@ -33,6 +34,7 @@
     active = id; sync(id); closeMenu();
     try { localStorage.setItem(key, id); } catch (_) {}
     welcome.hidden = true;
+    stage.hidden = false;
     loading.classList.remove("done");
     const target = new URL(app.url, location.href).href;
     if (frame.dataset.appKey !== id || frame.src !== target) {
