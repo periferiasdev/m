@@ -181,10 +181,11 @@
     const setStatus = (msg) => { $("status").textContent = msg; };
 
     // Persistir API key en sessionStorage
-    $("apiKey").value = sessionStorage.getItem("gemini_tts_key") || "";
-    $("apiKey").addEventListener("input", (e) => {
-      sessionStorage.setItem("gemini_tts_key", e.target.value.trim());
-    });
+    const sharedApi = JSON.parse(localStorage.getItem("madre:api-config:v1") || "{}");
+    $("apiKey").value = sharedApi.geminiKey || localStorage.getItem("madre_api_key") || "";
+    $("apiKey").readOnly = true;
+    $("apiKey").placeholder = "Gestionada desde Configurar API del portal MADRE";
+    $("apiKey").addEventListener("click", () => window.parent.postMessage({source:"madre-app",type:"open-global-api"}, location.origin));
 
     $("bgVolume").addEventListener("input", (e) => {
       $("volLabel").textContent = Number(e.target.value).toFixed(2);
@@ -384,7 +385,8 @@
 
     $("btnGenerarTodo").addEventListener("click", async () => {
       try {
-        const apiKey = $("apiKey").value.trim();
+        const shared = JSON.parse(localStorage.getItem("madre:api-config:v1") || "{}");
+    const apiKey = shared.geminiKey || localStorage.getItem("madre_api_key") || "";
         if (!apiKey) throw new Error("Ingresa tu Gemini API Key primero.");
         const data = obtenerGuionActual();
         renderLineas();
