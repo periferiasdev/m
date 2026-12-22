@@ -89,6 +89,7 @@ Devuelve únicamente JSON válido, sin Markdown, comentarios ni texto adicional.
             lucide.createIcons();
             document.getElementById('apiKeyInput').value = state.apiKey;
             document.getElementById('openAIKeyInput').value = state.openAIKey;
+            try { const shared = JSON.parse(localStorage.getItem('madre:api-config:v1') || '{}'); if (shared.geminiModel) document.getElementById('modelSelect').value = shared.geminiModel; if (shared.customGeminiModel) document.getElementById('customModel').value = shared.customGeminiModel; if (shared.openAIModel) state.openAIModel = shared.openAIModel; } catch (_) {}
             updateModelInput();
             updateEditorToolbar();
             document.addEventListener('click', event => {
