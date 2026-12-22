@@ -20,13 +20,26 @@
   let active = "";
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const renderButton = app => '<button class="fl-card" data-open="' + escapeHtml(app.id) + '"><span class="fl-icon">' + escapeHtml(app.icon || "✦") + '</span><small>' + escapeHtml(app.group || cfg.name || "APLICACIÓN") + '</small><strong>' + escapeHtml(app.title) + '</strong><p>' + escapeHtml(app.description || "Abrir aplicación dentro de este espacio de trabajo.") + '</p><b>Abrir aplicación ↗</b></button>';
-  nav.innerHTML = apps.map(app => '<button class="fl-nav" data-app="' + escapeHtml(app.id) + '"><span>' + escapeHtml(app.icon || "✦") + '</span>' + escapeHtml(app.title) + '</button>').join("");
+  nav.innerHTML = '<button class="fl-nav" data-home><span>⌂</span>Inicio</button>' + apps.map(app => '<button class="fl-nav" data-app="' + escapeHtml(app.id) + '"><span>' + escapeHtml(app.icon || "✦") + '</span>' + escapeHtml(app.title) + '</button>').join("");
   grid.innerHTML = apps.map(renderButton).join("");
   function closeMenu() { root.classList.remove("fl-menu-open"); }
   function sync(id) {
     const app = appById[id];
     nav.querySelectorAll("[data-app]").forEach(el => el.classList.toggle("active", el.dataset.app === id));
+    nav.querySelector("[data-home]")?.classList.remove("active");
     title.textContent = app ? app.title : "Inicio";
+  }
+  function showHome(mode = "push") {
+    active = "";
+    nav.querySelectorAll("[data-app]").forEach(el => el.classList.remove("active"));
+    nav.querySelector("[data-home]")?.classList.add("active");
+    title.textContent = "Inicio";
+    frame.removeAttribute("src");
+    stage.hidden = true;
+    welcome.hidden = false;
+    closeMenu();
+    if (mode === "push" && location.hash !== "#inicio") history.pushState({ madreFolderHome: true }, "", "#inicio");
+    if (mode === "init" && location.hash !== "#inicio") history.replaceState({ madreFolderHome: true }, "", "#inicio");
   }
   function openApp(id, mode = "push") {
     const app = appById[id];
